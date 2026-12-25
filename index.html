@@ -830,4 +830,70 @@ openCraft=function(){
  if(o){o.disabled=false;o.textContent='🛢️ Открыть станцию переработки';o.onclick=()=>{close();openOil()}}
 };
 </script>
+<script>
+/* ДОПОЛНЕНИЕ 6: редкая акула, 10 чудищ, кнопка новостей */
+(()=>{
+/* Акула приходит в 2 раза реже. Ещё реже: замени .5 на .66 (в 3 раза) */
+const up6=update;
+update=function(dt){if(!s.light&&!shark.at&&!s.boss)shark.t+=dt*.5;up6(dt)};
+
+/* [вид: 0 кракен, 1 ктулху; тело; светлый; глаза] */
+const M=[
+[0,'#b8432f','#e8836a','#ffe9a0'],[1,'#2f6b4a','#5f9e72','#ffd02e'],
+[0,'#7a2d5c','#b85c8c','#ffd54a'],[1,'#08141a','#14303c','#ff3030'],
+[0,'#0b1e29','#1e4252','#ff3b30'],[1,'#1f4e7a','#4b90b8','#8dff6a'],
+[0,'#4a5a3a','#86946a','#ffb300'],[1,'#5c6660','#8f998c','#c8ff5a'],
+[0,'#1b8f9e','#72dcd8','#ffffff'],[1,'#3b2266','#7e52c4','#ff5ad8']];
+const cache={};
+function sprite(n){
+ if(cache[n])return cache[n];
+ const [kind,body,lite,eye]=M[n],cv=document.createElement('canvas');cv.width=720;cv.height=400;
+ const g=cv.getContext('2d');g.scale(2,2);g.translate(180,100);
+ const dot=(a,b,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()};
+ const ov=(a,b,w,h,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,0,0,7);g.fill()};
+ const pl=(c,p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
+ const tent=(x0,y0,cx,cy,x1,y1,w)=>{for(let i=0;i<=40;i++){const q=i/40,p=1-q,a=p*p*x0+2*p*q*cx+q*q*x1,b=p*p*y0+2*p*q*cy+q*q*y1;dot(a,b,w*p+1,body);if(i%4==2&&q<.9)dot(a,b,w*p*.35+.5,lite)}};
+ const eyeAt=(a,b,rx,ry)=>{g.shadowColor=eye;g.shadowBlur=14;ov(a,b,rx,ry,eye);g.shadowBlur=0;ov(a,b,rx*.22,ry*.75,'#000')};
+ if(!kind){
+  for(const d of[-1,1]){tent(30,d*18,-30,d*14,-110,d*64,11);tent(30,d*10,-60,d*40,-150,d*48,8);tent(30,d*6,-50,d*2,-105,d*24,7);tent(30,d*2,-80,d*18,-160,d*8+d*30,5)}
+  if(n==2)ov(65,0,65,46,body),ov(78,-12,36,18,lite);
+  else{pl(body,[10,-28,45,-36,90,-32,125,-20,125,20,90,32,45,30,10,26]);pl(lite,[120,-22,138,-48,176,0,138,48,120,22]);ov(80,-10,46,8,lite)}
+  if(n==6){for(const d of[-1,1]){pl('#d9cfa8',[30,d*30,8,d*66,54,d*34]);pl('#d9cfa8',[68,d*30,66,d*56,92,d*26])}for(let i=0;i<14;i++)dot(50+i*5,(i%3-1)*14,2.5,'#c9c59a')}
+  eyeAt(42,-22,10,n==4?10:8);eyeAt(42,22,10,n==4?10:8);
+  if(n==8)for(let i=0;i<40;i++)dot(-60+(i*47)%200,-40+(i*29)%80,1.8,'#e8ffff');
+ }else{
+  for(const d of[-1,1]){
+   pl(body,[-10,d*20,-30,d*92,10,d*76,0,d*88,-70,d*56,-45,d*50,-55,d*30]);
+   g.strokeStyle=lite;g.lineWidth=2.5;g.beginPath();g.moveTo(10,d*24);g.lineTo(10,d*76);g.lineTo(-30,d*92);g.moveTo(10,d*76);g.lineTo(-70,d*56);g.stroke();
+   g.strokeStyle=body;g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(5,d*22);g.lineTo(55,d*62);g.lineTo(100,d*52);g.stroke();
+   for(let i=0;i<3;i++)pl('#efe6c4',[98,d*(46+i*9),124,d*(48+i*13),100,d*(54+i*9)]);
+   tent(-30,d*14,-70,d*14,-125,d*26,9);
+  }
+  ov(-5,0,55,32,body);ov(-5,-8,38,10,lite);ov(68,0,36,34,body);ov(64,-13,22,11,lite);
+  for(const d of[-1,1]){tent(85,d*8,125,d*4,160,d*30,7);tent(82,d*16,125,d*22,130,d*62,7);tent(90,d*3,115,d*30,148,d*48,5)}
+  if(n==5)for(let i=0;i<8;i++)pl(lite,[-50+i*13,-4,-36+i*13,0,-50+i*13,4]);
+  if(n==7){for(let i=0;i<9;i++)ov(-40+(i*37)%110,-22+(i*23)%46,6,4,'#5f8f3a');g.strokeStyle='#2c3430';g.lineWidth=2;g.beginPath();g.moveTo(-25,-20);g.lineTo(0,2);g.lineTo(-12,26);g.moveTo(20,-28);g.lineTo(34,-8);g.stroke()}
+  if(n==9)for(const[a,b]of[[-30,-22],[8,18],[30,-14],[-8,-26],[-22,20],[44,12],[20,24]])eyeAt(a,b,4,3);
+  eyeAt(82,-18,8,7);eyeAt(82,18,8,7);
+ }
+ return cache[n]=cv;
+}
+monster=function(t,k){
+ const u=t-k*23+k*7,p=(u%14)/5.5;if(p>1)return;
+ const n=(Math.floor(u/14)*2+k)%10,img=sprite(n),z=Math.min(.75,W/520),w=360*z,h=200*z;
+ x.save();x.globalAlpha=.85;x.translate(k?W+w/2-p*(W+w):p*(W+w)-w/2,H*(k?.78:.24));if(k)x.scale(-1,1);
+ for(let i=0;i<24;i++){const wave=Math.sin(t*5+i*.45)*Math.max(0,1-i/13)*7;x.drawImage(img,i*30,0,30,400,-w/2+i*w/24,-h/2+wave,w/24+.6,h)}
+ x.restore();
+};
+
+/* Кнопка новостей */
+const URL_NEWS='https://t.me/Hook_Hoop_News',b=document.createElement('button');
+b.id='news';b.setAttribute('aria-label','Новости в Telegram');
+b.innerHTML='<svg viewBox="0 0 40 40" width="38" height="38" style="display:block;margin:auto;pointer-events:none"><circle cx="20" cy="20" r="20" fill="#229ED9"/><path fill="#fff" d="M8 19.5 30 11c1-.4 1.9.3 1.6 1.8l-3.7 17.4c-.3 1.2-1 1.5-2 .9l-5.6-4.1-2.7 2.6c-.3.3-.6.6-1.1.6l.4-5.7 10.4-9.4c.5-.4-.1-.6-.7-.2L13.7 23l-5.5-1.7c-1.2-.4-1.2-1.2-.2-1.8z"/></svg><span style="pointer-events:none">Новости</span>';
+b.style.cssText='position:fixed;right:4px;padding:0;background:none;box-shadow:none;transform:none;font-size:11px;color:#fff;text-shadow:0 1px 3px #000';
+document.body.appendChild(b);
+const place=()=>b.style.top=$('top').offsetHeight+100+'px';new ResizeObserver(place).observe($('top'));place();
+b.onclick=()=>{save();const w=window.Telegram&&Telegram.WebApp;if(w&&w.initData&&w.openTelegramLink)w.openTelegramLink(URL_NEWS);else window.open(URL_NEWS,'_blank')};
+})();
+</script>
 </body></html>
