@@ -1997,7 +1997,7 @@ window.demo5=()=>{s.meat=4;s.bait=2;s.gen=1;s.fuel=600;s.feed=1;s.still=1;s.cup=
 #st,#shop{z-index:9!important}#shop .food,#st .food{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px;margin-bottom:8px}.food button{margin:0;width:auto;height:auto;min-width:0;animation:pop .35s both}.food button::before{content:none}
 .food svg{width:64px!important;height:52px!important;display:block;margin:auto;animation:bob 1.4s ease-in-out infinite alternate}.food button:disabled svg{animation:none;filter:grayscale(1)}.food .gone{animation:gone .45s forwards}
 #fa svg{width:100%;height:120px}.flm{animation:flm .35s ease-in-out infinite alternate;transform-origin:center bottom;transform-box:fill-box}.stm{animation:stm 1.6s linear infinite}
-.ring{display:block;width:104px;height:104px;margin:4px auto}.ring .a{transition:stroke-dashoffset .6s;animation:glow 1s infinite alternate}
+.fring{display:block;width:104px;height:104px;margin:4px auto}.fring .a{transition:stroke-dashoffset .6s;animation:glow 1s infinite alternate}
 @keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes bob{to{transform:translateY(-4px) rotate(3deg)}}@keyframes gone{to{transform:scale(1.4);opacity:0}}@keyframes flm{to{transform:scaleY(1.35)}}@keyframes stm{from{opacity:.8}to{opacity:0;transform:translateY(-22px)}}@keyframes glow{to{filter:drop-shadow(0 0 4px #ffd98a)}}</style>
 <script>
 window.foodG=(k,c)=>{const O='stroke="#3a1d0a" stroke-width="1.5"',f=(r,z)=>c?z:r;
@@ -2008,6 +2008,15 @@ window.foodG=(k,c)=>{const O='stroke="#3a1d0a" stroke-width="1.5"',f=(r,z)=>c?z:
 window.food=(k,c)=>`<svg viewBox="0 0 48 40">${foodG(k,c)}</svg>`;
 window.fireArt=(P,n)=>{const X=n>1?[65,175]:[120];return`<svg viewBox="0 0 240 120">${X.map((x,i)=>{const d=P[i];let h=`<path class="flm" d="M${x-24} 108q2-24 14-28q0 12 8 14q2-22 12-30q2 18 14 26q10 8 0 18z" fill="#ff8c1a"/><path class="flm" d="M${x-10} 108q0-14 11-22q12 12 9 22z" fill="#ffd93b"/><path d="M${x-30} 116l60-10M${x-30} 106l60 10" stroke="#6b3d1c" stroke-width="7" stroke-linecap="round"/><path d="M${x-45} 62h90M${x-40} 62v52M${x+40} 62v52" stroke="#555d63" stroke-width="3"/>`;
  if(d)for(let j=0;j<(d.n||1);j++){const t=`translate(${x+((d.n||1)>1?j*42-42:-24)} 26)`;h+=`<g transform="${t}"><g>${foodG(d.k,0)}</g><g class="ck${i}" style="opacity:${d.p}">${foodG(d.k,1)}</g><path class="stm" style="animation-delay:${j*.6}s" d="M20 4q6-6 0-12M30 4q6-6 0-12" fill="none" stroke="#fff" stroke-width="2"/></g>`}return h}).join('')}</svg>`};
-window.ring=()=>{const f=Math.max(0,s.fuel||0);s.fuelMax=Math.max(s.fuelMax||600,f);const t=Math.ceil(f);return`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff3d6" stroke="#0d2233" stroke-width="10"/><circle class="a" cx="50" cy="50" r="42" fill="none" stroke="${f<120?'#e5484d':'#f08c22'}" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="${264*(1-f/s.fuelMax)}" transform="rotate(-90 50 50)"/><text x="50" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#4a2a12">${t/60|0}:${String(t%60).padStart(2,'0')}</text><text x="50" y="72" text-anchor="middle" font-size="11" fill="#4a2a12">${s.genOn?'⚡ работает':'выключен'}</text></svg>`};
+window.ring=()=>{const f=Math.max(0,s.fuel||0);s.fuelMax=Math.max(s.fuelMax||600,f);const t=Math.ceil(f);return`<svg class="fring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff3d6" stroke="#0d2233" stroke-width="10"/><circle class="a" cx="50" cy="50" r="42" fill="none" stroke="${f<120?'#e5484d':'#f08c22'}" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="${264*(1-f/s.fuelMax)}" transform="rotate(-90 50 50)"/><text x="50" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#4a2a12">${t/60|0}:${String(t%60).padStart(2,'0')}</text><text x="50" y="72" text-anchor="middle" font-size="11" fill="#4a2a12">${s.genOn?'⚡ работает':'выключен'}</text></svg>`};
+</script>
+<script>
+/* в открытом окне генератора топливо расходуется, хотя игра на паузе */
+(()=>{let last=performance.now();setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-last)/1000);last=now;
+ const el=$('shop'),r=el.querySelector('.fring');if(!r||!$('gf')||el.style.display=='none'||!paused||!s.genOn||document.hidden)return;
+ s.fuel=Math.max(0,s.fuel-dt);if(!s.fuel){s.genOn=0;s.lampOn=0;$('gr').disabled=true;$('gr').textContent='▶️ Запустить';msg='Топливо кончилось, генератор заглох';save()}
+ const d=document.createElement('div');d.innerHTML=ring();const n=d.firstChild;
+ r.querySelector('.a').setAttribute('stroke-dashoffset',n.querySelector('.a').getAttribute('stroke-dashoffset'));
+ r.querySelectorAll('text').forEach((e,i)=>e.textContent=n.querySelectorAll('text')[i].textContent)},250)})();
 </script>
 </body></html>
