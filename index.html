@@ -787,7 +787,7 @@ update=function(dt){
  const ph=Math.floor((s.play||0)/600);if(ph!=lastPhase){lastPhase=ph;[523,659,988].forEach((f,i)=>nz(f,f,.4,.2,'sine',i*.2))}
  if(mag>0&&magWas<=0){nz(150,900,.8,.3,'sawtooth')}
  s.nb.forEach(n=>n.t-=dt);const dead=s.nb.filter(n=>n.t<=0);if(dead.length){dead.forEach(empty);s.nb=s.nb.filter(n=>n.t>0);sfx('break');msg='Сетка износилась. Улов из неё собран'}s.nets=s.nb.length;
- if(s.oilP>=0){const q=s.oilP*40|0;s.oilP+=dt/20;if((s.oilP*40|0)!=q&&q%3==0)nz(90,180,.15,.15);if(s.oilP>=1){s.oilP=-1;s.oil++;sfx('done');msg='Банка нефти готова'}}
+ if(s.oilP>=0){const q=s.oilP*40|0;s.oilP+=dt/20;if((s.oilP*40|0)!=q&&q%3==0)nz(90,180,.15,.15);if(s.oilP>=1){s.oilP=-1;s.oil+=s.oilN||1;s.oilN=1;sfx('done');msg='Банка нефти готова'}}
  if(isle&&isle.oil===undefined){isle.oil=Math.random()<.25;if(isle.oil){msg='Нефтестанция! Нажми на неё';sfx('horn')}}
  shotL-=dt;cast=fishing?Math.min(1,cast+dt*2):0;
  if(fishing&&!wasF)sfx('cast');wasF=!!fishing;
@@ -882,17 +882,19 @@ drawMan=function(t){
 /* ДОПОЛНЕНИЕ 5: окно станции переработки, дрова */
 openOil=function(){
  if(paused)return;station='oil';const el=$('st');el.style.display='block';sfx('build');
- el.innerHTML=`<h3>Станция переработки</h3><div id="art" style="position:relative;height:auto">${PLANT}<span id="gear" hidden></span><span class="drop" hidden></span><div class="glass" hidden><b></b></div><span id="of" class="fl" style="position:absolute;left:24%;bottom:0">🔥</span></div><div class="slots"><div>🧴 <b id="op"></b><small>пластик</small></div><div>🪵 <b id="ow"></b><small>дрова</small></div><div>🛢️ <b id="oj"></b><small>нефть</small></div></div><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start">Загрузить 50 пластика + 1 дрова</button><button id="more">🪵 Подбросить дрова (быстрее)</button><button id="x">Закрыть</button>`;
- $('start').onclick=()=>{if(s.oilP<0&&s.plastic>=35&&s.wood>=1){s.plastic-=35;s.wood--;s.oilP=0;s.oilB=0;sfx('drink');sfx('build');save();tickSt()}};
- $('more').onclick=()=>{if(s.oilP>=0&&s.wood&&s.oilB<4){s.wood--;s.oilB++;sfx('chop');nz(120,400,.4,.25,'sawtooth');save();tickSt()}};
+ el.innerHTML=`<h3>Станция переработки</h3><div id="art" style="position:relative;height:auto">${PLANT}<span id="gear" hidden></span><span class="drop" hidden></span><div class="glass" hidden><b></b></div><span id="of" class="fl" style="position:absolute;left:24%;bottom:0">🔥</span></div><div id="rg"></div><div class="slots"><div>🧴 <b id="op"></b><small>пластик</small></div><div>🪵 <b id="ow"></b><small>дрова</small></div><div>🛢️ <b id="oj"></b><small>нефть</small></div></div><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start" hidden></button>${[1,2,3,4].slice(0,1+(s.recLv||0)).map(n=>`<button id="l${n}">${35*n} пластика + 1 дрова → 🛢️×${n}</button>`).join('')}<button id="more">🪵 Подбросить дрова</button><button id="m10">🪵🪵 Подбросить 10 дров</button><button id="x">Закрыть</button>`;
+ for(let n=1;n<=1+(s.recLv||0);n++)$('l'+n).onclick=()=>{if(s.oilP<0&&s.plastic>=35*n&&s.wood>=1){s.plastic-=35*n;s.wood--;s.oilN=n;s.oilP=0;s.oilB=0;sfx('drink');sfx('build');save();tickSt()}};
+ $('more').onclick=()=>{if(s.oilP>=0&&s.wood&&(s.oilB||0)<10){s.wood--;s.oilB++;sfx('chop');nz(120,400,.4,.25,'sawtooth');save();tickSt()}};$('m10').onclick=()=>{if(s.oilP>=0)wood10(s,'oilB')};
  $('x').onclick=closeSt;tickSt();
 };
 const tick5=tickSt;
 tickSt=function(){
- tick5();if(station!='oil')return;const on=s.oilP>=0,b=s.oilB||0;
- $('ow').textContent=s.wood;$('start').disabled=on||s.plastic<35||s.wood<1;$('more').disabled=!on||!s.wood||b>=4;
- $('of').style.display=on?'':'none';$('of').style.fontSize=24+b*7+'px';
- $('pt').textContent=on?`Переработка: ${s.oilP*100|0}% · жар x${b+1} · ${Math.ceil((1-s.oilP)*20/(b+1))} с`:'Нужно 35 пластика и дрова на 1 банку';
+ tick5();if(station!='oil'||!$('rg'))return;const on=s.oilP>=0,b=s.oilB||0;
+ $('ow').textContent=s.wood;$('more').disabled=$('m10').disabled=!on||!s.wood||b>=10;
+ for(let n=1;n<=4;n++)if($('l'+n))$('l'+n).disabled=on||s.plastic<35*n||s.wood<1;
+ if(s.gen){const h=ring();if($('rg').dataset.h!=h){$('rg').dataset.h=h;$('rg').innerHTML=h}}
+ $('of').style.display=on?'':'none';$('of').style.fontSize=24+b*4+'px';
+ $('pt').textContent=on?`Переработка на ${s.oilN||1} банк.: ${s.oilP*100|0}% · жар x${b+1} · ${Math.ceil((1-s.oilP)*20/(b+1))} с`:'35 пластика = 1 банка нефти';
 };
 const up5=update;
 update=function(dt){if(!paused&&s.oilP>=0)s.oilP+=dt/20*(s.oilB||0);up5(dt)};
@@ -1174,8 +1176,8 @@ c.addEventListener('pointerdown',e=>{clearTimeout(hold);if(paused||s.light||move
  hold=setTimeout(()=>{if(!drag||drag.on||paused)return;drag=null;sel=i;msg='Нажми «Переставить»';sfx('click')},450)});
 for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>clearTimeout(hold));
 mv.onclick=()=>{if(paused)return;if(move!==null){move=null;msg='Перестановка отменена'}else if(sel!==null){move=sel;sel=null;msg='Нажми на свободную клетку плота'}};
-function genMenu(){const el=panel(`<h2>Электрогенератор</h2><p>Банок нефти: ${s.oil||0}. Топлива на ${Math.ceil((s.fuel||0)/60)} мин</p><div><button id="gf" ${s.oil?'':'disabled'}>Залить банку нефти (10 минут)</button><button id="gr" ${s.fuel>0?'':'disabled'}>${s.genOn?'⏹ Заглушить':'▶️ Запустить'}</button><button id="go">Закрыть</button></div>`);
- $('gr').onclick=()=>{s.genOn=s.genOn?0:1;if(!s.genOn)s.lampOn=0;snd(60,140,.6,.12,'square');save();genMenu()};$('gf').onclick=()=>{s.oil--;s.fuel=(s.fuel||0)+600;sfx('drink');save();genMenu()};$('go').onclick=close}
+function genMenu(){const el=panel(`<h2>Электрогенератор</h2><p>Банок нефти: ${s.oil||0}. Топливо генератора:</p>${ring()}<div><button id="gf" ${s.oil?'':'disabled'}>Залить банку нефти (10 минут)</button><button id="gr" ${s.fuel>0?'':'disabled'}>${s.genOn?'⏹ Заглушить':'▶️ Запустить'}</button><button id="go">Закрыть</button></div>`);
+ $('gr').onclick=()=>{s.genOn=s.genOn?0:1;if(!s.genOn)s.lampOn=0;snd(60,140,.6,.12,'square');save();genMenu()};$('gf').onclick=()=>{s.oil--;s.fuel=(s.fuel||0)+600;s.fuelMax=s.fuel;sfx('drink');save();genMenu()};$('go').onclick=close}
 const craft=openCraft;openCraft=function(){craft();const b=document.createElement('button');b.textContent=s.gen?'⚡ Генератор есть':'⚡ Электрогенератор: 60 опыта';b.disabled=s.gen||s.xp<60;b.onclick=()=>{s.xp-=60;s.gen=1;sfx('build');save();openCraft()};$('shop').querySelector('div').insertBefore(b,$('go'))};
 const trade=openTrader;openTrader=function(){trade();if(trader&&trader.pot)return;const b=document.createElement('button');b.textContent=s.lamp?'💡 Лампа куплена':'💡 Лампа: 800 монет';b.disabled=s.lamp||s.coins<800;b.onclick=()=>{s.coins-=800;s.lamp=1;sfx('coin');save();openTrader()};$('shop').querySelector('div').insertBefore(b,$('go'))};
 
@@ -1310,7 +1312,10 @@ const craft=openCraft;openCraft=function(){craft();const box=$('shop').querySele
  const add=(text,off,fn)=>{const b=document.createElement('button');b.textContent=text;b.disabled=off;b.onclick=fn;box.insertBefore(b,$('go'))};
  add('🪢 Верёвка: 2 листа',s.leaf<2,()=>{s.leaf-=2;s.rope=(s.rope||0)+1;sfx('build');save();openCraft()});
  add('🕸️ Рыболовная сеть: 10 верёвок',(s.rope||0)<10,()=>{s.rope-=10;s.seines=(s.seines||0)+1;sfx('build');save();openCraft()});
- add('🐠 Виды рыб',false,()=>album())};
+ add('🐠 Виды рыб',false,()=>album());
+ const up=(key,ok,title,list)=>{const lv=s[key]||0,cost=[2500,5000,10000][lv];add(cost?`${title} ${lv+1}: ${list[lv]} — ${cost} опыта`:`${title}: всё улучшено ✨`,!ok||!cost||s.xp<cost,()=>{s.xp-=cost;s[key]=lv+1;if(key=='fireLv')s.fire2=1;sfx('done');save();openCraft();toast('⬆️ '+title+': уровень '+(lv+1))})};
+ up('fireLv',s.fire,'🔥 Костёр',['по 2 рыбы или картошки','жарить мясо чайки','жарить акулу']);
+ up('recLv',s.oilSt,'🛢️ Переработка',['до 70 пластика','до 105 пластика','до 140 пластика'])};
 
 const FULL=n=>4+n.max*6;
 let pull=1;
@@ -1377,23 +1382,31 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMoving()){cons
  tap(e)};
 
 /* еда */
-$('eat').onclick=()=>{if(paused)return;const L=[['potato','🥔 Сырой картофель',s.potato||0,10,0],['fish','🐟 Сырая рыба',s.fish,20,-5],['cooked','🍤 Жареная рыба',s.cooked,60,10],['baked','🍟 Жареный картофель',s.baked||0,40,5]];
- const el=panel(`<h2>Что съесть?</h2><div>${L.map(([k,n,c,f,h])=>`<button data-e="${k}" ${c?'':'disabled'}>${n} (${c})<br>сытость +${f}${h?', здоровье '+(h>0?'+':'')+h:''}</button>`).join('')}<button id="go">Закрыть</button></div>`);
- el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[k,n,,f,h]=L.find(i=>i[0]==b.dataset.e);if(k=='fish')takeFish();else s[k]--;s.food=Math.min(100,s.food+f);s.hp=Math.min(100,s.hp+h);sfx('eat');msg=n+': съедено';close()});$('go').onclick=close};
+$('eat').onclick=()=>{if(paused)return;const L=[['fish',0,'Сырая рыба',s.fish,20,-5],['fish',1,'Жареная рыба',s.cooked,60,10],['potato',0,'Сырая картошка',s.potato,10,0],['potato',1,'Жареная картошка',s.baked,40,5],['meat',1,'Жареная чайка',s.cmeat,70,12],['shark',1,'Жареная акула',s.cshark,100,25]].filter(i=>i[3]>0);
+ const el=panel(`<h2>Что съесть?</h2>${L.length?'':'<p>Еды пока нет. Поймай рыбу!</p>'}<div><div class="food">${L.map(([k,c,n,q,f,h],i)=>`<button data-e="${i}" style="animation-delay:${i*.08}s">${food(k,c)}<b>×${q}</b><br>${n}<br><small>🍗+${f}${h?' ❤️'+(h>0?'+':'')+h:''}</small></button>`).join('')}</div><button id="go">Закрыть</button></div>`);
+ el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[k,c,n,,f,h]=L[b.dataset.e];if(k=='fish'&&!c)takeFish();else s[k=='fish'?'cooked':k=='potato'?(c?'baked':'potato'):k=='meat'?'cmeat':'cshark']--;s.food=Math.min(100,s.food+f);s.hp=Math.min(100,s.hp+h);sfx('eat');msg=n+': съедено';b.classList.add('gone');setTimeout(close,450)});$('go').onclick=close};
 
 /* костёр */
-const pan=()=>s.pan||(s.pan=[]),slots=()=>s.fire2?2:1,ICON={fish:'🐟',potato:'🥔'};
-function cook(k){const have=k=='fish'?s.fish:s.potato;if(pan().length>=slots()||!s.wood||!have)return;s.wood--;if(k=='fish')takeFish();else s.potato--;pan().push({k,p:0});sfx('build');save();tickSt()}
+const pan=()=>s.pan||(s.pan=[]),slots=()=>s.fire2?2:1,ICON={fish:'🐟',potato:'🥔',meat:'🍗',shark:'🦈'};
+const DISH={fish:['fish','Рыба','cooked',0],potato:['potato','Картошка','baked',0],meat:['meat','Мясо чайки','cmeat',2],shark:['sharks','Акула','cshark',3]};
+const per=k=>k!='shark'&&s.fireLv>=1?2:1;
+function cook(k){const f=DISH[k][0],n=Math.min(per(k),s[f]||0);if(pan().length>=slots()||!s.wood||!n||(s.fireLv||0)<DISH[k][3])return;s.wood--;if(k=='fish')for(let i=0;i<n;i++)takeFish();else s[f]-=n;pan().push({k,n,p:0});sfx('build');nz(500,1800,.5,.12);save();tickSt()}
+window.wood10=(o,key)=>{const n=Math.min(s.wood,10-(o[key]||0));if(n<=0)return;s.wood-=n;o[key]=(o[key]||0)+n;sfx('chop');nz(120,500,.6,.3,'sawtooth');msg='Дров подброшено: '+n;save();tickSt()};
 const open0=openSt;openSt=function(k){if(k!='fire')return open0(k);if(paused)return;station='fire';const el=$('st');el.style.display='block';
- el.innerHTML=`<h3>Костёр</h3><p id="pt"></p><button id="cf">🐟 Жарить рыбу (1 дрова)</button><button id="cp">🥔 Жарить картошку (1 дрова)</button><button id="cw">🪵 Подбросить дрова (быстрее)</button><button id="cu"></button><button id="x">Закрыть</button>`;
- $('cf').onclick=()=>cook('fish');$('cp').onclick=()=>cook('potato');$('cw').onclick=()=>{if(pan().length&&s.wood&&(s.boost||0)<4){s.wood--;s.boost=(s.boost||0)+1;sfx('build')}};
- $('cu').onclick=()=>{if(!s.fire2&&s.xp>=100){s.xp-=100;s.fire2=1;sfx('done');save();tickSt()}};$('x').onclick=closeSt;tickSt()};
-const tick=tickSt;tickSt=function(){if(station!='fire')return tick();const full=pan().length>=slots();
- $('pt').textContent=pan().length?pan().map(d=>ICON[d.k]+' '+(d.p*100|0)+'%').join('   '):`Свободных мест: ${slots()}`;
- $('cf').disabled=full||!s.wood||!s.fish;$('cp').disabled=full||!s.wood||!s.potato;$('cw').disabled=!pan().length||!s.wood;
- $('cu').textContent=s.fire2?'🔥 Костёр на 2 блюда':'🔥 Улучшить до 2 блюд: 100 опыта';$('cu').disabled=s.fire2||s.xp<100};
+ el.innerHTML=`<h3>Костёр</h3><div id="fa"></div><p id="pt"></p><div class="food">${Object.keys(DISH).map(k=>`<button id="c_${k}"></button>`).join('')}</div><button id="cw">🪵 Подбросить дрова</button><button id="c10">🪵🪵 Подбросить 10 дров</button><button id="x">Закрыть</button>`;
+ for(const k in DISH)$('c_'+k).onclick=()=>cook(k);
+ $('cw').onclick=()=>{if(pan().length&&s.wood&&(s.boost||0)<10){s.wood--;s.boost=(s.boost||0)+1;sfx('build');tickSt()}};$('c10').onclick=()=>{if(pan().length)wood10(s,'boost')};$('x').onclick=closeSt;tickSt()};
+const tick=tickSt;tickSt=function(){if(station!='fire')return tick();const P=pan(),full=P.length>=slots(),a=$('fa');if(!a)return;
+ const sig=P.map(d=>d.k+(d.n||1)).join()+'|'+slots();
+ if(a.dataset.sig!=sig){a.dataset.sig=sig;a.innerHTML=fireArt(P,slots())}
+ P.forEach((d,i)=>{const g=a.querySelector('.ck'+i);if(g)g.style.opacity=d.p});
+ $('pt').textContent=(P.length?P.map(d=>ICON[d.k]+'×'+(d.n||1)+' '+(d.p*100|0)+'%').join('  '):`Свободных мест: ${slots()}`)+` · дров: ${s.wood}`+(s.boost?` · жар x${s.boost+1}`:'');
+ for(const k in DISH){const[f,name,,need]=DISH[k],b=$('c_'+k),lock=(s.fireLv||0)<need,have=s[f]||0,key=k+have+lock+per(k);
+  if(b.dataset.key!=key){b.dataset.key=key;b.innerHTML=food(k)+`<br>${name}<br><small>${lock?'🔒 улучши в мастерской':'есть '+have+' · по '+per(k)}</small>`}
+  b.disabled=lock||full||!s.wood||!have}
+ $('cw').disabled=!P.length||!s.wood||(s.boost||0)>=10;$('c10').disabled=$('cw').disabled};
 const ck=cookTick;cookTick=function(dt){if(s.light)return;if(s.cook>=0){pan().push({k:'fish',p:s.cook});s.cook=-1}const b=s.boost||0;ck(dt);s.boost=pan().length?b:0;
- for(const d of pan())if((d.p+=dt/10*(1+s.boost))>=1){if(d.k=='fish')s.cooked++;else s.baked=(s.baked||0)+1;sfx('done');msg=d.k=='fish'?'Рыба пожарилась':'Картошка пожарилась'}
+ for(const d of pan())if((d.p+=dt/(d.k=='shark'?20:10)*(1+s.boost))>=1){const t=DISH[d.k][2];s[t]=(s[t]||0)+(d.n||1);sfx('done');msg=DISH[d.k][1]+': готово!'}
  s.pan=pan().filter(d=>d.p<1)};
 
 /* авто-опреснитель */
@@ -1979,5 +1992,22 @@ const tk=tickSt;tickSt=function(){tk();if(station!='still')return;let b=$('feed'
   const pc=feed.t*20|0;$('pb').style.width=pc+'%';$('pt').textContent='Генератор качает воду: '+pc+'%'}};
 window.demo5=()=>{s.meat=4;s.bait=2;s.gen=1;s.fuel=600;s.feed=1;s.still=1;s.cup=0;openSt('still');setTimeout(power,2800)};
 })();
+</script>
+<style>#st,#shop{max-height:78vh;overflow-y:auto}
+#st,#shop{z-index:9!important}#shop .food,#st .food{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px;margin-bottom:8px}.food button{margin:0;width:auto;height:auto;min-width:0;animation:pop .35s both}.food button::before{content:none}
+.food svg{width:64px!important;height:52px!important;display:block;margin:auto;animation:bob 1.4s ease-in-out infinite alternate}.food button:disabled svg{animation:none;filter:grayscale(1)}.food .gone{animation:gone .45s forwards}
+#fa svg{width:100%;height:120px}.flm{animation:flm .35s ease-in-out infinite alternate;transform-origin:center bottom;transform-box:fill-box}.stm{animation:stm 1.6s linear infinite}
+.ring{display:block;width:104px;height:104px;margin:4px auto}.ring .a{transition:stroke-dashoffset .6s;animation:glow 1s infinite alternate}
+@keyframes pop{from{transform:scale(.4);opacity:0}}@keyframes bob{to{transform:translateY(-4px) rotate(3deg)}}@keyframes gone{to{transform:scale(1.4);opacity:0}}@keyframes flm{to{transform:scaleY(1.35)}}@keyframes stm{from{opacity:.8}to{opacity:0;transform:translateY(-22px)}}@keyframes glow{to{filter:drop-shadow(0 0 4px #ffd98a)}}</style>
+<script>
+window.foodG=(k,c)=>{const O='stroke="#3a1d0a" stroke-width="1.5"',f=(r,z)=>c?z:r;
+ if(k=='fish')return`<path d="M6 20q12-16 27 0q-15 16-27 0zM32 20l12-10v20z" fill="${f('#5fb8d9','#d98a2b')}" ${O}/><circle cx="13" cy="18" r="2"/>${c?'<path d="M19 12l-3 16M26 13l-3 15" stroke="#7a3d0c" stroke-width="2"/>':''}`;
+ if(k=='potato')return`<ellipse cx="24" cy="21" rx="17" ry="12" fill="${f('#c9a066','#e2a23a')}" ${O}/>${c?'<path d="M13 19q11-8 22 0q-11 5-22 0z" fill="#ffe9a0"/>':'<path d="M15 17h3M29 26h3M28 15h2" stroke="#7a5a30" stroke-width="2"/>'}`;
+ if(k=='meat')return`<path d="M27 24l10 9 5-1-1 5-5 2-3-6-9-6z" fill="#f3ead6" ${O}/><path d="M7 19C4 8 20 4 28 12s6 18-6 17S9 27 7 19z" fill="${f('#e0707a','#a95a22')}" ${O}/><path d="M13 14q5-4 10 0" fill="none" stroke="${f('#ffc4c8','#f0b060')}" stroke-width="2"/>`;
+ return`<path d="M4 23Q18 7 34 18l11-10-3 13 4 11-11-8Q18 36 4 23z" fill="${f('#7c8f9e','#b8702c')}" ${O}/><path d="M19 13l8-9 3 12z" fill="${f('#60717f','#8a4a18')}" ${O}/><circle cx="12" cy="20" r="2"/><path d="M6 25q8 4 16 2" fill="none" stroke="#fff" stroke-width="2"/>${c?'<path d="M20 17l-3 13M28 18l-3 11" stroke="#5a2a08" stroke-width="2"/>':''}`};
+window.food=(k,c)=>`<svg viewBox="0 0 48 40">${foodG(k,c)}</svg>`;
+window.fireArt=(P,n)=>{const X=n>1?[65,175]:[120];return`<svg viewBox="0 0 240 120">${X.map((x,i)=>{const d=P[i];let h=`<path class="flm" d="M${x-24} 108q2-24 14-28q0 12 8 14q2-22 12-30q2 18 14 26q10 8 0 18z" fill="#ff8c1a"/><path class="flm" d="M${x-10} 108q0-14 11-22q12 12 9 22z" fill="#ffd93b"/><path d="M${x-30} 116l60-10M${x-30} 106l60 10" stroke="#6b3d1c" stroke-width="7" stroke-linecap="round"/><path d="M${x-45} 62h90M${x-40} 62v52M${x+40} 62v52" stroke="#555d63" stroke-width="3"/>`;
+ if(d)for(let j=0;j<(d.n||1);j++){const t=`translate(${x+((d.n||1)>1?j*42-42:-24)} 26)`;h+=`<g transform="${t}"><g>${foodG(d.k,0)}</g><g class="ck${i}" style="opacity:${d.p}">${foodG(d.k,1)}</g><path class="stm" style="animation-delay:${j*.6}s" d="M20 4q6-6 0-12M30 4q6-6 0-12" fill="none" stroke="#fff" stroke-width="2"/></g>`}return h}).join('')}</svg>`};
+window.ring=()=>{const f=Math.max(0,s.fuel||0);s.fuelMax=Math.max(s.fuelMax||600,f);const t=Math.ceil(f);return`<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff3d6" stroke="#0d2233" stroke-width="10"/><circle class="a" cx="50" cy="50" r="42" fill="none" stroke="${f<120?'#e5484d':'#f08c22'}" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="${264*(1-f/s.fuelMax)}" transform="rotate(-90 50 50)"/><text x="50" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#4a2a12">${t/60|0}:${String(t%60).padStart(2,'0')}</text><text x="50" y="72" text-anchor="middle" font-size="11" fill="#4a2a12">${s.genOn?'⚡ работает':'выключен'}</text></svg>`};
 </script>
 </body></html>
