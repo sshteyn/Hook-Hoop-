@@ -1543,7 +1543,7 @@ const spots=()=>s.tiles.filter(([u,v])=>[[0,0],[1,0],[0,1],[1,1]].every(([i,j])=
 let placing=false,chop=null;
 const mid=g=>{const[a,b]=pos([g.u,g.v]);return[a+T,b+T]};
 const craft=openCraft;openCraft=function(){craft();const b=document.createElement('button'),ok=spots().length;
- b.textContent=big().length>=2?'🌴 Большие грядки: 2 из 2':ok?'🌴 Большая грядка: 20 дерева, 8 ниток, 6 земли':'🌴 Большая грядка: нужно 4 свободные части квадратом';
+ b.textContent=big().length>=2?'🌴 Большие грядки: 2 из 2':ok?'🌴 Большая грядка: 20 дерева, 8 верёвок, 6 земли':'🌴 Большая грядка: нужно 4 свободные части квадратом';
  b.disabled=big().length>=2||!ok||s.wood<20||(s.rope||0)<8||(s.dirt||0)<6;b.onclick=()=>{close();placing=true;msg='Нажми на подсвеченное место'};$('shop').querySelector('#go').before(b)};
 const tap=tapAt;tapAt=function(e){if(placing&&!paused){placing=false;const p=P(e),q=spots().find(q=>{const[a,b]=pos(q);return p[0]>=a&&p[0]<a+T*2&&p[1]>=b&&p[1]<b+T*2});
   if(!q){msg='Установка отменена';return}s.wood-=20;s.rope-=8;s.dirt-=6;big().push({u:q[0],v:q[1],g:-1,age:0,hits:0});sfx('build');msg='Грядка готова. Посади семечко';save();return}
