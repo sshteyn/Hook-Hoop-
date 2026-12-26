@@ -1969,12 +1969,12 @@ RES.push(['meat','Мясо чайки',P('M6 20C2 12 12 4 20 7s6 12-2 14-10 3-12
  ['bait','Приманка',P('M4 16c0-13 24-13 24 0s-24 13-24 0z','#b8322a')+P('M10 6l4 20M18 6l4 20','#c9a35f')],
  ['ammo','Патроны',P('M9 6h6v20H9zM18 6h6v20h-6z','#d8341f')+P('M9 20h6v7H9zM18 20h6v7h-6z','#e0a81c')]);
 let feed=null;
-const power=()=>{if(!s.feed){if(s.coins<5000){msg='Нужно 5000 монет';return}s.coins-=5000;s.feed=1;sfx('done');save();return}
+const power=()=>{if(!s.feed){if(s.xp<5000){msg='Нужно 5000 опыта';return}s.xp-=5000;s.feed=1;sfx('done');save();return}
  if(!s.gen||!(s.fuel>0)){msg='В генераторе нет нефти';snd(200,80,.3,.1,'square');return}if(s.cup){msg='Сначала выпей воду';return}feed={t:0,n:0}};
 const up=update;update=function(dt){up(dt);if(!feed)return;feed.t+=dt;if(feed.t>feed.n*.5){feed.n++;snd(70,95,.3,.09,'square');snd(600,900,.1,.05,'sine')}
  if(feed.t>=5){feed=null;s.fuel=Math.max(0,s.fuel-30);s.dist=-1;s.cup=1;sfx('done');msg='Генератор накачал полный стакан';$('art').dataset.on='';save()}};
 const tk=tickSt;tickSt=function(){tk();if(station!='still')return;let b=$('feed');if(!b){b=document.createElement('button');b.id='feed';b.onclick=power;$('st').insertBefore(b,$('x'))}
- const l=s.feed?'⚡ Запитать':'⚡ Запитать: открыть за 5000 монет';if(b.textContent!=l)b.textContent=l;b.disabled=!!feed||(s.feed&&!(s.fuel>0));
+ const l=s.feed?'⚡ Запитать':'⚡ Запитать: открыть за 5000 опыта';if(b.textContent!=l)b.textContent=l;b.disabled=!!feed||(s.feed&&!(s.fuel>0));
  if(feed){const a=$('art');if(!a.querySelector('.fd')){a.dataset.on='';a.innerHTML=`<svg class="fd" width="180" height="80" viewBox="0 0 180 80"><g><animateTransform attributeName="transform" type="translate" values="0 0;1.5 0;0 0" dur=".12s" repeatCount="indefinite"/>${P('M14 30h62v34H14z','#e0a81c')+P('M24 18h32v12H24z','#8b949c')}<circle cx="58" cy="47" r="11" fill="#333"/><path d="M58 37v20M48 47h20" stroke="#ddd" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 58 47" to="360 58 47" dur=".4s" repeatCount="indefinite"/></path></g><path d="M76 50Q110 10 140 30" fill="none" stroke="#333" stroke-width="7"/><path d="M76 50Q110 10 140 30" fill="none" stroke="#4fc3f7" stroke-width="3" stroke-dasharray="8 6"><animate attributeName="stroke-dashoffset" from="28" to="0" dur=".4s" repeatCount="indefinite"/></path>${P('M128 28h30l-4 46h-22z','#bdefff')}<rect x="133" y="72" width="20" height="0" fill="#2f9fe0"><animate attributeName="height" from="0" to="40" dur="5s" fill="freeze"/><animate attributeName="y" from="72" to="32" dur="5s" fill="freeze"/></rect></svg>`}
   const pc=feed.t*20|0;$('pb').style.width=pc+'%';$('pt').textContent='Генератор качает воду: '+pc+'%'}};
 window.demo5=()=>{s.meat=4;s.bait=2;s.gen=1;s.fuel=600;s.feed=1;s.still=1;s.cup=0;openSt('still');setTimeout(power,2800)};
