@@ -67,6 +67,45 @@ button{font-family:'Russo One','Balsamiq Sans',sans-serif;font-weight:400;border
 <div id="bar"><button id="fish">Рыбачить</button><button id="anchor">Бросить якорь</button><button id="eat">Поесть</button><button id="drink">Попить</button><button id="ammo">Патрон (4 пластика)</button><button id="shoot">Выстрел</button><button id="pipe">Трубка</button><button id="craft">Мастерская</button></div>
 <div id="shop"></div><div id="st"></div><div id="toast"></div><div id="bite">🐟 Клюёт! Жми «Подсечь»!</div><div id="joy"><i></i></div><button id="snd">🔊</button><button id="pause">⏸</button>
 <script>
+/* значки ресурсов */
+const RES=(()=>{const p=(d,f,st='#3a2008')=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="1.5" stroke-linejoin="round"/>`,
+o=(a,b,r,f,st='#3a2008')=>`<circle cx="${a}" cy="${b}" r="${r}" fill="${f}" stroke="${st}" stroke-width="1.5"/>`,
+l=(d,c,w=1.5)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`,
+fish=(f,f2)=>p('M3 16Q12 5 23 16Q12 27 3 16Z',f)+p('M22 16L30 9V23Z',f2)+o(9,14,1.8,'#fff')+o(9,14,.5,'#000');
+return[
+['XP','опыт',p('M16 3l4 8.5 9 1-7 6 2 9.500-8-5-8 5 2-9.500-7-6 9-1Z','#ffd02e')],
+['score','очки',p('M9 5h14v7q0 8-7 8t-7-8Z','#ffc21a')+l('M9 8H4q0 7 6 8M23 8h5q0 7-6 8','#b57d00',2.5)+p('M14 20h4v5h5v4H9v-4h5Z','#b57d00')],
+['wood','дерево',p('M3 11h21v13H3Z','#9a5b28')+`<ellipse cx="24" cy="17.500" rx="5" ry="6.500" fill="#e8b978" stroke="#3a2008" stroke-width="1.500"/>`+l('M24 14.500q3 3 0 6M7 15h9M9 20h10','#5a3010')],
+['plastic','пластик',p('M13 3h6v4l4 5v17H9V12l4-5Z','#aee3f7')+p('M9 16h14v7H9Z','#2f7fc1')+p('M13 2h6v3h-6Z','#e5484d')],
+['leaf','листья',p('M5 27Q3 7 28 4Q29 26 5 27Z','#4caf50')+l('M5 27L22 10M12 20h7M16 16V10','#1f6b28')],
+['stone','камни',p('M3 25l5-12 9-6 9 7 3 11Z','#9aa4aa')+l('M17 7l-3 9-11 9M14 16l12 3','#5f6a70')],
+['fish','рыба',fish('#6fa8c9','#4d86a8')],
+['cooked','жар. рыба',fish('#c9762c','#8f4a14')+l('M13 11l4 9M17 11l4 8','#5a2a08',2)],
+['potato','картошка',p('M5 18Q4 8 15 8Q29 7 28 17Q28 26 16 26Q6 26 5 18Z','#d2a35e')+l('M11 14h1M20 13h1M16 20h1M23 19h1','#7a4f1e',2.5)],
+['baked','картофель фри',p('M9 15L7 4h3l2 11M13 15V2h4v13M18 15l3-12 3 1-2 11','#ffd54a')+p('M6 13h20l-3 16H9Z','#e5232d')],
+['dirt','земля',p('M2 27Q5 18 11 17Q15 9 20 15Q27 17 30 27Z','#7a4a22')+l('M9 23h1M15 18h1M19 23h1M23 22h1M14 24h1','#c69363',2.5)],
+['boots','башмаки',p('M8 3h10v14q10 2 11 8v4H6V17Z','#8a5529')+p('M6 25h23v4H6Z','#3a2008')+l('M10 8l6 3M10 13l6 3','#f0d9a8')],
+['coins','монеты',o(12,20,9,'#e0a100')+o(19,13,10,'#ffd02e')+l('M19 8v10M16 10h5M16 16h5','#8a5a00',2)],
+['ammo','патроны',[7,19].map(a=>p(`M${a} 6h7v17h-7Z`,'#d9372f')+p(`M${a-1} 21h9v8h-9Z`,'#e8b93c')).join('')],
+['oil','нефть',p('M6 8h20v21H6Z','#37474f')+p('M9 4h8v4H9Z','#222')+p('M16 12q9 10 0 13q-9-3 0-13Z','#111','#ffc21a')],
+['sharks','акулы',p('M2 24Q14 20 15 4Q25 10 27 24Z','#78909c')+l('M2 27q4-4 8 0t8 0t8 0t5-1','#2f9fe0',2.5)],
+['rope','верёвки',[9,6,3].map(r=>`<circle cx="15" cy="15" r="${r+2}" fill="none" stroke="${r%2?'#c99a55':'#a87936'}" stroke-width="2.800"/>`).join('')+l('M22 22q4 7 8 6','#a87936',3)],
+['seines','сети',l('M3 6h26M5 13q11 5 22 0M7 20q9 5 18 0M5 6l7 22M13 6l2 24M20 6l-1 24M28 6l-8 22','#6b4a1c',1.5)+o(3,6,2.5,'#e5232d')+o(29,6,2.5,'#e5232d')],
+['fuel','свет, мин',p('M16 3a9 9 0 0 1 5 16v4H11v-4a9 9 0 0 1 5-16Z','#fff38a')+p('M11 23h10v6H11Z','#9aa4aa')]]})();
+let resSel=null,resTimer;
+/* подпись только по нажатию */
+addEventListener('pointerdown',e=>{const d=e.target.closest('[data-r]');if(!d)return;resSel=d.dataset.r;clearTimeout(resTimer);resTimer=setTimeout(()=>resSel=null,2000)});
+function resHTML(){return'<div class="grid">'+RES.filter(r=>r[0]!='fuel'||s.gen).map(([k,n,g])=>`<div data-r="${k}" aria-label="${n}" class="${k==resSel?'on':''}"><svg viewBox="0 0 32 32">${g}</svg><b>${k=='XP'?s.xp:k=='fuel'?Math.ceil((s.fuel||0)/60):s[k]||0}</b><small>${n}</small></div>`).join('')+'</div>'}
+</script>
+<style>
+#top .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:2px 0}
+#top .grid>div{display:grid;grid-template-columns:24px auto;justify-content:center;align-items:center;column-gap:3px;background:#0000000f;border-radius:8px;padding:2px 0}
+#top .grid svg{width:24px;height:24px}#top .grid b{font:700 13px Tektur,sans-serif;text-align:left}
+#top .grid>div{position:relative;min-height:30px;cursor:pointer}
+#top .grid small{display:none;position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;background:#4a2a10;color:#fff3d6;border-radius:6px;padding:3px 7px;font-size:11px;z-index:3;pointer-events:none}
+#top .grid .on small{display:block}
+</style>
+<script>
 const $=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d');
 const fresh=()=>({wood:4,plastic:2,leaf:3,fish:0,coins:0,food:100,water:100,rod:1,hook:1,armor:1,sail:1,inStill:0,packs:0,cigs:0,earned:0,bossAt:100000,boss:0,sharks:0,legend:0,lvl:{},nets:0,raft:1,got:{},cook:-1,cooked:0,dist:-1,cup:0,ammo:0,kg:0,hp:100,xp:0,score:0,best:0,stone:0,fire:0,still:0,pick:0,axe:0,net:0,tiles:[[0,0],[1,0],[0,1],[1,1]]});
 let s=fresh();try{s=Object.assign(s,JSON.parse(localStorage.getItem('raft1')))}catch(e){}
@@ -517,7 +556,7 @@ function loop(t){
  $('bite').style.display=fishing&&fishing.bite>0&&!paused?'block':'none';
  draw(t);
  const bar=(e,n,v,c)=>`<div class="ring" aria-label="${n}" style="background:conic-gradient(${c} ${Math.max(0,v|0)}%,#0003 0)"><span>${e}<br>${Math.max(0,v|0)}</span></div>`;
- const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}</div><div class="res">⭐ ${s.xp} 🏆 ${s.score}<br>🪵 ${s.wood} 🧴 ${s.plastic} 🌿 ${s.leaf} 🪨 ${s.stone} 🐟 ${s.fish} 🥔 ${s.potato||0} 🍟 ${s.baked||0} 🟫 ${s.dirt||0} 👢 ${s.boots||0} 🪙 ${s.coins}🔫 ${s.ammo} 🛢️ ${s.oil||0} 🦈 ${s.sharks||0} 🪢 ${s.rope||0} 🕸️ ${s.seines||0}${s.gen?' ⚡ '+Math.ceil((s.fuel||0)/60)+'м':''}<br>${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
+ const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}</div><div class="res">${resHTML()}${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
  $('anchor').textContent=anchor?'Поднять якорь':'Бросить якорь';
  $('fish').textContent=fishing?'Подсечь':'Рыбачить';
  requestAnimationFrame(loop);
