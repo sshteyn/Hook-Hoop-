@@ -127,6 +127,11 @@ c.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.cli
 c.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let a=e.clientX-drag.x,b=e.clientY-drag.y;const d=Math.hypot(a,b);if(d>14)drag.on=true;if(drag.on&&!paused){const k=d>34?34/d:1;jx=a*k/34;jy=b*k/34;knob.style.transform=`translate(${a*k}px,${b*k}px)`}});
 function drop(e,tap){if(!drag||e.pointerId!==drag.id)return;const on=drag.on;drag=null;if(on)joyEnd();else if(tap)tapAt(e)}
 c.addEventListener('pointerup',e=>drop(e,true));c.addEventListener('pointercancel',e=>drop(e,false));
+/* длина крюка в клетках по уровням; последний уровень достаёт до края экрана */
+function hookReach(){const l=s.hr||0,edge=Math.hypot(Math.max(hx(),W-hx()),Math.max(hy(),H-hy()));return l>=5?edge:Math.min(edge*(.8+l*.02),T*[2,2.25,2.5,2.75,5.5][l])}
+/* мусор всплывает рядом: чем больше плот и длиннее крюк, тем шире полоса */
+function spawnSpot(){const P=s.tiles.map(pos),l=Math.min(...P.map(p=>p[0])),t=Math.min(...P.map(p=>p[1])),b=Math.max(...P.map(p=>p[1]))+T,R=hookReach(),
+ lo=Math.max(30,t-R*.85),hi=Math.min(H-30,b+R*.85);return{x:Math.max(-20,l-R*(.5+Math.random()*.5)-20),y:lo+Math.random()*Math.max(10,hi-lo)}}
 function tapAt(e){
  if(paused)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
  if(shark.at){const[a,b]=pos(shark.at);if(Math.hypot(px-a-T/2,py-b-T/2)<50){if(--shark.hp<=0){killFx();shark={t:60+Math.random()*40,at:null};gain(10,50);msg='Акула уплыла! +10 опыта'}return}}
@@ -139,7 +144,7 @@ function tapAt(e){
  if(trader&&Math.hypot(px-trader.x,py-trader.y)<45){openTrader();return}
  if(isle&&Math.hypot(px-isle.x+8,py-isle.y-6)<22){openShop();openNpc();return}
  if(isle&&Math.hypot(px-isle.x,py-isle.y)<60){openShop();return}
- if(!hook){const d=Math.hypot(px-hx(),py-hy()),k=Math.min(1,T*(2+(s.hr||0))/d);sfx('cast');hook={x:hx(),y:hy(),tx:hx()+(px-hx())*k,ty:hy()+(py-hy())*k,back:false,got:[]}}
+ if(!hook){const d=Math.hypot(px-hx(),py-hy()),k=Math.min(1,hookReach()/d);sfx('cast');hook={x:hx(),y:hy(),tx:hx()+(px-hx())*k,ty:hy()+(py-hy())*k,back:false,got:[]}}
 }
 $('fish').onclick=()=>{
  if(!fishing){fishing={wait:2+Math.random()*4/(.9+s.rod*.1),bite:0};msg='Ждём поклёвку…';return}
@@ -229,9 +234,9 @@ function update(dt){
  if(!ghost){if((ghostT-=dt)<0){ghost={x:W+80,y:90};sfx('horn');msg='Из тумана выходит Летучий голландец! Нажми на него'}}else if(!haul&&(ghost.x-=20*dt)<-90){ghost=null;ghostT=rnd(150,240)}
  if(shot){const o=shot.t;shot.t+=dt;if(o<.3&&shot.t>=.3)sfx('shot');if(o<.45&&shot.t>=.45&&shot.live&&shark.at){killFx();shark={t:120,at:null};shake=.3;gain(20,100);msg='Акула убита! +20 опыта';save()}if(o<.45&&shot.t>=.45&&shot.boss&&s.boss){s.boss.hp-=100;burst(shot.x,shot.y,12,WAT,120);shake=.2;if(s.boss.hp<=0){s.boss=0;s.coins+=500;sfx('catch');toast('🏆 Босс повержен!\n🪙 Монеты: +500')}save()}if(shot.t>1)shot=null}
  if(!trader){if((traderT-=dt)<0){trader={x:W+40,y:H-55};sfx('done');msg='Мимо плывёт рыбак. Нажми на него'}}else if((trader.x-=22*dt)<-40){trader=null;traderT=60}
- if(!anchor&&(spawn-=dt)<0){spawn=1.1;items.push({x:-20,y:30+Math.random()*(H-60),k:Math.random()<.12?'barrel':['wood','wood','plastic','leaf'][Math.random()*4|0]})}
+ if(!anchor&&(spawn-=dt)<0){spawn=1.1;items.push({...spawnSpot(),k:Math.random()<.12?'barrel':['wood','wood','plastic','leaf'][Math.random()*4|0]})}
  items.forEach(i=>i.x+=(anchor?12:28)*dt);items=items.filter(i=>i.x<W+20);
- if(hook){const tx=hook.back?hx():hook.tx,ty=hook.back?hy():hook.ty,d=Math.hypot(tx-hook.x,ty-hook.y),v=(170+(s.hs||0)*55)*dt;
+ if(hook){const tx=hook.back?hx():hook.tx,ty=hook.back?hy():hook.ty,d=Math.hypot(tx-hook.x,ty-hook.y),v=(170+(s.hs||0)*90)*dt;
   if(d<=v){if(hook.back){hook.got.forEach(k=>{if(k=='barrel'){const w=rnd(1,4)|0,q=rnd(1,4)|0,e=rnd(5,16)|0;s.wood+=w;s.plastic+=q;gain(e,30);msg='Бочка выловлена';toast(`🛢️ Из бочки:\n🪵 Дерево: +${w}\n🧴 Пластик: +${q}\n⭐ Опыт: +${e}`);if(Math.random()<.1){s.potato=(s.potato||0)+1;$('toast').insertAdjacentText('beforeend','\n🥔 Картошка: +1')}if(Math.random()<.3){s.dirt=(s.dirt||0)+1;$('toast').insertAdjacentText('beforeend','\n🟫 Земля: +1')}if(Math.random()<.05){s.seeds=(s.seeds||0)+1;$('toast').insertAdjacentText('beforeend','\n🌰 Семечко: +1')}iconToast();burst(W/2,H/2,20,SPL,120)}else{s[k]++;gain(3,10)}});hook=null;save()}else hook.back=true}else{hook.x+=(tx-hook.x)/d*v;hook.y+=(ty-hook.y)/d*v}
   if(hook){items=items.filter(i=>{if(Math.hypot(i.x-hook.x,i.y-hook.y)<26){hook.got.push(i.k);sfx('pick');return false}return true})}}
  if(fishing){if(fishing.wait>0){if((fishing.wait-=dt)<=0){fishing.bite=1.2;sfx('bite');msg='Клюёт! Жми «Подсечь»'}}else if((fishing.bite-=dt)<=0){fishing=null;msg='Рыба сорвалась'}}
@@ -1516,7 +1521,7 @@ const shop=openShop;openShop=function(){shop();if(!isle||isle.oil)return;const e
  const add=(k,label,costs)=>{const lv=s[k]||0,cost=costs[lv],b=document.createElement('button');
   b.textContent=cost?`${label}: ур. ${lv}/${costs.length}, ${cost} опыта`:`${label}: максимум`;b.disabled=!cost||s.xp<cost;
   b.onclick=()=>{s.xp-=cost;s[k]=lv+1;sfx('done');save();openShop()};el.querySelector('#go').before(b)};
- add('hs','🪝 Крюк летит быстрее',COST);add('hr','🪝 Крюк летит дальше',COST);
+ add('hs','🪝 Крюк летит быстрее',COST);add('hr','🪝 Крюк летит дальше',[10,100,100,1000,5000]);
  add('rd',(s.rd||0)==4?'🎣 Удочка: 2 рыбы сразу':(s.rd||0)==5?'🎣 Удочка: 3 рыбы сразу':'🎣 Удочка: быстрее и дальше',RCOST)};
 
 /* удочка: держи кнопку, чтобы забросить дальше */
