@@ -1612,7 +1612,7 @@ const dr=draw;draw=function(t){dr(t);const off=paused||s.light;
 /* лупа */
 const zb=document.createElement('button');zb.setAttribute('aria-label','Приблизить или отдалить');zb.textContent='🔍';
 zb.style.cssText='position:fixed;right:8px;font-size:15px;padding:3px 5px;opacity:.45;background:none;border:0;box-shadow:none;z-index:1';document.body.appendChild(zb);
-const ZOOM=[1,1.25,1.5,.8];zb.onclick=()=>{if(paused)return;s.zi=((s.zi||0)+1)%4;s.zoom=ZOOM[s.zi];sfx('click');save()};
+const ZOOM=[1,1.25,1.5,.8,.65,.5];zb.onclick=()=>{if(paused)return;s.zi=((s.zi||0)+1)%ZOOM.length;s.zoom=ZOOM[s.zi];sfx('click');save()};
 const dz=draw;draw=function(t){dz(t);zb.style.display=paused||s.light?'none':'block';zb.style.top=$('top').offsetHeight+96+'px'};
 })();
 </script>
@@ -1760,6 +1760,56 @@ const dr=draw;draw=function(t){dr(t);
  x.restore();
  c.dataset.storm=1;c.style.transition='none';c.style.transform=`translateY(${(Math.sin(t/420)*11+Math.sin(t/170)*3)*p}px) rotate(${Math.sin(t/610)*2.6*p}deg) scale(${1+.08*p})`};
 window.T_place=()=>placing=true;
+})();
+</script>
+<script>
+/* Дом, демонтаж сетей, сбор издалека, морской насос, дальний зум */
+(()=>{
+s.walls||(s.walls={});s.roof||(s.roof={});
+let mode=null,from=null,cur=null,pump=0;
+const COST={wall:4,roof:6,floor:3},DIR={t:[0,0,1,0],b:[0,1,1,1],l:[0,0,0,1],r:[1,0,1,1]};
+s.floor||(s.floor={});
+const cell=e=>{const r=c.getBoundingClientRect(),u=((e.clientX-r.left)/Z-W/2)/T+1,v=((e.clientY-r.top)/Z-H/2)/T+1;return{u:Math.floor(u),v:Math.floor(v),fu:u-Math.floor(u),fv:v-Math.floor(v)}};
+const has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v);
+function plan(){const out=[],a=from,b=cur;
+ if(mode=='wall'){const side=from.side,h=side=='t'||side=='b',A=h?a.u:a.v,B=h?b.u:b.v;
+  for(let i=Math.min(A,B);i<=Math.max(A,B);i++){const u=h?i:a.u,v=h?a.v:i;if(has(u,v))out.push([u,v,side])}}
+ else for(let u=Math.min(a.u,b.u);u<=Math.max(a.u,b.u);u++)for(let v=Math.min(a.v,b.v);v<=Math.max(a.v,b.v);v++)if(has(u,v))out.push([u,v]);
+ return out.filter(p=>!s[mode=='wall'?'walls':mode][p.join()])}
+const on=(type,f)=>document.addEventListener(type,e=>{if(!mode||paused||e.target!==c)return;e.stopPropagation();e.preventDefault();f(e)},true);
+on('pointerdown',e=>{from=cur=cell(e);const d={t:from.fv,b:1-from.fv,l:from.fu,r:1-from.fu};from.side=Object.keys(d).sort((i,j)=>d[i]-d[j])[0]});
+on('pointermove',e=>{if(from)cur=cell(e)});
+on('pointerup',()=>{if(!from)return;const p=plan(),price=p.length*COST[mode];
+ if(!p.length)msg='Проведи по клеткам плота';else if(s.wood<price)msg='Нужно дерева: '+price;
+ else{s.wood-=price;for(const q of p)s[mode=='wall'?'walls':mode][q.join()]=1;sfx('build');tone(520,780,.15,.08,'sine',.12);msg='Построено за '+price+' дерева';save()}from=null});
+on('pointercancel',()=>from=null);
+const stop=document.createElement('button');stop.textContent='✅ Закончить';stop.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:9;display:none';document.body.appendChild(stop);
+stop.onclick=()=>{mode=from=null;stop.style.display='none'};
+function wall(u,v,k,col){const[a,b]=pos([u,v]),[i,j,l,m]=DIR[k],x1=a+i*T,y1=b+j*T,x2=a+l*T,y2=b+m*T,h=T*.35;
+ poly(col,[x1,y1,x2,y2,x2,y2-h,x1,y1-h]);seg('#5a3416',j==m?3:6,x1,y1-h,x2,y2-h)}
+function tile(u,v,col,roof){const[a,b]=pos([u,v]),d=roof?T*.35:0;x.fillStyle=col;x.fillRect(a,b-d,T,T);x.strokeStyle='#5a3416';x.lineWidth=1;for(let i=0;i<T;i+=T/4)x.strokeRect(a,b-d+i,T,T/4)}
+const dh=drawHaul;drawHaul=function(t){
+ const each=(o,f)=>Object.keys(o).forEach(k=>{const[u,v,d]=k.split(',');if(has(+u,+v))f(+u,+v,d)});
+ const me=[Math.floor(hu),Math.floor(hv)];
+ each(s.floor,(u,v)=>tile(u,v,'#b9783d99'));
+ each(s.walls,(u,v,d)=>{x.globalAlpha=u==me[0]&&v==me[1]?.35:1;wall(u,v,d,'#a8692f');x.globalAlpha=1});
+ /* крыша прозрачна, когда герой под ней */
+ x.globalAlpha=s.roof[me.join()]?.22:.96;each(s.roof,(u,v)=>tile(u,v,'#8a4f24',1));x.globalAlpha=1;
+ if(from){x.globalAlpha=.5+Math.sin(t/150)*.2;for(const[u,v,d]of plan())mode=='wall'?wall(u,v,d,'#7dff8a'):tile(u,v,'#7dff8a',mode=='roof');x.globalAlpha=1}
+ dh(t)};
+netTap=function(px,py){for(const n of s.nb||[]){if(n.u==null)continue;const[a,b]=pos([n.u,n.v]);if(px>a&&px<a+T&&py>b&&py<b+T){
+ const m=empty(n);if(mode=='cut'){s.nb.splice(s.nb.indexOf(n),1);s.nets=s.nb.length;mode=null;stop.style.display='none';s.wood+=50;sfx('break');msg='Сеть снята: +50 дерева, улов '+m}else{msg='Из сетки собрано: '+m;if(m)sfx('pick')}if(m)gain(m*3,m*10);save();return true}}return false};
+/* снятие сети: обычный тап, не жест */
+document.addEventListener('pointerup',e=>{if(mode!='cut'||e.target!==c)return;const r=c.getBoundingClientRect();if(netTap((e.clientX-r.left)/Z,(e.clientY-r.top)/Z))e.stopPropagation()},true);
+const craft=openCraft;openCraft=function(){craft();const box=$('shop').querySelector('div');
+ const add=(t,dis,f)=>{const b=document.createElement('button');b.textContent=t;b.disabled=dis;b.onclick=f;box.insertBefore(b,$('go'))};
+ const start=(m,t)=>()=>{close();mode=m;msg=t;if(m!='cut'){stop.style.display='block';stop.style.bottom=$('bar').offsetHeight+10+'px'}};
+ add('🪵 Стена: 4 дерева за клетку',0,start('wall','Проведи пальцем вдоль края плота'));
+ add('🟫 Пол: 3 дерева за клетку',0,start('floor','Проведи по клеткам'));
+ add('🏠 Крыша: 6 дерева за клетку',0,start('roof','Проведи по клеткам'));
+ add('✂️ Снять сеть (вернёт 50 дерева)',!(s.nb||[]).length,start('cut','Нажми на сеть'));
+ add(s.sea?'💧 Морской насос работает':'💧 Морской насос: 5000 опыта',s.sea||!s.still||s.xp<5000,()=>{s.xp-=5000;s.sea=1;sfx('done');save();openCraft()})};
+const up=update;update=function(dt){up(dt);if(s.sea&&s.still&&!s.cup&&s.dist<0&&(pump+=dt)>=20){pump=0;s.cup=1;sfx('drink');msg='Насос набрал питьевую воду из моря'}};
 })();
 </script>
 </body></html>
