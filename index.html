@@ -61,6 +61,7 @@ button{font-family:'Russo One','Balsamiq Sans',sans-serif;font-weight:400;border
 #fix{position:fixed;right:10px;display:none;z-index:1;font-size:12px;padding:6px 10px}
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@700&display=swap" rel="stylesheet">
+<style>#snd,#news{display:none!important}</style>
 </head><body>
 <div id="top"></div><canvas id="c"></canvas>
 <div id="bar"><button id="fish">Рыбачить</button><button id="anchor">Бросить якорь</button><button id="eat">Поесть</button><button id="drink">Попить</button><button id="ammo">Патрон (4 пластика)</button><button id="shoot">Выстрел</button><button id="pipe">Трубка</button><button id="craft">Мастерская</button></div>
@@ -302,11 +303,13 @@ function upgradeTap(px,py){
  const l=lv(q),c=15*l;if(s.xp<c)msg='Нужно опыта: '+c;else{s.xp-=c;s.lvl[key(q)]=l+1;msg='Часть плота улучшена до ур. '+(l+1);sfx('pick');save()}
  return true;
 }
-$('pause').onclick=()=>{if(paused)return;panel('<h2>Пауза</h2><div><button id="go">Продолжить</button></div>');$('go').onclick=close};
+$('pause').onclick=()=>{if(paused)return;const label=()=>muted?'🔇 Звук выключен':'🔊 Выключить звук';
+ panel(`<h2>Пауза</h2><div><button id="go">Продолжить</button><button id="pm">${label()}</button><button id="pn">✈️ Новости в Telegram</button></div>`);
+ $('go').onclick=close;$('pm').onclick=()=>{$('snd').onclick();$('pm').textContent=label()};$('pn').onclick=()=>$('news').click()};
 addEventListener('load',()=>{const w=window.Telegram&&Telegram.WebApp;if(w&&w.initData){if(window.STATS)fetch('visit',{method:'POST',body:JSON.stringify({auth:w.initData})}).catch(()=>{});w.ready();w.expand();w.disableVerticalSwipes&&w.disableVerticalSwipes()}});
 let bossShip=null,toastTimer;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',3000)}
-const bossPos=()=>{const g=performance.now()/2500;return[W/2+Math.cos(g)*Math.min(120,W/3),H/2+Math.sin(g)*120,g+1.57]};
+const bossPos=()=>{const g=performance.now()/2500,B=raftBox();return[W/2+Math.cos(g)*Math.min(W/2-30,Math.max(120,(B.r-B.l)/2+55)),H/2+Math.sin(g)*Math.max(120,(B.b-B.t)/2+55),g+1.57]};
 function openBoss(){
  const el=panel('<h2>Охотничий корабль</h2><p>«В этих водах акула-гигант: 10 000 здоровья. Один выстрел снимает 100. Сразишься?»</p><div><button id="yes">⚔️ Принять бой</button><button id="go">Отказаться</button></div>');
  const done=()=>{bossShip=null;s.bossAt=s.earned+100000;close()};
@@ -938,7 +941,14 @@ update=function(dt){
  if(owl.state==0){if((owl.x+=60*dt)>=W*.5){owl.x=W*.5;owl.state=1;sfx('roar');msg='Кракен напал! Бей по нему пальцем'}}
  else if(owl.state==2){owl.t+=dt;owl.x+=(owl.t>1.5?70:0)*dt;if(owl.x>W+200){owl=null;s.owlT=1200}}
 };
-const owlY=()=>H*.28,OS=1.9;
+/* границы плота, чтобы остров, корабли и кракен не заезжали на него */
+const raftBox=()=>{const P=s.tiles.map(pos),m=s.nb&&s.nb.length?34:0;return{l:Math.min(...P.map(p=>p[0]))-m,r:Math.max(...P.map(p=>p[0]))+T+m,t:Math.min(...P.map(p=>p[1]))-m,b:Math.max(...P.map(p=>p[1]))+T+m}};
+const allowed=(u,v)=>{const L=s.tiles.concat([[u,v]]),Zg=s.light?1:Math.max(.6,1-.12*Math.floor(Math.max(0,L.length-4)/2)),w=W*Z/Zg,h=H*Z/Zg,
+ t=Math.min(44,...L.map(q=>Math.min((w/2-40)/Math.abs(q[0]-(q[0]<1?1:0)),(h/2-30)/Math.abs(q[1]-(q[1]<1?1:0))))),a=w/2+(u-1)*t,b=h/2+(v-1)*t;
+ return b>=145&&b+t<=h-85&&a>=36&&a+t<=w-36};
+const owlK=()=>Math.max(.4,Math.min(1,W/390,(raftBox().t-20)/280));
+const boatK=()=>Math.max(.45,Math.min(1,(H-raftBox().b)/100));
+const owlY=()=>Math.min(H*.28,raftBox().t-150*owlK()),OS=1.9;
 function tentacle(x0,y0,cx,cy,x1,y1,w,hit){
  const at=i=>{const q=i/34,p=1-q;return[p*p*x0+2*p*q*cx+q*q*x1,p*p*y0+2*p*q*cy+q*q*y1,w*(1-q*.8),q]};
  for(let i=0;i<=34;i++){const[a,b,r]=at(i);circle(a,b,r+2,'#4d1430')}
@@ -1110,7 +1120,7 @@ const trade=openTrader;openTrader=function(){trade();if(trader&&trader.pot)retur
 /* кракен */
 function hurt(d,a,b){owl.helped=1;owl.hit=.15;shake=.15;burst(a,b,10,['#4caf50','#fff'],120);
  if((owl.hp-=d)<=0){owl.hp=0;owl.state=2;owl.t=0;s.coins+=300;gain(40,300);sfx('coin');toast('🏆 Кракен отступил!\n«Ночная сова» дарит 300 монет');save()}}
-const onK=p=>near(p,owl.x+20,owlY(),170);
+const onK=p=>near(p,owl.x+20*owlK(),owlY(),170*owlK()+10);
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=P(e);
   if(move!==null){if(move<0){const i=things().find(i=>near(p,...stationPos(i),28));if(i!==undefined){move=i;msg='Теперь нажми на свободную клетку плота'}return}
    const q=s.tiles.find(q=>{const[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T});
@@ -1119,7 +1129,7 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=P(e);
   if(s.gen&&near(p,...stationPos(3),24)){genMenu();return}
   if(s.lamp&&near(p,...stationPos(4),24)){if(s.lampOn)s.lampOn=0;else if(s.fuel>0)s.lampOn=1;else{msg='В генераторе нет топлива';return}sfx('click');msg=s.lampOn?'Лампа включена':'Лампа выключена';save();return}}
  tap(e)};
-const sh=$('shoot').onclick;$('shoot').onclick=()=>{if(!paused&&!shot&&!s.boss&&!shark.at&&owl&&owl.state==1){if(!s.ammo){msg='Нет патронов';return}s.ammo--;owl.helped=1;shot={t:0,x:owl.x+68,y:owlY()-30,owl:1};return}sh()};
+const sh=$('shoot').onclick;$('shoot').onclick=()=>{if(!paused&&!shot&&!s.boss&&!shark.at&&owl&&owl.state==1){if(!s.ammo){msg='Нет патронов';return}s.ammo--;owl.helped=1;shot={t:0,x:owl.x+68*owlK(),y:owlY()-30*owlK(),owl:1};return}sh()};
 
 const up=update;update=function(dt){
  s.clock=(s.clock||0)+dt;
@@ -1128,7 +1138,7 @@ const up=update;update=function(dt){
  const o=shot&&shot.t;up(dt);
  if(shot&&shot.owl&&o<.45&&shot.t>=.45&&owl&&owl.state==1)hurt(5,shot.x,shot.y);
  const day=Math.floor(s.clock/1800)+1;
- if(day%5==0&&s.seen!=day&&hero.a<0&&!s.light){s.seen=day;hero.a=0;hero.bye=null;hero.k^=1;hero.x=rnd(70,W-70);hero.y=H*.72;burst(hero.x,hero.y,30,['#fff','#8fe3df'],160);sfx('horn');msg='Из глубин поднялся гость! Покажи ему 👍'}
+ if(day%5==0&&s.seen!=day&&hero.a<0&&!s.light){s.seen=day;hero.a=0;hero.bye=null;hero.k^=1;hero.x=rnd(70,W-70);hero.y=Math.min(H-24,Math.max(H*.72,raftBox().b+92));burst(hero.x,hero.y,30,['#fff','#8fe3df'],160);sfx('horn');msg='Из глубин поднялся гость! Покажи ему 👍'}
  if(hero.a>=0){hero.a+=dt;if(hero.a>60||hero.bye!=null&&hero.a-hero.bye>2.2){burst(hero.x,hero.y,30,['#fff','#8fe3df'],160);hero.a=-1}}
  if(!owl||s.light)return;
  if(owl.sv===undefined){s.ov=((s.ov||0)+1)%10;owl.sv=s.ov;owl.kv=Math.random()*10|0;owl.fire=0;owl.a=0;owl.atk=2}
@@ -1144,7 +1154,7 @@ no.onclick=()=>{if(owl){owl.refused=1;msg='Ты не помогаешь. Кра�
 function flame(a,b,h,t,i){for(const[w,k,col]of[[h*.4,1,'#e5532d'],[h*.28,.7,'#ffa31a'],[h*.15,.45,'#ffe66d']]){const z=Math.sin(t/70+i*2+k*5)*h*.15;poly(col,[a-w,b,a-w/2,b-h*k*.5,a+z,b-h*k,a+w/2,b-h*k*.4,a+w,b])}}
 const torch=(a,b,t,i)=>{seg('#5a3415',3,a,b,a,b+14);flame(a,b,13,t,i)};
 drawOwl=function(t){
- const k=Math.min(1,W/390),V=SV[owl.sv||0],K=KV[owl.kv||0],fight=owl.state==1,sink=owl.state==3?owl.t:0;
+ const k=owlK(),V=SV[owl.sv||0],K=KV[owl.kv||0],fight=owl.state==1,sink=owl.state==3?owl.t:0;
  const a=owl.x,b=owlY()+Math.sin(t/350)*3+sink*28,S=1.9*k,fire=owl.fire||0;
  x.save();x.globalAlpha=Math.max(0,1-sink/4);
  if(fight){const u=a+68*k,v=b-28,col=owl.hit>0?'#d8ff9a':K[0];
@@ -1204,7 +1214,7 @@ const dr=draw;draw=function(t){
   const glow=(a,b,r,col)=>{const q=x.createRadialGradient(a,b,0,a,b,r);q.addColorStop(0,col);q.addColorStop(1,'#0000');x.fillStyle=q;x.fillRect(a-r,b-r,r*2,r*2)};
   for(const[m,k]of[[0,0],[23,1]]){const tt=t/1000+m,a=(tt*14)%(W+300)-150,u=k?W-a:a,v=H*(k?.8:.3)+Math.sin(tt)*8;glow(u,v,60,'#1de9b655');for(const d of[-9,9])circle(u+d,v-16,3,'#aaffee')}
   if(shark.at){const[a,b]=pos(shark.at);glow(a+T/2,b+T/2,45,'#40c4ff77')}
-  if(owl&&owl.state==1){const k=Math.min(1,W/390),u=owl.x+68*k,v=owlY()-28,K=KV[owl.kv||0];glow(u,v,130*k,'#39ff6a44');for(let i=0;i<14;i++)circle(u+Math.cos(i*2.4)*i*5*k,v+Math.sin(i*2.4)*i*6*k,3*k,K[1]);for(const d of[-34,34])circle(u+d*k,v-28*k,7*k,K[2])}
+  if(owl&&owl.state==1){const k=owlK(),u=owl.x+68*k,v=owlY()-28,K=KV[owl.kv||0];glow(u,v,130*k,'#39ff6a44');for(let i=0;i<14;i++)circle(u+Math.cos(i*2.4)*i*5*k,v+Math.sin(i*2.4)*i*6*k,3*k,K[1]);for(const d of[-34,34])circle(u+d*k,v-28*k,7*k,K[2])}
   x.restore();
   x.globalAlpha=n;
   /* звёзды, голубые огоньки и кромка прибоя, как на кадре */
@@ -1279,14 +1289,15 @@ $('toast').onclick=()=>{clearTimeout(toastTimer);$('toast').style.display='none'
 (()=>{
 const has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v),DIR=[[1,0],[-1,0],[0,1],[0,-1]];
 const P=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/Z,(e.clientY-r.top)/Z]};
-const free=()=>{const L=[];s.tiles.forEach(([a,b])=>DIR.forEach(([i,j])=>{const u=a+i,v=b+j;if(!has(u,v)&&!L.some(q=>q[0]==u&&q[1]==v))L.push([u,v,i,j])}));return L};
+const free=()=>{const L=[];s.tiles.forEach(([a,b])=>DIR.forEach(([i,j])=>{const u=a+i,v=b+j;if(!has(u,v)&&allowed(u,v)&&!L.some(q=>q[0]==u&&q[1]==v))L.push([u,v,i,j])}));return L};
 let build=false;
-const bb=document.createElement('button');bb.style.cssText='position:fixed;right:6px;font-size:12px';document.body.appendChild(bb);
-bb.onclick=()=>{if(paused)return;build=!build;msg=build?'➕ достроить: 10 дерева. ⬆ укрепить: 50 камней':'Стройка закончена'};
+const bb=document.createElement('button');bb.style.cssText='position:fixed;right:8px;font-size:17px;padding:4px 7px;min-width:0';document.body.appendChild(bb);
+bb.textContent='🔨';bb.setAttribute('aria-label','Закончить стройку');bb.onclick=()=>{if(paused)return;build=false;msg='Стройка закончена'};
+const start=()=>{close();build=true;msg='➕ достроить: 10 дерева. ⬆ укрепить: 50 камней'};
 
 const beds=()=>s.beds||(s.beds=[]);
 const spare=()=>{const used=[[s.fire,0],[s.still,1],[s.oilSt,2],[s.gen,3],[s.lamp,4],[beds()[0],5],[beds()[1],6],[beds()[2],7]].filter(q=>q[0]).map(q=>stationPos(q[1]).join());return s.tiles.find(q=>{const[a,b]=pos(q);return!used.includes([a+T/2,b+T/2].join())})};
-const craft=openCraft;openCraft=function(){craft();const b=document.createElement('button'),n=beds().length;
+const craft=openCraft;openCraft=function(){craft();$('bld').onclick=$('upg').onclick=start;const b=document.createElement('button'),n=beds().length;
  b.textContent=!s.still?'🌱 Грядка: сначала опреснитель':n>=3?'🌱 Грядки: 3 из 3':!spare()?'🌱 Грядка: нет свободной клетки':'🌱 Грядка: 4 дерева, 2 верёвки, 5 земли';b.disabled=!s.still||n>=3||!spare()||s.wood<4||(s.rope||0)<2||(s.dirt||0)<5;
  b.onclick=()=>{const q=spare();s.wood-=4;s.rope-=2;s.dirt-=5;(s.mv||(s.mv={}))[5+n]=[q[0],q[1]];beds().push({g:-1});sfx('build');save();openCraft()};$('shop').querySelector('div').insertBefore(b,$('go'))};
 
@@ -1340,12 +1351,18 @@ window.drawFarm=function(t){
    seg('#2f7d3a',2,u,v,u+sw,v-H_);for(let k=0;k<1+(n*4|0);k++){const e=k%2?1:-1;oval(u+e*4+sw*(k/4),v-H_+k*3,3+n*2,2+n,k%2?'#45a04a':'#6fcb5c',e*.5)}
    if(n>.75&&n<1)circle(u+sw,v-H_-3,2.5,'#f3e9ff');if(n>=1){oval(u-3,v+2,4.5,3.5,'#d9a85c');oval(u+4,v+4,4,3,'#c99347');circle(u+sw,v-H_-6+Math.sin(t/200)*2,2.5,'#ffe66d')}}})};
 
-const dr=draw;draw=function(t){dr(t);const show=!paused&&!s.light;bb.style.display=show?'block':'none';bb.style.bottom=$('bar').offsetHeight+230+'px';bb.textContent=build?'✅ Готово':'🔨 Стройка';
+const dr=draw;draw=function(t){dr(t);const show=!paused&&!s.light;bb.style.display=show&&build?'block':'none';bb.style.bottom=$('bar').offsetHeight+230+'px';
  if(s.light)return;
  pan().forEach((d,i)=>{const[a,b]=stationPos(0);emoji(ICON[d.k],a+(pan().length>1?i*20-10:0),b-18+Math.sin(t/200+i)*2,17)});
  if(!build)return;const arrow=(a,b,i,j,col,r)=>{x.save();x.translate(a,b);x.rotate(Math.atan2(j,i));circle(0,0,r+3,'#0008');poly(col,[r,0,-r*.3,-r*.8,-r*.3,-r*.3,-r,-r*.3,-r,r*.3,-r*.3,r*.3,-r*.3,r*.8]);x.restore()};
  for(const[u,v,i,j]of free()){const[a,b]=pos([u,v]);x.setLineDash([4,4]);x.strokeStyle='#ffd35a';x.lineWidth=2;x.strokeRect(a+3,b+3,T-6,T-6);x.setLineDash([]);arrow(a+T/2,b+T/2,i,j,'#ffd35a',11+Math.sin(t/200)*2)}
  for(const q of s.tiles){const[a,b]=pos(q);arrow(a+T-9,b+9,0,-1,'#7fd3ff',6)}};
 })();
+</script>
+<script>
+/* лодки держатся в своей полосе воды под плотом */
+const boat0=sailboat;sailboat=function(u,v,...a){const k=a[3]?1:boatK();x.save();x.translate(u,v);x.scale(k,k);x.translate(-u,-v);boat0(u,v,...a);x.restore()};
+const lane=update;update=function(dt){lane(dt);if(s.light||!s.tiles.length)return;
+ if(trader)trader.y=H-32*boatK();if(bossShip)bossShip.y=H-34;if(ghost)ghost.y=Math.max(40,Math.min(90,raftBox().t-50))};
 </script>
 </body></html>
