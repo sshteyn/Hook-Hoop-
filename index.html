@@ -745,13 +745,13 @@ const oilPos=()=>stationPos(2);
 function openOil(){
  if(paused)return;station='oil';const el=$('st');el.style.display='block';sfx('build');
  el.innerHTML=`<h3>Станция переработки</h3><div id="art">${PLANT}<span id="gear" hidden></span><span class="drop" hidden></span><div class="glass" hidden><b></b></div></div><div class="slots"><div>🧴 <b id="op"></b></div><div>🛢️ <b id="oj"></b></div></div><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start">Загрузить 50 пластика</button><button id="x">Закрыть</button>`;
- $('start').onclick=()=>{if(s.oilP<0&&s.plastic>=50){s.plastic-=50;s.oilP=0;sfx('drink');save()}};$('x').onclick=closeSt;
+ $('start').onclick=()=>{if(s.oilP<0&&s.plastic>=35){s.plastic-=35;s.oilP=0;sfx('drink');save()}};$('x').onclick=closeSt;
 }
 const tick1=tickSt;
 tickSt=function(){
  if(station!='oil')return tick1();const on=s.oilP>=0,p=on?s.oilP*100|0:0;
- $('op').textContent=s.plastic;$('oj').textContent=s.oil;$('pb').style.width=p+'%';$('pt').textContent=on?`Переработка: ${p}%`:'Нужно 50 пластика на 1 банку нефти';
- $('start').disabled=on||s.plastic<50;$('art').querySelector('svg')[on?'unpauseAnimations':'pauseAnimations']();$('gear').style.transform=`rotate(${on?performance.now()/4:0}deg)`;$('art').querySelector('.glass b').style.height=p+'%';$('art').querySelector('.drop').style.display=on?'':'none';
+ $('op').textContent=s.plastic;$('oj').textContent=s.oil;$('pb').style.width=p+'%';$('pt').textContent=on?`Переработка: ${p}%`:'Нужно 35 пластика на 1 банку нефти';
+ $('start').disabled=on||s.plastic<35;$('art').querySelector('svg')[on?'unpauseAnimations':'pauseAnimations']();$('gear').style.transform=`rotate(${on?performance.now()/4:0}deg)`;$('art').querySelector('.glass b').style.height=p+'%';$('art').querySelector('.drop').style.display=on?'':'none';
 };
 
 /* Острова: добыча 1–5, прочность, нефтестанции */
@@ -883,16 +883,16 @@ drawMan=function(t){
 openOil=function(){
  if(paused)return;station='oil';const el=$('st');el.style.display='block';sfx('build');
  el.innerHTML=`<h3>Станция переработки</h3><div id="art" style="position:relative;height:auto">${PLANT}<span id="gear" hidden></span><span class="drop" hidden></span><div class="glass" hidden><b></b></div><span id="of" class="fl" style="position:absolute;left:24%;bottom:0">🔥</span></div><div class="slots"><div>🧴 <b id="op"></b><small>пластик</small></div><div>🪵 <b id="ow"></b><small>дрова</small></div><div>🛢️ <b id="oj"></b><small>нефть</small></div></div><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start">Загрузить 50 пластика + 1 дрова</button><button id="more">🪵 Подбросить дрова (быстрее)</button><button id="x">Закрыть</button>`;
- $('start').onclick=()=>{if(s.oilP<0&&s.plastic>=50&&s.wood>=1){s.plastic-=50;s.wood--;s.oilP=0;s.oilB=0;sfx('drink');sfx('build');save();tickSt()}};
+ $('start').onclick=()=>{if(s.oilP<0&&s.plastic>=35&&s.wood>=1){s.plastic-=35;s.wood--;s.oilP=0;s.oilB=0;sfx('drink');sfx('build');save();tickSt()}};
  $('more').onclick=()=>{if(s.oilP>=0&&s.wood&&s.oilB<4){s.wood--;s.oilB++;sfx('chop');nz(120,400,.4,.25,'sawtooth');save();tickSt()}};
  $('x').onclick=closeSt;tickSt();
 };
 const tick5=tickSt;
 tickSt=function(){
  tick5();if(station!='oil')return;const on=s.oilP>=0,b=s.oilB||0;
- $('ow').textContent=s.wood;$('start').disabled=on||s.plastic<50||s.wood<1;$('more').disabled=!on||!s.wood||b>=4;
+ $('ow').textContent=s.wood;$('start').disabled=on||s.plastic<35||s.wood<1;$('more').disabled=!on||!s.wood||b>=4;
  $('of').style.display=on?'':'none';$('of').style.fontSize=24+b*7+'px';
- $('pt').textContent=on?`Переработка: ${s.oilP*100|0}% · жар x${b+1} · ${Math.ceil((1-s.oilP)*20/(b+1))} с`:'Нужно 50 пластика и дрова на 1 банку';
+ $('pt').textContent=on?`Переработка: ${s.oilP*100|0}% · жар x${b+1} · ${Math.ceil((1-s.oilP)*20/(b+1))} с`:'Нужно 35 пластика и дрова на 1 банку';
 };
 const up5=update;
 update=function(dt){if(!paused&&s.oilP>=0)s.oilP+=dt/20*(s.oilB||0);up5(dt)};
@@ -1174,8 +1174,8 @@ c.addEventListener('pointerdown',e=>{clearTimeout(hold);if(paused||s.light||move
  hold=setTimeout(()=>{if(!drag||drag.on||paused)return;drag=null;sel=i;msg='Нажми «Переставить»';sfx('click')},450)});
 for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>clearTimeout(hold));
 mv.onclick=()=>{if(paused)return;if(move!==null){move=null;msg='Перестановка отменена'}else if(sel!==null){move=sel;sel=null;msg='Нажми на свободную клетку плота'}};
-function genMenu(){const el=panel(`<h2>Электрогенератор</h2><p>Банок нефти: ${s.oil||0}. Топлива на ${Math.ceil((s.fuel||0)/60)} мин</p><div><button id="gf" ${s.oil?'':'disabled'}>Залить банку нефти (3 часа)</button><button id="gr" ${s.fuel>0?'':'disabled'}>${s.genOn?'⏹ Заглушить':'▶️ Запустить'}</button><button id="go">Закрыть</button></div>`);
- $('gr').onclick=()=>{s.genOn=s.genOn?0:1;if(!s.genOn)s.lampOn=0;snd(60,140,.6,.12,'square');save();genMenu()};$('gf').onclick=()=>{s.oil--;s.fuel=(s.fuel||0)+10800;sfx('drink');save();genMenu()};$('go').onclick=close}
+function genMenu(){const el=panel(`<h2>Электрогенератор</h2><p>Банок нефти: ${s.oil||0}. Топлива на ${Math.ceil((s.fuel||0)/60)} мин</p><div><button id="gf" ${s.oil?'':'disabled'}>Залить банку нефти (10 минут)</button><button id="gr" ${s.fuel>0?'':'disabled'}>${s.genOn?'⏹ Заглушить':'▶️ Запустить'}</button><button id="go">Закрыть</button></div>`);
+ $('gr').onclick=()=>{s.genOn=s.genOn?0:1;if(!s.genOn)s.lampOn=0;snd(60,140,.6,.12,'square');save();genMenu()};$('gf').onclick=()=>{s.oil--;s.fuel=(s.fuel||0)+600;sfx('drink');save();genMenu()};$('go').onclick=close}
 const craft=openCraft;openCraft=function(){craft();const b=document.createElement('button');b.textContent=s.gen?'⚡ Генератор есть':'⚡ Электрогенератор: 60 опыта';b.disabled=s.gen||s.xp<60;b.onclick=()=>{s.xp-=60;s.gen=1;sfx('build');save();openCraft()};$('shop').querySelector('div').insertBefore(b,$('go'))};
 const trade=openTrader;openTrader=function(){trade();if(trader&&trader.pot)return;const b=document.createElement('button');b.textContent=s.lamp?'💡 Лампа куплена':'💡 Лампа: 800 монет';b.disabled=s.lamp||s.coins<800;b.onclick=()=>{s.coins-=800;s.lamp=1;sfx('coin');save();openTrader()};$('shop').querySelector('div').insertBefore(b,$('go'))};
 
@@ -1767,7 +1767,7 @@ window.T_place=()=>placing=true;
 (()=>{
 s.walls||(s.walls={});s.roof||(s.roof={});
 let mode=null,from=null,cur=null,pump=0;
-const COST={wall:4,roof:6,floor:3},DIR={t:[0,0,1,0],b:[0,1,1,1],l:[0,0,0,1],r:[1,0,1,1]};
+const COST={wall:10,roof:15,floor:8},DIR={t:[0,0,1,0],b:[0,1,1,1],l:[0,0,0,1],r:[1,0,1,1]};
 s.floor||(s.floor={});
 const cell=e=>{const r=c.getBoundingClientRect(),u=((e.clientX-r.left)/Z-W/2)/T+1,v=((e.clientY-r.top)/Z-H/2)/T+1;return{u:Math.floor(u),v:Math.floor(v),fu:u-Math.floor(u),fv:v-Math.floor(v)}};
 const has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v);
@@ -1776,15 +1776,21 @@ function plan(){const out=[],a=from,b=cur;
   for(let i=Math.min(A,B);i<=Math.max(A,B);i++){const u=h?i:a.u,v=h?a.v:i;if(has(u,v))out.push([u,v,side])}}
  else for(let u=Math.min(a.u,b.u);u<=Math.max(a.u,b.u);u++)for(let v=Math.min(a.v,b.v);v<=Math.max(a.v,b.v);v++)if(has(u,v))out.push([u,v]);
  return out.filter(p=>!s[mode=='wall'?'walls':mode][p.join()])}
+const free=(u,v)=>!has(u,v)&&(has(u+1,v)||has(u-1,v)||has(u,v+1)||has(u,v-1));
+if(!s.v5){s.v5=1;s.walls={};s.fuel=Math.min(s.fuel||0,600)}
+const hist=s.hist||(s.hist=[]);
 const on=(type,f)=>document.addEventListener(type,e=>{if(!mode||paused||e.target!==c)return;e.stopPropagation();e.preventDefault();f(e)},true);
 on('pointerdown',e=>{from=cur=cell(e);const d={t:from.fv,b:1-from.fv,l:from.fu,r:1-from.fu};from.side=Object.keys(d).sort((i,j)=>d[i]-d[j])[0]});
 on('pointermove',e=>{if(from)cur=cell(e)});
-on('pointerup',()=>{if(!from)return;const p=plan(),price=p.length*COST[mode];
+on('pointerup',()=>{if(!from)return;if(mode=='raft'){const{u,v}=cur;from=null;if(!free(u,v))msg='Нажми на зелёную клетку';else if(s.wood<10)msg='Нужно дерева: 10';else{s.wood-=10;s.tiles.push([u,v]);s.broken=(s.broken||[]).filter(q=>q[0]!=u||q[1]!=v);hist.push({m:'raft',k:[u+','+v],p:10});sfx('build');msg='Плот расширен';save()}return}
+ const p=plan(),price=p.length*COST[mode];
  if(!p.length)msg='Проведи по клеткам плота';else if(s.wood<price)msg='Нужно дерева: '+price;
- else{s.wood-=price;for(const q of p)s[mode=='wall'?'walls':mode][q.join()]=1;sfx('build');snd(520,780,.15,.08,'sine',.12);msg='Построено за '+price+' дерева';save()}from=null});
+ else{s.wood-=price;for(const q of p)s[mode=='wall'?'walls':mode][q.join()]=1;hist.push({m:mode=='wall'?'walls':mode,k:p.map(q=>q.join()),p:price});sfx('build');snd(520,780,.15,.08,'sine',.12);msg='Построено за '+price+' дерева';save()}from=null});
 on('pointercancel',()=>from=null);
-const stop=document.createElement('button');stop.textContent='✅ Закончить';stop.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:9;display:none';document.body.appendChild(stop);
-stop.onclick=()=>{mode=from=null;stop.style.display='none'};
+const stop=document.createElement('button');stop.textContent='✅ Закончить';const undo=document.createElement('button');undo.textContent='↩️ Отменить';undo.style.cssText='position:fixed;left:8px;z-index:9;display:none';document.body.appendChild(undo);
+undo.onclick=()=>{const a=hist.pop();if(!a){msg='Отменять нечего';return}if(a.m=='raft'){const i=s.tiles.findIndex(q=>q.join()==a.k[0]);if(i>=0)s.tiles.splice(i,1)}else for(const k of a.k)delete s[a.m][k];s.wood+=a.p;snd(500,200,.2,.09,'triangle');msg='Отменено, дерево вернулось: '+a.p;save()};
+stop.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:9;display:none';document.body.appendChild(stop);
+stop.onclick=()=>{mode=from=null;stop.style.display=undo.style.display='none'};
 function wall(u,v,k,col){const[a,b]=pos([u,v]),[i,j,l,m]=DIR[k],x1=a+i*T,y1=b+j*T,x2=a+l*T,y2=b+m*T,h=T*.35;
  poly(col,[x1,y1,x2,y2,x2,y2-h,x1,y1-h]);seg('#5a3416',j==m?3:6,x1,y1-h,x2,y2-h)}
 function tile(u,v,col,roof){const[a,b]=pos([u,v]),d=roof?T*.35:0;x.fillStyle=col;x.fillRect(a,b-d,T,T);x.strokeStyle='#5a3416';x.lineWidth=1;for(let i=0;i<T;i+=T/4)x.strokeRect(a,b-d+i,T,T/4)}
@@ -1795,7 +1801,8 @@ const dh=drawHaul;drawHaul=function(t){
  each(s.walls,(u,v,d)=>{x.globalAlpha=u==me[0]&&v==me[1]?.35:1;wall(u,v,d,'#a8692f');x.globalAlpha=1});
  /* крыша прозрачна, когда герой под ней */
  x.globalAlpha=s.roof[me.join()]?.22:.96;each(s.roof,(u,v)=>tile(u,v,'#8a4f24',1));x.globalAlpha=1;
- if(from){x.globalAlpha=.5+Math.sin(t/150)*.2;for(const[u,v,d]of plan())mode=='wall'?wall(u,v,d,'#7dff8a'):tile(u,v,'#7dff8a',mode=='roof');x.globalAlpha=1}
+ if(mode=='raft'){const seen={};for(const[u,v]of s.tiles)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=[u+i,v+j];if(free(...k)&&!seen[k]){seen[k]=1;const[a,b]=pos(k);x.fillStyle=`rgba(125,255,138,${.3+Math.sin(t/200)*.15})`;x.fillRect(a+2,b+2,T-4,T-4)}}}
+ if(from&&mode!='raft'){x.globalAlpha=.5+Math.sin(t/150)*.2;for(const[u,v,d]of plan())mode=='wall'?wall(u,v,d,'#7dff8a'):tile(u,v,'#7dff8a',mode=='roof');x.globalAlpha=1}
  dh(t)};
 netTap=function(px,py){for(const n of s.nb||[]){if(n.u==null)continue;const[a,b]=pos([n.u,n.v]);if(px>a&&px<a+T&&py>b&&py<b+T){
  const m=empty(n);if(mode=='cut'){s.nb.splice(s.nb.indexOf(n),1);s.nets=s.nb.length;mode=null;stop.style.display='none';s.wood+=50;sfx('break');msg='Сеть снята: +50 дерева, улов '+m}else{msg='Из сетки собрано: '+m;if(m)sfx('pick')}if(m)gain(m*3,m*10);save();return true}}return false};
@@ -1803,10 +1810,12 @@ netTap=function(px,py){for(const n of s.nb||[]){if(n.u==null)continue;const[a,b]
 document.addEventListener('pointerup',e=>{if(mode!='cut'||e.target!==c)return;const r=c.getBoundingClientRect();if(netTap((e.clientX-r.left)/Z,(e.clientY-r.top)/Z))e.stopPropagation()},true);
 const craft=openCraft;openCraft=function(){craft();const box=$('shop').querySelector('div');
  const add=(t,dis,f)=>{const b=document.createElement('button');b.textContent=t;b.disabled=dis;b.onclick=f;box.insertBefore(b,$('go'))};
- const start=(m,t)=>()=>{close();mode=m;msg=t;if(m!='cut'){stop.style.display='block';stop.style.bottom=$('bar').offsetHeight+10+'px'}};
- add('🪵 Стена: 4 дерева за клетку',0,start('wall','Проведи пальцем вдоль края плота'));
- add('🟫 Пол: 3 дерева за клетку',0,start('floor','Проведи по клеткам'));
- add('🏠 Крыша: 6 дерева за клетку',0,start('roof','Проведи по клеткам'));
+ const start=(m,t)=>()=>{close();mode=m;msg=t;if(m!='cut'){stop.style.display=undo.style.display='block';undo.style.bottom=$('bar').offsetHeight+60+'px';stop.style.bottom=$('bar').offsetHeight+10+'px'}};
+ const old=$('bld');if(old)old.style.display='none';
+ add('➕ Расширить плот: 10 дерева',0,start('raft','Нажми на зелёную клетку с любой стороны'));
+ add('🪵 Стена: 10 дерева за клетку',0,start('wall','Проведи пальцем вдоль края плота'));
+ add('🟫 Пол: 8 дерева за клетку',0,start('floor','Проведи по клеткам'));
+ add('🏠 Крыша: 15 дерева за клетку',0,start('roof','Проведи по клеткам'));
  add('✂️ Снять сеть (вернёт 50 дерева)',!(s.nb||[]).length,start('cut','Нажми на сеть'));
  add(s.sea?'💧 Морской насос работает':'💧 Морской насос: 5000 опыта',s.sea||!s.still||s.xp<5000,()=>{s.xp-=5000;s.sea=1;sfx('done');save();openCraft()})};
 const up=update;update=function(dt){up(dt);if(s.sea&&s.still&&!s.cup&&s.dist<0&&(pump+=dt)>=20){pump=0;s.cup=1;sfx('drink');msg='Насос набрал питьевую воду из моря'}};
@@ -1846,7 +1855,7 @@ window.demo={isle(){q={t:99,f:1,in:1};0},catch(){anchor=true;fishing={bite:9};$(
 /* Живая чайка, бросок приманки, выход на берег */
 (()=>{
 const R=Math.random;
-let gt=300,g=null,fr=null,isl=2400,near=0,A=null,fishT=null;
+let gt=300,g=null,fr=null,toss=null,isl=2400,near=0,A=null,fishT=null;
 const box=document.createElement('div');document.body.appendChild(box);
 const btn=(t,pos,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='position:fixed;display:none;z-index:4;'+pos;b.onclick=f;box.appendChild(b);return b};
 const css=document.createElement('style');css.textContent='body.ashore>button,body.ashore #bar button:not(#eat):not(#drink):not(#fish):not(#craft){display:none!important}#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}';document.head.appendChild(css);
@@ -1874,9 +1883,9 @@ function gullTick(dt){const B=s.beds||[];
  else if(g.st=='away'&&to(-60,-40,160))g=null}
 const sh=$('shoot').onclick;$('shoot').onclick=()=>{if(!g||paused||A||shark.at||s.boss)return sh();
  if(!s.ammo){msg='Нет патронов';return}s.ammo--;sfx('break');burst(g.x,g.y,30,['#fff','#cfd8e0','#8d99a6'],150);shake=.3;g=null;s.meat=(s.meat||0)+2;msg='Чайка подбита: мясо +2 (всего '+s.meat+')';save()};
-const lure=btn('','left:8px;top:45%',()=>{if(!s.bait||fr||paused)return;s.bait--;sfx('drink');msg='Приманка в воде! Две акулы атакуют плот';
- fr={t:0,n:0,at:[0,1].map(()=>s.tiles[R()*s.tiles.length|0])};save()});
-function frenzy(dt){if(!fr)return;fr.t+=dt;const n=Math.min(2,fr.t/4.5|0);
+const lure=btn('','left:8px;top:45%',()=>{if(!s.bait||fr||toss||paused)return;s.bait--;snd(300,700,.3,.09,'sine');msg='Бросаю приманку…';
+ toss={t:0,a:[hx(),hy()-14],b:[Math.max(...s.tiles.map(q=>pos(q)[0]))+T*1.8,hy()+20]};save()});
+function frenzy(dt){if(toss&&(toss.t+=dt/1.1)>=1){burst(...toss.b,45,WAT,170);sfx('break');msg='Две акулы атакуют плот!';toss=null;fr={t:0,n:0,at:[0,1].map(()=>s.tiles[R()*s.tiles.length|0])}}if(!fr)return;fr.t+=dt;const n=Math.min(2,fr.t/4.5|0);
  if(n>fr.n){fr.n=n;const D=s.dmg||(s.dmg={});for(const q of fr.at){const i=s.tiles.indexOf(q);if(i<0)continue;const[a,b]=pos(q);D[key(q)]=(D[key(q)]||0)+1;burst(a+T/2,b+T/2,30,WAT,150);if(D[key(q)]>=5&&s.tiles.length>1){s.tiles.splice(i,1);br().push(q);delete D[key(q)]}}sfx('break');shake=.5}
  if(fr.t>10){fr=null;msg='Акулы уплыли';save()}}
 const up=update;update=function(dt){
@@ -1897,10 +1906,10 @@ const raft=()=>[W/2+A.rx-50,H/2+A.ry+12];
 function leaf(a,b,g,L){x.save();x.translate(a,b);x.rotate(g);oval(L/2,0,L/2,L*.16,"#2f8f3f");seg("#7ed36a",1.5,0,0,L*.9,0);x.restore()}
 function tree(q,t){x.save();x.translate(q.x,q.y);oval(0,4,18,6,'#0003');seg('#8a5a2a',11,0,2,4,-30);seg('#8a5a2a',8,4,-30,2,-55);for(let i=0;i<7;i++)leaf(2,-58,-3.5+i*.68+Math.sin(t/500+i)*.08,34);circle(-3,-54,4,'#6b4420');circle(7,-53,4,'#6b4420');for(let i=0;i<q.hits;i++)poly('#e8b978',[-5,-8-i*4,0,-12-i*4,-1,-6-i*4]);x.restore()}
 const dr=draw;draw=function(t){const show=(b,v)=>b.style.display=v&&!paused?'block':'none';
- lure.textContent='🥩 Приманка в воду ('+(s.bait||0)+')';show(lure,!A&&s.bait>0&&!fr);show(go,!A&&near);show(cut,A&&A.trees.some(q=>Math.hypot(q.x-A.x,q.y-A.y)<55));
+ lure.textContent='🥩 Приманка в воду ('+(s.bait||0)+')';show(lure,!A&&!station&&s.bait>0&&!fr&&!toss);show(go,!A&&near);show(cut,A&&A.trees.some(q=>Math.hypot(q.x-A.x,q.y-A.y)<55));
  const[a,b]=A?raft():[0,0];show(off,A&&Math.hypot(A.x-a,A.y-b)<90);
  if(!A){dr(t);if(near){oval(W-70,H*.3,60,18,'#e8c878');tree({x:W-85,y:H*.3,hits:0},t);tree({x:W-50,y:H*.3+4,hits:0},t)}
-  if(g)gullDraw(t);if(fr)for(let i=0;i<2;i++){const[u,v]=pos(fr.at[i]),an=t/600+i*3.14,r=T*(1+Math.abs(Math.sin(t/450+i))*.6);sharkDraw(u+T/2+Math.cos(an)*r,v+T/2+Math.sin(an)*r,an+3.14,.8,t)}return}
+  if(g)gullDraw(t);if(toss){const q=toss.t,{a,b}=toss,w=Math.min(1,q*4);seg('#f0b88a',6,a[0],a[1]+6,a[0]+Math.sin(w*3)*18,a[1]+6-Math.sin(w*2)*22);window.baitArt(a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-Math.sin(q*3.14)*80,q*9)}if(fr)for(let i=0;i<2;i++){const[u,v]=pos(fr.at[i]),an=t/600+i*3.14,r=T*(1+Math.abs(Math.sin(t/450+i))*.6);sharkDraw(u+T/2+Math.cos(an)*r,v+T/2+Math.sin(an)*r,an+3.14,.8,t)}return}
  x.save();drawSea(t);oval(W/2,H/2,A.rx+28,A.ry+28,'#ffffff55');oval(W/2,H/2,A.rx+18,A.ry+18,'#efd28c');oval(W/2,H/2,A.rx*.75,A.ry*.65,'#8cbf5a');
  for(let i=0;i<9;i++){x.fillStyle='#c4854a';x.fillRect(a-27+i%3*19,b-12+(i/3|0)*19,18,18)}
  A.trees.forEach(q=>tree(q,t));man(A.x,A.y);
@@ -1949,6 +1958,26 @@ const os=openSt;openSt=id=>{if(busy)return;if($('st').offsetParent)return os(id)
 const oo=openOil;openOil=()=>{if(busy)return;if($('shop').style.display=='block')return oo();show('oil',oo)};
 const tp=tapAt;tapAt=e=>{if(s.gen&&!busy&&!paused){const r=c.getBoundingClientRect(),[a,b]=stationPos(3);if(Math.hypot((e.clientX-r.left)/Z-a,(e.clientY-r.top)/Z-b)<26){const copy={clientX:e.clientX,clientY:e.clientY};show('gen',()=>tp(copy));return}}tp(e)};
 window.demo4=n=>show(n,()=>{});
+})();
+</script>
+<script>
+/* Приманка, ресурсы, «Запитать» */
+(()=>{
+window.baitArt=(a,b,r)=>{x.save();x.translate(a,b);x.rotate(r);oval(0,0,12,9,'#8e1f1f');oval(-1,-1,10,7,'#d9483b');oval(-3,-2,4,2.5,'#f7b2a0');seg('#f3ead6',5,8,3,17,8);circle(17,6,3,'#f3ead6');circle(15,10,3,'#f3ead6');seg('#c9a35f',2,-4,-8,-1,8);x.restore()};
+const P=(d,f)=>`<path d="${d}" fill="${f}" stroke="#4a2a12" stroke-width="1.5"/>`;
+RES.push(['meat','Мясо чайки',P('M6 20C2 12 12 4 20 7s6 12-2 14-10 3-12-1z','#d9483b')+P('M19 19l6 6 3-1-1 4-4 1-1-3-6-5z','#f3ead6')],
+ ['bait','Приманка',P('M4 16c0-13 24-13 24 0s-24 13-24 0z','#b8322a')+P('M10 6l4 20M18 6l4 20','#c9a35f')],
+ ['ammo','Патроны',P('M9 6h6v20H9zM18 6h6v20h-6z','#d8341f')+P('M9 20h6v7H9zM18 20h6v7h-6z','#e0a81c')]);
+let feed=null;
+const power=()=>{if(!s.feed){if(s.coins<5000){msg='Нужно 5000 монет';return}s.coins-=5000;s.feed=1;sfx('done');save();return}
+ if(!s.gen||!(s.fuel>0)){msg='В генераторе нет нефти';snd(200,80,.3,.1,'square');return}if(s.cup){msg='Сначала выпей воду';return}feed={t:0,n:0}};
+const up=update;update=function(dt){up(dt);if(!feed)return;feed.t+=dt;if(feed.t>feed.n*.5){feed.n++;snd(70,95,.3,.09,'square');snd(600,900,.1,.05,'sine')}
+ if(feed.t>=5){feed=null;s.fuel=Math.max(0,s.fuel-30);s.dist=-1;s.cup=1;sfx('done');msg='Генератор накачал полный стакан';$('art').dataset.on='';save()}};
+const tk=tickSt;tickSt=function(){tk();if(station!='still')return;let b=$('feed');if(!b){b=document.createElement('button');b.id='feed';b.onclick=power;$('st').insertBefore(b,$('x'))}
+ const l=s.feed?'⚡ Запитать':'⚡ Запитать: открыть за 5000 монет';if(b.textContent!=l)b.textContent=l;b.disabled=!!feed||(s.feed&&!(s.fuel>0));
+ if(feed){const a=$('art');if(!a.querySelector('.fd')){a.dataset.on='';a.innerHTML=`<svg class="fd" width="180" height="80" viewBox="0 0 180 80"><g><animateTransform attributeName="transform" type="translate" values="0 0;1.5 0;0 0" dur=".12s" repeatCount="indefinite"/>${P('M14 30h62v34H14z','#e0a81c')+P('M24 18h32v12H24z','#8b949c')}<circle cx="58" cy="47" r="11" fill="#333"/><path d="M58 37v20M48 47h20" stroke="#ddd" stroke-width="3"><animateTransform attributeName="transform" type="rotate" from="0 58 47" to="360 58 47" dur=".4s" repeatCount="indefinite"/></path></g><path d="M76 50Q110 10 140 30" fill="none" stroke="#333" stroke-width="7"/><path d="M76 50Q110 10 140 30" fill="none" stroke="#4fc3f7" stroke-width="3" stroke-dasharray="8 6"><animate attributeName="stroke-dashoffset" from="28" to="0" dur=".4s" repeatCount="indefinite"/></path>${P('M128 28h30l-4 46h-22z','#bdefff')}<rect x="133" y="72" width="20" height="0" fill="#2f9fe0"><animate attributeName="height" from="0" to="40" dur="5s" fill="freeze"/><animate attributeName="y" from="72" to="32" dur="5s" fill="freeze"/></rect></svg>`}
+  const pc=feed.t*20|0;$('pb').style.width=pc+'%';$('pt').textContent='Генератор качает воду: '+pc+'%'}};
+window.demo5=()=>{s.meat=4;s.bait=2;s.gen=1;s.fuel=600;s.feed=1;s.still=1;s.cup=0;openSt('still');setTimeout(power,2800)};
 })();
 </script>
 </body></html>
