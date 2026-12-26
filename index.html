@@ -516,8 +516,8 @@ function loop(t){
  tickSt();
  $('bite').style.display=fishing&&fishing.bite>0&&!paused?'block':'none';
  draw(t);
- const bar=(e,n,v,c)=>`<div class="bar"><span>${e} ${n}</span><i><b style="width:${Math.max(0,v|0)}%;background:${c}"></b></i><em>${Math.max(0,v|0)}</em></div>`;
- const hud=`${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}⭐ ${s.xp} 🏆 ${s.score}<br>🪵 ${s.wood} 🧴 ${s.plastic} 🌿 ${s.leaf} 🪨 ${s.stone} 🐟 ${s.fish} 🥔 ${s.potato||0} 🍟 ${s.baked||0} 🟫 ${s.dirt||0} 👢 ${s.boots||0} 🪙 ${s.coins}🔫 ${s.ammo} 🛢️ ${s.oil||0} 🦈 ${s.sharks||0} 🪢 ${s.rope||0} 🕸️ ${s.seines||0}${s.gen?' ⚡ '+Math.ceil((s.fuel||0)/60)+'м':''}<br>${msg}`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
+ const bar=(e,n,v,c)=>`<div class="ring" aria-label="${n}" style="background:conic-gradient(${c} ${Math.max(0,v|0)}%,#0003 0)"><span>${e}<br>${Math.max(0,v|0)}</span></div>`;
+ const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}</div><div class="res">⭐ ${s.xp} 🏆 ${s.score}<br>🪵 ${s.wood} 🧴 ${s.plastic} 🌿 ${s.leaf} 🪨 ${s.stone} 🐟 ${s.fish} 🥔 ${s.potato||0} 🍟 ${s.baked||0} 🟫 ${s.dirt||0} 👢 ${s.boots||0} 🪙 ${s.coins}🔫 ${s.ammo} 🛢️ ${s.oil||0} 🦈 ${s.sharks||0} 🪢 ${s.rope||0} 🕸️ ${s.seines||0}${s.gen?' ⚡ '+Math.ceil((s.fuel||0)/60)+'м':''}<br>${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
  $('anchor').textContent=anchor?'Поднять якорь':'Бросить якорь';
  $('fish').textContent=fishing?'Подсечь':'Рыбачить';
  requestAnimationFrame(loop);
@@ -943,7 +943,7 @@ update=function(dt){
 };
 /* границы плота, чтобы остров, корабли и кракен не заезжали на него */
 const raftBox=()=>{const P=s.tiles.map(pos),m=s.nb&&s.nb.length?34:0;return{l:Math.min(...P.map(p=>p[0]))-m,r:Math.max(...P.map(p=>p[0]))+T+m,t:Math.min(...P.map(p=>p[1]))-m,b:Math.max(...P.map(p=>p[1]))+T+m}};
-const allowed=(u,v)=>{const L=s.tiles.concat([[u,v]]),Zg=s.light?1:Math.max(.6,1-.12*Math.floor(Math.max(0,L.length-4)/2)),w=W*Z/Zg,h=H*Z/Zg,
+const allowed=(u,v)=>{const L=s.tiles.concat([[u,v]]),Zg=s.light?1:Math.max(.6,1-.12*Math.floor(Math.max(0,L.length-4)/2)),w=W*Z/Zg,h=(H*Z-(window.freed?freed():0))/Zg,
  t=Math.min(44,...L.map(q=>Math.min((w/2-40)/Math.abs(q[0]-(q[0]<1?1:0)),(h/2-30)/Math.abs(q[1]-(q[1]<1?1:0))))),a=w/2+(u-1)*t,b=h/2+(v-1)*t;
  return b>=145&&b+t<=h-85&&a>=36&&a+t<=w-36};
 const owlK=()=>Math.max(.4,Math.min(1,W/390,(raftBox().t-20)/280));
@@ -1364,5 +1364,38 @@ const dr=draw;draw=function(t){dr(t);const show=!paused&&!s.light;bb.style.displ
 const boat0=sailboat;sailboat=function(u,v,...a){const k=a[3]?1:boatK();x.save();x.translate(u,v);x.scale(k,k);x.translate(-u,-v);boat0(u,v,...a);x.restore()};
 const lane=update;update=function(dt){lane(dt);if(s.light||!s.tiles.length)return;
  if(trader)trader.y=H-32*boatK();if(bossShip)bossShip.y=H-34;if(ghost)ghost.y=Math.max(40,Math.min(90,raftBox().t-50))};
+</script>
+<style>
+body{background:#062a45}
+.rings{display:flex;justify-content:center;gap:14px;margin-bottom:4px}
+.ring{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0006}
+.ring span{width:40px;height:40px;border-radius:50%;background:#fff3d6;color:#4a2a10;font-size:12px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.ring br{display:none}
+#top.min{position:absolute;top:0;left:0;z-index:1;background:none!important;border:0!important;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 4px) 6px}
+#top.min .res{display:none}
+#top.min .rings{flex-direction:column;gap:6px}
+#bar{background:none!important;border:0!important;box-shadow:none;width:100%;max-width:330px;margin:0 auto;box-sizing:border-box;gap:8px!important;padding:14px 8px calc(env(safe-area-inset-bottom,0px) + 9px)!important}
+#bar button{font-size:9px!important;line-height:1.1;padding:3px 1px!important;border-radius:11px!important}
+#bar button::before{width:26px!important;height:26px!important;font-size:18px!important}
+#bar.min{display:none!important}
+.fold{position:fixed;left:50%;margin-left:-26px;width:52px;height:22px;padding:0!important;z-index:2;font-size:12px!important;line-height:1}
+</style>
+<script>
+/* стрелки, которые прячут верхнюю и нижнюю панели */
+(()=>{
+const mk=name=>{const b=document.createElement('button');b.className='fold';b.setAttribute('aria-label',name);document.body.appendChild(b);return b};
+const up=mk('Свернуть или открыть ресурсы'),down=mk('Свернуть или открыть кнопки');
+let topH=150,barH=140;
+window.freed=()=>(s.minTop?topH:0)+(s.minBar?barH:0);
+function apply(){$('top').classList.toggle('min',!!s.minTop);$('bar').classList.toggle('min',!!s.minBar);size()}
+up.onclick=()=>{s.minTop=!s.minTop;apply();save()};down.onclick=()=>{s.minBar=!s.minBar;apply();save()};
+const dr=draw;draw=function(t){dr(t);
+ const th=$('top').offsetHeight,bh=$('bar').offsetHeight;if(!s.minTop&&th)topH=th;if(!s.minBar&&bh)barH=bh;
+ up.textContent=s.minTop?'▼':'▲';down.textContent=s.minBar?'▲':'▼';
+ up.style.display=paused?'none':'block';down.style.display=paused||s.light?'none':'block';
+ up.style.top=s.minTop?'calc(env(safe-area-inset-top,0px) + 4px)':th-6+'px';
+ down.style.bottom=s.minBar?'calc(env(safe-area-inset-bottom,0px) + 4px)':bh-16+'px'};
+apply();
+})();
 </script>
 </body></html>
