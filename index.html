@@ -280,7 +280,7 @@ function draw(t){
  drawFishing(t);
  drawParts();x.restore();
  if(shark.at&&s.light)drawShark(t);
- if(corpse){sharkDraw(corpse.x,corpse.y+Math.sin(t/300)*3,.3,.6,t,true);x.fillStyle='#fff';x.font='bold 12px \"Balsamiq Sans\",sans-serif';x.fillText('Забрать',corpse.x,corpse.y-28)}
+ if(corpse){if(VB){corpse.x=Math.max(VL+60,Math.min(VR-60,corpse.x));corpse.y=Math.max(VY+60,Math.min(VB-40,corpse.y))}sharkDraw(corpse.x,corpse.y+Math.sin(t/300)*3,.3,.6,t,true);x.fillStyle='#fff';x.font='bold 12px \"Balsamiq Sans\",sans-serif';x.fillText('Забрать',corpse.x,corpse.y-28)}
  if(shot)drawShot(t);
  if(hook){x.strokeStyle='#fff';x.beginPath();x.moveTo(hx(),hy());x.lineTo(hook.x,hook.y);x.stroke();emoji('🪝',hook.x,hook.y,22)}
 }
@@ -2084,7 +2084,7 @@ $('lhome').addEventListener('click',()=>{if(s.light)toast(msg)});
 const dr=draw;draw=function(t){dr(t);const L=s.light;if(L&&!paused&&L.crab&&!s.ammo&&!gun){s.ammo=10;sfx('coin');toast('🧨 Рыбак дал ещё 10 патронов');save()}}})();
 </script>
 <style>#top,#bar{position:relative;z-index:2}
-#c.tilt{width:200%;margin:-45% -50% -10%;transform:perspective(900px) rotateX(32deg)}
+body{position:relative;z-index:0}#c{position:relative;z-index:-1}#c.tilt{transform:perspective(900px) rotateX(var(--a))!important}
 .xb{position:fixed;right:8px;z-index:5;width:44px;height:44px;padding:0;font-size:24px}
 .xb#chick{width:30px;height:30px;min-width:0;font-size:17px;line-height:1;right:13px}#chick::after{content:'';position:absolute;inset:-9px}
 .sk{font-family:'Russo One',sans-serif}.sk .g{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;max-height:50vh;overflow:auto}
@@ -2102,10 +2102,16 @@ resHTML=()=>`<div class="dots">‹ ${names[page]} ›</div><div class="grid">`+R
 $('top').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
 $('top').addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>40)page=(page+(d<0?1:2))%3},{passive:true});
 /* вид цыплёнка: холст шире и выше, вокруг только вода */
-const rect=c.getBoundingClientRect.bind(c);let tilt=false;
+const rect=c.getBoundingClientRect.bind(c);let tilt=false,K=0,last=0;
 c.getBoundingClientRect=()=>tilt?{left:0,top:0,width:c.offsetWidth,height:c.offsetHeight}:rect();
-for(const n of['pointerdown','pointermove','pointerup'])c.addEventListener(n,e=>{if(!tilt)return;const a=e.offsetX,b=e.offsetY;Object.defineProperties(e,{clientX:{value:a},clientY:{value:b}})},true);
-const setTilt=v=>{tilt=v;c.classList.toggle('tilt',v);EX=v?c.offsetWidth/4/Z:0;EY=v?c.offsetWidth*.22/Z:0;size()};
+/* точка на экране переводится обратно на наклонённую плоскость, поэтому нажатия совпадают в обоих видах */
+for(const n of['pointerdown','pointermove','pointerup','pointercancel','click'])window.addEventListener(n,e=>{if(!tilt||e.target!==c)return;
+ const f=900,g=32*K*K*(3-2*K)*Math.PI/180,w=c.offsetWidth,h=c.offsetHeight,dx=e.clientX-(c.offsetLeft+w/2),dy=e.clientY-(c.offsetTop+h/2),v=dy*f/(f*Math.cos(g)+dy*Math.sin(g)),u=dx*(f-v*Math.sin(g))/f;
+ Object.defineProperties(e,{clientX:{value:u+w/2,configurable:true},clientY:{value:v+h/2,configurable:true}})},true);
+const apply=()=>{tilt=K>0;const q=K*K*(3-2*K),st=c.style;st.width=tilt?100+100*q+'%':'';st.margin=tilt?`${-45*q}% ${-50*q}% ${-10*q}%`:'';c.classList.toggle("tilt",tilt);st.setProperty("--a",32*q+"deg");
+ const w=c.offsetWidth,extra=w-document.body.clientWidth;EX=tilt?Math.max(0,extra/2/Z):0;EY=tilt?w*.22*q/Z:0;size()};
+/* плавный переход камеры за 0,7 секунды */
+const camera=want=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;const to=want?1:0;if(K===to)return;K=to>K?Math.min(1,K+dt/.7):Math.max(0,K-dt/.7);apply()};
 const mk=(icon,fn)=>{const b=document.createElement('button');b.className='xb';b.textContent=icon;b.onclick=fn;document.body.appendChild(b);return b};
 
 const chick=mk('🐤',()=>{if(owl){toast('Вид вернётся, когда «Ночная сова» уплывёт')}s.view=!s.view;save()});chick.id='chick';
@@ -2141,7 +2147,8 @@ const op=$('pause').onclick;$('pause').onclick=e=>{op.call($('pause'),e);const g
 const furnAt=()=>{const q=[...s.tiles].sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];const[a,b]=pos(q);return[a+T/2,b+T/2]};
 const xAt=()=>[isle.x+26,isle.y+14];
 const tp=tapAt;tapAt=function(e){if(!paused&&!s.light){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,near=([a,b])=>Math.hypot(px-a,py-b)<22;
- if(s.furn&&s.tiles.length&&near(furnAt())){openCraft();return}
+ const busy=s.seine&&px>furnAt()[0]+T/2-12||shark.at&&near([pos(shark.at)[0]+T/2,pos(shark.at)[1]+T/2]);
+ if(!busy&&s.furn&&s.tiles.length&&near(furnAt())){openCraft();return}
  if(s.shovel&&anchor&&isle&&!isle.oil&&!isle.dug&&near(xAt())){if(!anim){isle.dug=1;const n=2+(Math.random()*3|0);s.ore=(s.ore||0)+n;save();start('dig');setTimeout(()=>toast('🧰 Железный сундук: руда +'+n),1600)}return}}
  tp(e)};
 new MutationObserver(()=>{const b=$('so');if(!b||b.dataset.up)return;b.dataset.up=1;const price=()=>30*(1+.5*(s.oilUp||0));
@@ -2149,7 +2156,7 @@ new MutationObserver(()=>{const b=$('so');if(!b||b.dataset.up)return;b.dataset.u
  const u=document.createElement('button');u.textContent=`🔩 Сдать железо (${s.iron||0}): цена +15`;u.disabled=!(s.iron>0);u.onclick=()=>{s.iron--;s.oilUp=(s.oilUp||0)+1;sfx('build');save();close()};b.after(u)}).observe($('shop'),{childList:true,subtree:true});
 const up=update;update=function(dt){up(dt);if(!paused&&s.melt>0&&(s.melt-=dt)<=0){s.melt=0;s.iron=(s.iron||0)+1;sfx('done');toast('🔩 Железо выплавлено');save()}};
 /* видимая часть моря при наклоне (обратная проекция) */
-const view=()=>{if(!tilt){VY=VR=VB=VL=0;return}const f=900,a=32*Math.PI/180,w=c.offsetWidth,h=c.offsetHeight,mid=c.offsetTop+h/2;
+const view=()=>{if(!tilt){VY=VR=VB=VL=0;return}const f=900,q=K*K*(3-2*K),a=32*q*Math.PI/180,w=c.offsetWidth,h=c.offsetHeight,mid=c.offsetTop+h/2;
  const inv=Y=>Y*f/(f*Math.cos(a)+Y*Math.sin(a)),v1=inv($('top').offsetTop+$('top').offsetHeight-mid),v2=inv($('bar').offsetTop-mid),half=w/4*(f-Math.max(0,v2)*Math.sin(a))/f;
  VY=(v1+h/2)/Z;VB=(v2+h/2)/Z;VL=(w/2-half)/Z;VR=(w/2+half)/Z};
 const sp=spawnSpot;spawnSpot=function(){const p=sp();if(tilt&&VB){p.x=Math.max(VL-10,Math.min(VR-20,p.x));p.y=Math.max(VY+20,Math.min(VB-20,p.y))}return p};
@@ -2159,7 +2166,7 @@ const aim=()=>{if(s.light||!fishing)return;const has=(u,v)=>s.tiles.some(q=>q[0]
  if(!best)return;fx_=best.dx/best.d;fy_=best.dy/best.d;fishing.d0||(fishing.d0=fishing.d);
  let r=Math.max(best.d*T,fishing.d0);while(r>best.d*T&&has(Math.floor(hu+fx_*r/T),Math.floor(hv+fy_*r/T)))r-=T/2;fishing.d=r};
 const d0=draw;draw=function(t){
- const want=!!s.view&&!s.light&&!owl;if(tilt!==want||tilt&&Math.abs(EX-c.offsetWidth/4/Z)>1)setTilt(want);
+ camera(!!s.view&&!s.light&&!owl);
  if(owl&&s.skin!=null)owl.sv=s.skin;view();if(isle){isle.y=tilt?VY+60:70;if(tilt&&anchor)isle.x=Math.max(VL+60,Math.min(VR-60,isle.x))}
  if(trader&&tilt)trader.y=VB-60;aim();d0(t);
  const off=!!s.light||paused,now=performance.now(),u=W/2+T,v=H/2-T;
