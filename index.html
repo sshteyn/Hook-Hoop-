@@ -576,7 +576,7 @@ function loop(t){
  $('bite').style.display=fishing&&fishing.bite>0&&!paused?'block':'none';
  draw(t);
  const bar=(e,n,v,c)=>`<div class="ring" aria-label="${n}" style="background:conic-gradient(${c} ${Math.max(0,v|0)}%,#0003 0)"><span>${e}<br>${Math.max(0,v|0)}</span></div>`;
- const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}</div><div class="res">${resHTML()}${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
+ const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}${bar('❄️','Тепло',s.warm??100,'#ff5a2a')}</div><div class="res">${resHTML()}${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
  $('anchor').textContent=anchor?'Поднять якорь':'Бросить якорь';
  $('fish').textContent=fishing?'Подсечь':'Рыбачить';
  requestAnimationFrame(loop);
@@ -657,7 +657,7 @@ update=function(dt){
  if(paused)return;
  old.forEach(q=>{if(!s.tiles.includes(q))br().push(q)});
  items.forEach(i=>{if(!seen.has(i)&&Math.random()<.01)i.k='magnet'});
- if(trader&&trader.pot===undefined)trader.pot=Math.random()<.01;
+ if(trader&&trader.pot===undefined)trader.pot=Math.random()<.35;
  if('magnet'in s){delete s.magnet;mag=10;toast('🧲 Магнит! 10 секунд')}
  if(mag>0){mag-=dt;items=items.filter(i=>{const dx=hx()-i.x,dy=hy()-i.y,d=Math.hypot(dx,dy);if(d<20){if(i.k=='barrel'){s.wood+=3;s.plastic+=3}else if(i.k!='magnet')s[i.k]++;gain(1,5);sfx('pick');return false}i.x+=dx/d*260*dt;i.y+=dy/d*260*dt;return true})}
  const n=Math.floor((s.play+300)/600);
@@ -797,10 +797,10 @@ update=function(dt){
  moving=!!(jx||jy);const e=Math.hypot(P.x/(W*.38),P.y/(H*.2));if(e>1){P.x/=e;P.y/=e}
  if(!L.crab){K={x:0,y:-H*.17,hit:0,cd:2};return}
  const dx=P.x-K.x,dy=P.y-K.y,d=Math.hypot(dx,dy)||1;K.cd-=dt;
- if(K.hit>0){if((K.hit-=dt)<=0){K.cd=1.5;sfx('chew');if(d<80){s.hp-=10;shake=.4;msg='Краб ударил: −10'}if(s.hp<=0){s.hp=50;L.crab=15;msg='Краб одолел. Попробуй снова'}}}
+ K.jt=(K.jt??2.5)-dt;if(K.j>0){if((K.j-=dt)<=0){K.x=K.tx;K.y=K.ty;K.cd=1.2;shake=.4;sfx('break');if(Math.hypot(P.x-K.x,P.y-K.y)<50){s.hp-=8;msg='Краб прыгнул на тебя: −8'}else msg='Увернулся!'}}else if(K.jt<=0&&K.hit<=0){K.j=1;K.jt=4.5;K.tx=P.x;K.ty=P.y;nz(150,700,.9,.3,'sawtooth');msg='Краб прыгает! Уходи из красного круга'}else if(K.hit>0){if((K.hit-=dt)<=0){K.cd=1.5;sfx('chew');if(d<80){s.hp-=6;shake=.4;msg='Краб ударил: −6'}}}
  else if(d<65&&K.cd<=0){K.hit=.7;nz(200,600,.5,.3,'square')}
  else if(d>50){K.x+=dx/d*50*dt;K.y+=dy/d*50*dt}
-};
+if(s.hp<=0){s.hp=80;L.crab=15;s.ammo=Math.max(s.ammo,15);K={x:0,y:-H*.17,hit:0,cd:2};msg='Краб одолел. Попробуй снова'}};
 function man(px,py){const u=hu,v=hv;hu=(px-W/2)/T+1;hv=(py-H/2)/T+1;drawMan(performance.now());hu=u;hv=v}
 function seg(c,w,...p){x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
 function crab(a,b,t,k){ /* k: 0 жив, иначе секунды после смерти */
@@ -829,7 +829,7 @@ draw=function(t){
  x.fillStyle='#fff';x.font='700 13px Tektur,sans-serif';x.textAlign='center';x.fillText('Старый рыбак',fx,fy+34);
  const px=cx+P.x,py=cy+P.y;man(px,py);
  if(fishing){const tx=cx+W*.45,ty=py+20,q=cast,bx=px+(tx-px)*q,by=py+(ty-py)*q-Math.sin(q*3.14)*80+(fishing.bite>0?Math.sin(t/40)*7:0);seg('#5a3415',4,px+8,py-4,px+38,py-40+(1-q)*20);seg('#fff',1.5,px+38,py-40,bx,by);circle(bx,by,6,'#e33')}
- if(L.crab){const a=cx+K.x,b=cy+K.y;crab(a,b,t,0);x.fillStyle='#0008';x.fillRect(30,12,W-90,18);x.fillStyle='#e5484d';x.fillRect(30,12,(W-90)*L.crab/15,18);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(`Краб ${L.crab*100} / 1500`,30+(W-90)/2,22);
+ if(L.crab){if(K.j>0){x.fillStyle=`rgba(229,72,77,${.25+.35*(1-K.j)})`;x.beginPath();x.ellipse(cx+K.tx,cy+K.ty+12,50,26,0,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}const a=cx+K.x,b=cy+K.y-(K.j>0?Math.sin((1-K.j)*3.14)*40:0);crab(a,b,t,0);x.fillStyle='#0008';x.fillRect(30,12,W-90,18);x.fillStyle='#e5484d';x.fillRect(30,12,(W-90)*L.crab/15,18);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(`Краб ${L.crab*100} / 1500`,30+(W-90)/2,22);
   if(shotL>0){seg('#ffe9a0',4,px,py-5,a,b);circle(a,b,14,'#fff')}}
  if(D)crab(cx+D.x,cy+D.y,t,D.t);
  x.restore();
@@ -1312,7 +1312,7 @@ const craft=openCraft;openCraft=function(){craft();const box=$('shop').querySele
  const add=(text,off,fn)=>{const b=document.createElement('button');b.textContent=text;b.disabled=off;b.onclick=fn;box.insertBefore(b,$('go'))};
  add('🪢 Верёвка: 2 листа',s.leaf<2,()=>{s.leaf-=2;s.rope=(s.rope||0)+1;sfx('build');save();openCraft()});
  add('🕸️ Рыболовная сеть: 10 верёвок',(s.rope||0)<10,()=>{s.rope-=10;s.seines=(s.seines||0)+1;sfx('build');save();openCraft()});
- add('🐠 Виды рыб',false,()=>album());
+ add('🐠 Виды рыб',false,()=>album());const nb=(s.barrels||[]).length;add(nb<2?`🛢️ Бочка для дождя ${nb+1}/2: 500 опыта`:'🛢️ Обе бочки стоят ✨',nb>1||s.xp<500,()=>placeBarrel());
  const up=(key,ok,title,list)=>{const lv=s[key]||0,cost=[2500,5000,10000][lv];add(cost?`${title} ${lv+1}: ${list[lv]} — ${cost} опыта`:`${title}: всё улучшено ✨`,!ok||!cost||s.xp<cost,()=>{s.xp-=cost;s[key]=lv+1;if(key=='fireLv')s.fire2=1;sfx('done');save();openCraft();toast('⬆️ '+title+': уровень '+(lv+1))})};
  up('fireLv',s.fire,'🔥 Костёр',['по 2 рыбы или картошки','жарить мясо чайки','жарить акулу']);
  up('recLv',s.oilSt,'🛢️ Переработка',['до 70 пластика','до 105 пластика','до 140 пластика'])};
@@ -1330,7 +1330,7 @@ const up=update;update=function(dt){up(dt);const n=s.seine;if(!n||s.light)return
 const tap=tapAt;tapAt=function(e){const n=s.seine;if(n&&!paused&&!s.light){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,a=spot();
   if(px>a.u-12&&px<a.u+T*2&&py>a.y1-24&&py<a.y2+14){const k=Math.max(0,Math.min(n.max,Math.floor((n.t-4)/6)));if(!k){msg='В сети пока пусто';return}
    const got={},all=s.kinds||(s.kinds={});for(let i=0;i<k;i++){const f=Math.random()*F.length|0;got[f]=(got[f]||0)+1;all[f]=(all[f]||0)+1}
-   s.fish+=k;for(let i=0;i<k;i++)s.kg+=Math.round(rnd(3,28))/10;s.seine=null;gain(k*2,k*10);sfx('catch');burst(a.u+T,a.m,35,['#fff','#8fe3df'],170);save();album(got);if(Math.random()<.1){s.dirt=(s.dirt||0)+1;s.boots=(s.boots||0)+1;save();toast('👢 В сети башмак!\n🟫 Земля: +1')}return}}
+   s.casts=(s.casts||0)+1;const jack=s.casts%3==0;if(jack)s.legend=(s.legend||0)+1;s.fish+=k;for(let i=0;i<k;i++)s.kg+=Math.round(rnd(3,28))/10;s.seine=null;gain(k*2,k*10);sfx('catch');burst(a.u+T,a.m,35,['#fff','#8fe3df'],170);save();album(got);if(jack){msg='🎰 В сети рыба джекпот!';save()}if(Math.random()<.1){s.dirt=(s.dirt||0)+1;s.boots=(s.boots||0)+1;save();toast('👢 В сети башмак!\n🟫 Земля: +1')}return}}
  tap(e)};
 const dr=draw;draw=function(t){dr(t);btn.style.display=!paused&&!s.light&&s.seines&&!s.seine?'block':'none';btn.style.bottom=$('bar').offsetHeight+140+'px';btn.textContent='🕸️ Закинуть сеть ('+(s.seines||0)+')';
  const n=s.seine;if(!n||s.light||!s.tiles.length)return;const{u,y1,y2,m}=spot(),drop=d=>Math.min(1,Math.max(0,(n.t-d)/.7)),open=Math.min(1,Math.max(0,(n.t-2)/2));
@@ -1576,7 +1576,8 @@ const tap=tapAt;tapAt=function(e){if(placing&&!paused){placing=false;const p=P(e
 const mk=()=>{const b=document.createElement('button');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);font-size:12px;display:none;z-index:1;white-space:nowrap';document.body.appendChild(b);return b};
 const plant=mk(),cut=mk();
 plant.onclick=()=>{const g=big().find(g=>g.g<0);if(paused||!g)return;if(!s.seeds){msg='Нет семечек: ищи в бочках';return}s.seeds--;g.g=0;g.age=0;g.hits=0;sfx('drink');msg='Семечко посажено, идёт полив';save()};
-cut.onclick=()=>{const g=big().find(g=>g.g>=1);if(paused||!g||chop)return;chop={g,t:0,hit:false}};
+const nearTree=()=>big().find(g=>{const[a,b]=pos([hu,hv]),[c_,d]=mid(g);return g.g>=1&&Math.hypot(a-c_,b-d)<T*1.9});
+cut.onclick=()=>{const g=nearTree();if(paused||!g||chop)return;chop={g,t:0,hit:false}};
 
 function fell(g){const seeds=Math.random()<.5?2:0;s.wood+=60;s.seeds=(s.seeds||0)+seeds;s.leaf+=10;gain(20,100);sfx('break');
  toast(`🌴 Дерево срублено!\n🪵 Дерево: +60\n🌿 Пальмовые листья: +10\n${seeds?'🌰 Семечки: +2':'Семечки не выпали'}`);g.g=-1;g.hits=0;save()}
@@ -1584,7 +1585,7 @@ const up=update;update=function(dt){up(dt);
  for(const g of big()){if(g.g<0||g.g>=1)continue;const o=g.age;g.age+=dt;g.g=Math.min(1,g.g+dt/600);
   if(g.age<60&&Math.floor(o/2)!=Math.floor(g.age/2))snd(900,500,.12,.05,'sine');
   for(const k of[.33,.66])if((g.g-dt/600)<k&&g.g>=k)sfx('pick');
-  if(g.g>=1){sfx('done');msg='❗ Дерево созрело! Жми «Срубить дерево»'}}
+  if(g.g>=1){sfx('done');msg='❗ Дерево созрело! Подойди к нему'}}
  if(chop){const g=chop.g;chop.t+=dt;
   if(g.hits<4){if(!chop.hit&&chop.t>.3){chop.hit=true;g.hits++;const[a,b]=mid(g);sfx('stone');snd(180,70,.15,.4,'square');burst(a,b,14,['#e8b978','#9a5b28'],130);shake=.12;msg=`Удар ${g.hits} из 4`}if(chop.t>.6){chop.t=0;chop.hit=false}}
   else if(chop.t>1.1){fell(g);chop=null}}};
@@ -1616,7 +1617,7 @@ const oldFarm=window.drawFarm;window.drawFarm=t=>{drawBig(t);oldFarm(t)};
 
 const dr=draw;draw=function(t){dr(t);const off=paused||s.light;
  const ripe=!off&&big().some(g=>g.g>=1),empty=!off&&big().some(g=>g.g<0),low=$('bar').offsetHeight+14;
- cut.style.display=ripe&&!chop?'block':'none';cut.textContent='🪓 Срубить дерево';cut.style.bottom=low+34+'px';
+ cut.style.display=!off&&nearTree()&&!chop?'block':'none';cut.textContent='🪓 Срубить дерево';cut.style.bottom=low+34+'px';
  plant.style.display=empty?'block':'none';const l='🌰 Посадить семечко ('+(s.seeds||0)+')';if(plant.textContent!==l)plant.textContent=l;plant.style.bottom=low+(ripe?72:34)+'px';
  if(off)return;
  if(placing)for(const q of spots()){const[a,b]=pos(q);x.fillStyle=`rgba(120,255,120,${.25+Math.sin(t/200)*.12})`;x.fillRect(a,b,T*2,T*2);x.setLineDash([6,4]);x.strokeStyle='#d8ffd0';x.lineWidth=3;x.strokeRect(a+2,b+2,T*2-4,T*2-4);x.setLineDash([])}
@@ -1754,7 +1755,7 @@ const tap=tapAt;tapAt=function(e){if(!placing)return tap(e);const r=c.getBoundin
 let power=0,rain=0,flash_=0,wind=0,was=0;
 function storm(){const d=Math.floor((s.clock||0)/1800),c=(s.clock||0)%1800;
  if(!s.storm||s.storm.d!=d){const start=1350+Math.random()*100;s.storm={d,on:Math.random()<.4,start,len:Math.min(1795-start,250+Math.random()*100)}}
- const S=s.storm,k=c-S.start;if(!S.on||s.light||k<0||k>S.len)return 0;const q=Math.max(0,Math.min(1,k/90,(S.len-k)/90));return q*q*(3-2*q)}
+ const S=s.storm,k=c-S.start;if(!S.on||s.light||k<0||k>S.len)return 0;const q=Math.max(0,Math.min(1,k/90,(S.len-k)/90));return q*q*(3-2*q)};window.storm=storm
 const up=update;update=function(dt){up(dt);if(paused)return;power=storm();if(power&&!was)msg='🌩 Начинается шторм…';if(!power&&was)msg='Шторм утих';was=power>0;
  if(power){if((wind-=dt)<0){wind=.9;snd(90+Math.random()*60,60,1.1,.12*power,'sawtooth')}
   if(power>.5&&Math.random()<dt*.18){flash_=1;snd(80,28,1.4,.5*power,'sawtooth',.35)}}flash_=Math.max(0,flash_-dt*3)};
@@ -2018,5 +2019,39 @@ window.ring=()=>{const f=Math.max(0,s.fuel||0);s.fuelMax=Math.max(s.fuelMax||600
  const d=document.createElement('div');d.innerHTML=ring();const n=d.firstChild;
  r.querySelector('.a').setAttribute('stroke-dashoffset',n.querySelector('.a').getAttribute('stroke-dashoffset'));
  r.querySelectorAll('text').forEach((e,i)=>e.textContent=n.querySelectorAll('text')[i].textContent)},250)})();
+</script>
+<script>
+(()=>{const bars=()=>s.barrels||(s.barrels=[]),RAD=()=>[2,4,6,6][s.fireLv||0];
+if(s.warm==null)s.warm=100;let placing=false,view=null,tick=0;
+const el_=(g,a,b,rx,ry,f)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fillStyle=f;g.fill()};
+/* бочка: один рисунок и для плота, и для окна */
+function barrel(g,w,rain,t){const q=g.createLinearGradient(70,0,250,0);['#3b1d0a','#c4854a','#8a4f22','#2a1205'].forEach((c,i)=>q.addColorStop([0,.3,.7,1][i],c));
+ g.beginPath();g.moveTo(90,100);g.quadraticCurveTo(62,175,90,252);g.quadraticCurveTo(160,268,230,252);g.quadraticCurveTo(258,175,230,100);g.closePath();g.fillStyle=q;g.fill();
+ g.save();g.beginPath();g.roundRect(128,116,64,126,30);g.fillStyle='#10202c';g.fill();g.clip();const y=242-w*122;g.beginPath();g.moveTo(128,245);for(let i=128;i<=192;i+=4)g.lineTo(i,y+Math.sin(i/9+t*(rain?7:2))*(rain?4:1.5));g.lineTo(192,245);g.fillStyle='#35a9dd';if(w>.01)g.fill();g.restore();
+ g.strokeStyle='#ffd98a';g.lineWidth=5;g.beginPath();g.roundRect(128,116,64,126,30);g.stroke();g.fillStyle='#8d949b';for(const yy of[112,226]){g.fillRect(84,yy,44,10);g.fillRect(192,yy,44,10)}
+ el_(g,160,100,72,17,'#d9a066');el_(g,160,101,62,13,'#2a1608');if(w>.01)el_(g,160,104-w*3,58,10*w,'#3fb4e6');
+ if(rain){g.strokeStyle='#bfe8ff';g.lineWidth=2;for(let i=0;i<45;i++){const a=(i*73)%320,b=(i*131+t*430)%270;g.beginPath();g.moveTo(a,b);g.lineTo(a+3,b-13);g.stroke()}}}
+const left=b=>Math.floor(b.w*3+.02),sip=b=>{b.w=Math.max(0,b.w-1/3);s.water=Math.min(100,s.water+35);sfx('drink');msg='Глоток дождевой воды: +35';save()};
+function win(i){const b=bars()[i],box=panel(`<h2>Бочка дождевой воды</h2><canvas width="640" height="400" style="width:100%;border-radius:14px;background:#16324a"></canvas><p></p><div><button id="bd">💧 Попить</button><button id="go">Закрыть</button></div>`);
+ view={b,c:box.querySelector('canvas'),p:box.querySelector('p')};$('bd').onclick=()=>{if(left(b))sip(b)};$('go').onclick=()=>{view=null;close()}}
+(function anim(ms){if(view&&view.c.isConnected){const g=view.c.getContext('2d'),b=view.b,r=storm()>0;g.setTransform(2,0,0,2,0,-160);g.clearRect(0,0,320,300);barrel(g,b.w,r,ms/1000);const n=left(b);view.p.textContent=r?`Идёт дождь: ${b.w*100|0}%`:n?`Воды хватит на ${n} раз${n>1?'а':''}`:'Пусто. Ждите шторм';$('bd').disabled=!n}requestAnimationFrame(anim)})(0);
+/* попить: выбор источника */
+$('drink').onclick=()=>{if(paused)return;const B=bars(),box=panel(`<h2>Откуда попить?</h2><div><button id="w0">⚗️ ${s.still?'Опреснитель':'Роса с листьев ('+s.leaf+')'}</button>${B.map((b,i)=>`<button id="w${i+1}" ${left(b)?'':'disabled'}>🛢️ Бочка ${i+1}: ${left(b)} из 3</button>`).join('')}<button id="go">Закрыть</button></div>`);
+ $('w0').onclick=()=>{close();if(s.still)openSt('still');else if(s.leaf){sfx('drink');s.leaf--;s.water=Math.min(100,s.water+15);msg='Роса с листьев'}else msg='Нужны листья'};B.forEach((b,i)=>$('w'+(i+1)).onclick=()=>{sip(b);close()});$('go').onclick=close};
+window.placeBarrel=()=>{close();paused=false;placing=true;msg='Нажми на клетку плота, куда поставить бочку'};
+const tap=tapAt;tapAt=function(e){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,q=s.tiles.find(q=>{const[a,b]=pos(q);return px>a&&px<a+T&&py>b&&py<b+T}),i=q?bars().findIndex(b=>b.t[0]==q[0]&&b.t[1]==q[1]):-1;
+ if(placing){placing=false;if(!q||i>=0||s.xp<500){msg='Сюда поставить нельзя';return}s.xp-=500;bars().push({t:[...q],w:0});sfx('build');save();msg='Бочка поставлена';return}
+ if(i>=0&&!paused&&!s.light){win(i);return}tap(e)};
+/* вода в бочках и холод */
+const fireAt=()=>{const[a,b]=stationPos(0);return[(a-W/2)/T+1,(b-H/2)/T+1]};
+const up=update;update=function(dt){up(dt);if(paused||s.light)return;
+ if(storm()>0)for(const b of bars())b.w=Math.min(1,b.w+dt/(s.storm.len*.85));
+ const n=night();let hot=false;if(s.fire){const[u,v]=fireAt();hot=Math.hypot(hu-u,hv-v)<=RAD()}
+ const land=document.body.classList.contains('ashore');s.warm=Math.max(0,Math.min(100,s.warm+dt*(hot?20:land?0:n>.5?-1:.5)));
+ if(s.warm<50&&!s.cold){s.cold=1;sfx('break');toast('❄️ Ты замерзаешь!\nПодойди к костру')}else if(s.warm>=50)s.cold=0;
+ if(s.warm<=0){s.hp=Math.max(1,s.hp-dt*.4);if((tick-=dt)<0){tick=8;msg='🥶 Холодно! Подойди к костру'}}};
+const dr=draw;draw=function(t){dr(t);if(s.light)return;
+ if(s.fire&&night()>.3){const[a,b]=stationPos(0),R=RAD()*T,q=x.createRadialGradient(a,b,0,a,b,R);q.addColorStop(0,'rgba(255,150,50,.28)');q.addColorStop(1,'rgba(255,120,40,.03)');x.fillStyle=q;x.beginPath();x.arc(a,b,R,0,7);x.fill();x.setLineDash([6,8]);x.strokeStyle='#ffb45a99';x.lineWidth=2;x.stroke();x.setLineDash([])}
+ for(const b of bars()){const[a,c_]=pos(b.t);x.save();x.translate(a+T/2,c_+T/2);x.scale(T/190,T/190);x.translate(-160,-175);barrel(x,b.w,false,t/1000);x.restore()}}})();
 </script>
 </body></html>
