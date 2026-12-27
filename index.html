@@ -62,7 +62,7 @@ button{font-family:'Russo One','Balsamiq Sans',sans-serif;font-weight:400;border
 </style><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Tektur:wght@700&display=swap" rel="stylesheet">
 <style>#snd,#news{display:none!important}</style>
-</head><body><script>var EX=0,EY=0</script>
+</head><body><script>var EX=0,EY=0,VY=0,VR=0,VB=0,VL=0</script>
 <div id="top"></div><canvas id="c"></canvas>
 <div id="bar"><button id="fish">Рыбачить</button><button id="anchor">Бросить якорь</button><button id="eat">Поесть</button><button id="drink">Попить</button><button id="ammo">Патрон (4 пластика)</button><button id="shoot">Выстрел</button><button id="pipe">Трубка</button><button id="craft">Мастерская</button></div>
 <div id="shop"></div><div id="st"></div><div id="toast"></div><div id="bite">🐟 Клюёт! Жми «Подсечь»!</div><div id="joy"><i></i></div><button id="snd">🔊</button><button id="pause">⏸</button>
@@ -1289,7 +1289,7 @@ const dr=draw;draw=function(t){
   if(trader)torch(trader.x+36,trader.y-18,t,1);if(ghost)torch(ghost.x+40,ghost.y-30,t,2);if(bossShip)torch(bossShip.x+40,bossShip.y-20,t,3);if(owl)torch(owl.x-70,owlY()-12,t,4);
   if(isle){torch(isle.x-50,isle.y-10,t,5);torch(isle.x+52,isle.y-4,t,6);seg('#6b3c16',4,isle.x-2,isle.y+8,isle.x+18,isle.y+12);flame(isle.x+8,isle.y+9,22,t,7)}
   x.globalAlpha=1}
- const c_=(s.clock||0)%HALF,m=Math.ceil((HALF-c_)/60);x.fillStyle='#fff';x.textAlign='right';x.font='700 12px '+FONT;x.fillText((n>.7?'🌙 ':c_<150||(s.clock||0)%1800>1680?'🌅 ':c_>750&&(s.clock||0)%1800<1000?'🌇 ':'☀️ ')+'День '+(Math.floor((s.clock||0)/1800)+1)+', '+m+' мин',W-8-EX,H-8-EY);
+ const c_=(s.clock||0)%HALF,m=Math.ceil((HALF-c_)/60);x.fillStyle='#fff';x.textAlign='right';x.font='700 12px '+FONT;x.fillText((n>.7?'🌙 ':c_<150||(s.clock||0)%1800>1680?'🌅 ':c_>750&&(s.clock||0)%1800<1000?'🌇 ':'☀️ ')+'День '+(Math.floor((s.clock||0)/1800)+1)+', '+m+' мин',VR?VR-8:W-8,VB?VB-8:H-8);
  const low=$('bar').offsetHeight+10;
  th.style.display=!paused&&hero.a>=0&&hero.bye==null?'block':'none';th.style.bottom=low+180+'px';
  {const d=!paused&&(sel!==null||move!==null)?'block':'none',l=move!==null?'Отмена':'Переставить';if(mv.textContent!==l)mv.textContent=l;if(mv.style.display!==d)mv.style.display=d;mv.style.bottom=low+40+'px'}
@@ -2086,8 +2086,9 @@ const dr=draw;draw=function(t){dr(t);const L=s.light;if(L&&!paused&&L.crab&&!s.a
 <style>#top,#bar{position:relative;z-index:2}
 #c.tilt{width:200%;margin:-45% -50% -10%;transform:perspective(900px) rotateX(32deg)}
 .xb{position:fixed;right:8px;z-index:5;width:44px;height:44px;padding:0;font-size:24px}
+.xb#chick{width:30px;height:30px;min-width:0;font-size:17px;line-height:1;right:13px}#chick::after{content:'';position:absolute;inset:-9px}
 .sk{font-family:'Russo One',sans-serif}.sk .g{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;max-height:50vh;overflow:auto}
-.sk svg{width:100%;height:60px;display:block}.dots{text-align:center;font-size:12px}</style>
+.sk svg{width:100%;height:80px;display:block;transform:perspective(300px) rotateX(32deg)}.dots{text-align:center;font-size:12px}</style>
 <script>
 
 (()=>{
@@ -2106,7 +2107,8 @@ c.getBoundingClientRect=()=>tilt?{left:0,top:0,width:c.offsetWidth,height:c.offs
 for(const n of['pointerdown','pointermove','pointerup'])c.addEventListener(n,e=>{if(!tilt)return;const a=e.offsetX,b=e.offsetY;Object.defineProperties(e,{clientX:{value:a},clientY:{value:b}})},true);
 const setTilt=v=>{tilt=v;c.classList.toggle('tilt',v);EX=v?c.offsetWidth/4/Z:0;EY=v?c.offsetWidth*.22/Z:0;size()};
 const mk=(icon,fn)=>{const b=document.createElement('button');b.className='xb';b.textContent=icon;b.onclick=fn;document.body.appendChild(b);return b};
-const chick=mk('🐤',()=>setTilt(!tilt));
+
+const chick=mk('🐤',()=>{if(owl){toast('Вид вернётся, когда «Ночная сова» уплывёт')}s.view=!s.view;save()});chick.id='chick';
 let anim=null,bird=null,next=performance.now()+60000;
 const feed=mk('🦜',()=>{if(anim||!bird)return;const n=Math.random()<.5?1:3;if((s.seeds||0)<n){toast('Попугаю нужно семян: '+n);return}s.seeds-=n;save();anim={k:'feed',t:performance.now(),n};sfx('pick');bird=null;next=performance.now()+240000});
 const start=k=>{anim={k,t:performance.now()};
@@ -2127,13 +2129,14 @@ const pic=V=>{const P=(f,q)=>`<polygon points="${q}" fill="${f}"/>`,L=(c,w,a,b,d
  g+=P(V[1],[-48,2,48,2,34,24,-32,24])+L('#e3ab6b',4,-48,3,48,3)+'<circle cx="30" cy="11" r="8" fill="#d9b56a"/>';for(const d of[-3,3])g+=`<circle cx="${30+d}" cy="10" r="2.6" fill="#fff"/><circle cx="${30+d}" cy="10" r="1.2"/>`;
  return`<svg viewBox="-52 -66 104 94">${g}</svg>`};
 const shop=()=>{s.ships=s.ships||[];
- const box=panel(`<div class="sk" style="display:block"><h2>Корабли «Ночная сова»</h2><p>Монеты: ${s.coins}</p><div class="g">${NAMES.map((n,k)=>{const i=first+k;return`<button data-i="${i}">${pic(SV[i])}${n}<br>${s.skin===i?'Выбран':s.ships.includes(i)?'Выбрать':'5000 монет'}</button>`}).join('')}</div><button id="go">Закрыть</button></div>`);
+ const box=panel(`<div class="sk" style="display:block"><h2>Магазин</h2><p>Монеты: ${s.coins}</p><button id="buyc" ${s.chick?'disabled':''}>🐤 Вид Crossy Road<br>${s.chick?'Куплено':'200 монет'}</button><h3>Скины «Ночной совы»</h3><div class="g">${NAMES.map((n,k)=>{const i=first+k;return`<button data-i="${i}">${pic(SV[i])}${n}<br>${s.skin===i?'Выбран':s.ships.includes(i)?'Выбрать':'5000 монет'}</button>`}).join('')}</div><button id="go">Закрыть</button></div>`);
  box.querySelector('#go').onclick=close;
+ box.querySelector('#buyc').onclick=()=>{if(s.chick)return;if(s.coins<200){toast('Нужно 200 монет');return}s.coins-=200;s.chick=1;sfx('coin');save();shop()};
  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!s.ships.includes(i)){if(s.coins<5000){toast('Нужно 5000 монет');return}s.coins-=5000;s.ships.push(i);sfx('coin')}s.skin=i;save();close()})};
 const op=$('pause').onclick;$('pause').onclick=e=>{op.call($('pause'),e);const g=$('go'),pm=$('pm');if(!g||!pm)return;
  const lab=()=>{pm.textContent=muted?'🔇 Звук: выкл':'🔊 Звук: вкл'};lab();pm.onclick=()=>{$('snd').onclick();lab()};
  const mu=document.createElement('button'),ml=()=>{mu.textContent=window.MUSIC.on()?'🎵 Музыка: вкл':'🎵 Музыка: выкл'};ml();mu.onclick=()=>{window.MUSIC.toggle();ml()};pm.after(mu);
- const b=document.createElement('button');b.textContent='⛵ Магазин кораблей';b.onclick=shop;g.after(b)};
+ const b=document.createElement('button');b.textContent='🛒 Магазин';b.onclick=shop;g.after(b)};
 /* печь, крест с сундуком, вышка */
 const furnAt=()=>{const q=[...s.tiles].sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];const[a,b]=pos(q);return[a+T/2,b+T/2]};
 const xAt=()=>[isle.x+26,isle.y+14];
@@ -2145,14 +2148,25 @@ new MutationObserver(()=>{const b=$('so');if(!b||b.dataset.up)return;b.dataset.u
  b.textContent=`Продать по ${price()} монет`;b.onclick=()=>{if(!s.oil)return;s.coins+=price();s.oil--;sfx('coin');save();close()};
  const u=document.createElement('button');u.textContent=`🔩 Сдать железо (${s.iron||0}): цена +15`;u.disabled=!(s.iron>0);u.onclick=()=>{s.iron--;s.oilUp=(s.oilUp||0)+1;sfx('build');save();close()};b.after(u)}).observe($('shop'),{childList:true,subtree:true});
 const up=update;update=function(dt){up(dt);if(!paused&&s.melt>0&&(s.melt-=dt)<=0){s.melt=0;s.iron=(s.iron||0)+1;sfx('done');toast('🔩 Железо выплавлено');save()}};
+/* видимая часть моря при наклоне (обратная проекция) */
+const view=()=>{if(!tilt){VY=VR=VB=VL=0;return}const f=900,a=32*Math.PI/180,w=c.offsetWidth,h=c.offsetHeight,mid=c.offsetTop+h/2;
+ const inv=Y=>Y*f/(f*Math.cos(a)+Y*Math.sin(a)),v1=inv($('top').offsetTop+$('top').offsetHeight-mid),v2=inv($('bar').offsetTop-mid),half=w/4*(f-Math.max(0,v2)*Math.sin(a))/f;
+ VY=(v1+h/2)/Z;VB=(v2+h/2)/Z;VL=(w/2-half)/Z;VR=(w/2+half)/Z};
+const sp=spawnSpot;spawnSpot=function(){const p=sp();if(tilt&&VB){p.x=Math.max(VL-10,Math.min(VR-20,p.x));p.y=Math.max(VY+20,Math.min(VB-20,p.y))}return p};
+/* удочка: поплавок летит в ближайший квадрат воды */
+const aim=()=>{if(s.light||!fishing)return;const has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v),pu=Math.floor(hu),pv=Math.floor(hv);let best=null;
+ for(let u=pu-20;u<=pu+20;u++)for(let v=pv-20;v<=pv+20;v++){if(has(u,v))continue;const dx=u+.5-hu,dy=v+.5-hv,d=Math.hypot(dx,dy);if(!best||d<best.d)best={dx,dy,d}}
+ if(!best)return;fx_=best.dx/best.d;fy_=best.dy/best.d;fishing.d0||(fishing.d0=fishing.d);
+ let r=Math.max(best.d*T,fishing.d0);while(r>best.d*T&&has(Math.floor(hu+fx_*r/T),Math.floor(hv+fy_*r/T)))r-=T/2;fishing.d=r};
 const d0=draw;draw=function(t){
- if(tilt&&(!anchor||s.light))setTilt(false);
- if(owl&&s.skin!=null)owl.sv=s.skin;if(isle)isle.y=70+EY;d0(t);
+ const want=!!s.view&&!s.light&&!owl;if(tilt!==want||tilt&&Math.abs(EX-c.offsetWidth/4/Z)>1)setTilt(want);
+ if(owl&&s.skin!=null)owl.sv=s.skin;view();if(isle){isle.y=tilt?VY+60:70;if(tilt&&anchor)isle.x=Math.max(VL+60,Math.min(VR-60,isle.x))}
+ if(trader&&tilt)trader.y=VB-60;aim();d0(t);
  const off=!!s.light||paused,now=performance.now(),u=W/2+T,v=H/2-T;
  if(!bird&&now>next&&!anim){bird={t:now};sfx('done')}
  if(bird&&now-bird.t>60000){bird=null;next=now+240000}
  let y=$('top').offsetHeight+146;
- for(const[b,show]of[[chick,anchor],[feed,bird]]){b.style.display=!off&&show?'':'none';b.style.top=y+'px';if(show)y+=54}
+ for(const[b,show]of[[chick,s.chick],[feed,bird]]){b.style.display=!off&&show?'':'none';b.style.top=y+'px';if(show)y+=54}
  if(s.light)return;
  if(s.furn&&s.tiles.length){const[a,b]=furnAt(),hot=s.melt>0;oval(a,b+13,17,5,'#0004');poly('#8d8a86',[a-15,b+14,a-12,b-8,a,b-16,a+12,b-8,a+15,b+14]);
   for(let i=0;i<6;i++)seg('#5f5c59',1.5,a-13+i*5,b-4+i%2*9,a-9+i*5,b-4+i%2*9);oval(a,b+6,7,7,hot?'#ff8a1e':'#2a1a10');
