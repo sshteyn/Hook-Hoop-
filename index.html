@@ -637,9 +637,10 @@ cookTick=function(dt){if(s.light)return;if(s.cook>=0)s.cook+=dt/10*(s.boost||0);
 const lb=document.createElement('div');lb.style.cssText='display:none;grid-template-columns:1fr 1fr;gap:10px;padding:10px;background:var(--panel)';
 lb.innerHTML='<button id="lf">🎣 Рыбачить / подсечь</button><button id="lfeed">🐟 Накормить</button><button id="lshot">🔫 Выстрел</button><button id="lhome">🏝️ На плот: 800 монет</button>';
 $('bar').after(lb);
-$('lf').onclick=()=>{const L=s.light;if(paused||L.crab)return;
+$('lf').onclick=()=>{const L=s.light;if(paused)return;
  if(!fishing){fishing={wait:1+Math.random()*3,bite:0};msg='Ждём поклёвку…';return}
- if(fishing.bite>0){L.have++;L.n++;sfx('catch');msg=`Рыба поймана (${L.n%15||15}/15)`;if(L.n%15==0){L.crab=15;s.ammo+=15;sfx('roar');msg='Гигантский краб! Рыбак дал 15 патронов'}}else msg='Рано! Рыба ушла';
+ if(fishing.wait>0){msg='Ещё не клюёт, подожди';toast('⏳ Ещё не клюёт');return}
+ if(fishing.bite>0){L.have++;sfx('catch');msg='Рыба поймана! Накорми рыбака';toast('🐟 Рыба поймана!');islFly('🐟','float','me')}else msg='Рано! Рыба ушла';
  fishing=null;save()};
 $('lfeed').onclick=()=>{const L=s.light;if(!L.have){msg='Сначала поймай рыбу';return}s.coins+=L.have*30;msg=`Рыбак сыт: +${L.have*30} монет`;L.have=0;sfx('eat');save()};
 $('lshot').onclick=()=>{const L=s.light;if(paused||!L.crab||!s.ammo)return;s.ammo--;L.crab--;shake=.3;sfx('shot');msg='Крабу осталось выстрелов: '+L.crab;if(!L.crab){L.won=1;s.coins+=500;gain(50,500);toast('🏆 Краб повержен!\n+500 монет\nМожно плыть домой')}save()};
@@ -649,7 +650,7 @@ const up0=update;
 update=function(dt){
  s.play=(s.play||0)+dt;
  if(s.light){
-  if(fishing){if(fishing.wait>0){if((fishing.wait-=dt)<=0){fishing.bite=1.2;sfx('bite')}}else if((fishing.bite-=dt)<=0){fishing=null;msg='Рыба сорвалась'}}
+  if(fishing){if(fishing.wait>0){if((fishing.wait-=dt)<=0){fishing.bite=3;sfx('bite');msg='Клюёт! Жми «Подсечь»';toast('❗ Клюёт! Подсекай')}}else if((fishing.bite-=dt)<=0){fishing=null;msg='Рыба сорвалась'}}
   
   shake-=dt;return}
  const old=s.tiles.slice(),seen=new Set(items);
@@ -800,7 +801,7 @@ update=function(dt){
  K.jt=(K.jt??2.5)-dt;if(K.j>0){if((K.j-=dt)<=0){K.x=K.tx;K.y=K.ty;K.cd=1.2;shake=.4;sfx('break');if(Math.hypot(P.x-K.x,P.y-K.y)<50){s.hp-=8;msg='Краб прыгнул на тебя: −8'}else msg='Увернулся!'}}else if(K.jt<=0&&K.hit<=0){K.j=1;K.jt=4.5;K.tx=P.x;K.ty=P.y;nz(150,700,.9,.3,'sawtooth');msg='Краб прыгает! Уходи из красного круга'}else if(K.hit>0){if((K.hit-=dt)<=0){K.cd=1.5;sfx('chew');if(d<80){s.hp-=6;shake=.4;msg='Краб ударил: −6'}}}
  else if(d<65&&K.cd<=0){K.hit=.7;nz(200,600,.5,.3,'square')}
  else if(d>50){K.x+=dx/d*50*dt;K.y+=dy/d*50*dt}
-if(s.hp<=0){s.hp=80;L.crab=15;s.ammo=Math.max(s.ammo,15);K={x:0,y:-H*.17,hit:0,cd:2};msg='Краб одолел. Попробуй снова'}};
+if(s.hp<=0){s.hp=80;L.crab=20;s.ammo=Math.max(s.ammo,25);K={x:0,y:-H*.17,hit:0,cd:2};msg='Краб одолел. Попробуй снова'}};
 function man(px,py){const u=hu,v=hv;hu=(px-W/2)/T+1;hv=(py-H/2)/T+1;drawMan(performance.now());hu=u;hv=v}
 function seg(c,w,...p){x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.stroke()}
 function crab(a,b,t,k){ /* k: 0 жив, иначе секунды после смерти */
@@ -829,7 +830,7 @@ draw=function(t){
  x.fillStyle='#fff';x.font='700 13px Tektur,sans-serif';x.textAlign='center';x.fillText('Старый рыбак',fx,fy+34);
  const px=cx+P.x,py=cy+P.y;man(px,py);
  if(fishing){const tx=cx+W*.45,ty=py+20,q=cast,bx=px+(tx-px)*q,by=py+(ty-py)*q-Math.sin(q*3.14)*80+(fishing.bite>0?Math.sin(t/40)*7:0);seg('#5a3415',4,px+8,py-4,px+38,py-40+(1-q)*20);seg('#fff',1.5,px+38,py-40,bx,by);circle(bx,by,6,'#e33')}
- if(L.crab){if(K.j>0){x.fillStyle=`rgba(229,72,77,${.25+.35*(1-K.j)})`;x.beginPath();x.ellipse(cx+K.tx,cy+K.ty+12,50,26,0,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}const a=cx+K.x,b=cy+K.y-(K.j>0?Math.sin((1-K.j)*3.14)*40:0);crab(a,b,t,0);x.fillStyle='#0008';x.fillRect(30,12,W-90,18);x.fillStyle='#e5484d';x.fillRect(30,12,(W-90)*L.crab/15,18);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(`Краб ${L.crab*100} / 1500`,30+(W-90)/2,22);
+ if(L.crab){if(K.j>0){x.fillStyle=`rgba(229,72,77,${.25+.35*(1-K.j)})`;x.beginPath();x.ellipse(cx+K.tx,cy+K.ty+12,50,26,0,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}const a=cx+K.x,b=cy+K.y-(K.j>0?Math.sin((1-K.j)*3.14)*40:0);crab(a,b,t,0);x.fillStyle='#0008';x.fillRect(30,12,W-90,18);x.fillStyle='#e5484d';x.fillRect(30,12,(W-90)*L.crab/20,18);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.fillText(`Краб ${L.crab*100} / 2000`,30+(W-90)/2,22);
   if(shotL>0){seg('#ffe9a0',4,px,py-5,a,b);circle(a,b,14,'#fff')}}
  if(D)crab(cx+D.x,cy+D.y,t,D.t);
  x.restore();
@@ -998,7 +999,7 @@ update=function(dt){
  up9(dt);if(paused||s.light)return;
  if(!owl){if(s.owlT===undefined)s.owlT=90;if((s.owlT-=dt)<0){owl={x:-200,hp:15,state:0,hit:0,t:0};sfx('horn');msg='Корабль «Ночная сова» идёт слева!'}return}
  owl.hit-=dt;
- if(owl.state==0){if((owl.x+=60*dt)>=W*.5){owl.x=W*.5;owl.state=1;sfx('roar');msg='Кракен напал! Бей по нему пальцем'}}
+ if(owl.state==0){if((owl.x+=60*dt)>=W*.5){owl.x=W*.5;owl.state=1;sfx('roar');msg='Кракен напал! Жми «Выстрел»'}}
  else if(owl.state==2){owl.t+=dt;owl.x+=(owl.t>1.5?70:0)*dt;if(owl.x>W+200){owl=null;s.owlT=1200}}
 };
 /* границы плота, чтобы остров, корабли и кракен не заезжали на него */
@@ -1030,7 +1031,7 @@ function drawOwl(t){
 }
 const tap9=tapAt;
 tapAt=function(e){
- if(!paused&&!s.light&&owl&&owl.state==1){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
+ if(0){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
   if(Math.hypot(px-owl.x-20,py-owlY())<170){owl.hit=.15;shake=.15;sfx('shot');burst(px,py,10,['#8e2f52','#fff'],120);
    if(--owl.hp<=0){owl.state=2;s.coins+=300;gain(40,300);sfx('coin');toast('🏆 Кракен отступил!\n«Ночная сова» дарит 300 монет');save()}return}}
  tap9(e)};
@@ -1189,7 +1190,7 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=P(e);
   if(move!==null){
    const q=s.tiles.find(q=>{const[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T});
    if(q){const[a,b]=pos(q);if(things().some(i=>i!=move&&near(stationPos(i),a+T/2,b+T/2,5))){msg='Клетка занята';return}if(window.inBig&&inBig(...q)){msg='Там большая грядка';return}(s.mv||(s.mv={}))[move]=[q[0],q[1]];move=null;msg='Переставлено';sfx('build');save()}return}
-  if(owl&&owl.state==1&&onK(p)){sfx('shot');hurt(1,...p);return}
+  if(owl&&owl.state==1&&onK(p)){msg='Кракена берёт только дробовик!';toast('🔫 Жми «Выстрел»');return}
   if(s.gen&&near(p,...stationPos(3),24)){genMenu();return}
   if(s.lamp&&near(p,...stationPos(4),24)){if(s.lampOn)s.lampOn=0;else if(s.genOn)s.lampOn=1;else{msg='Сначала запусти генератор';return}sfx('click');msg=s.lampOn?'Лампа включена':'Лампа выключена';save();return}}
  tap(e)};
@@ -1651,7 +1652,7 @@ const up=update;update=function(dt){
  const e=ev(),off=paused||s.light;s.subN=1e9;
  if(!off){for(const k of['trader','ghost','owl'])if(e[k]!=null)e[k]-=dt;
   if(!trader)traderT=e.trader!=null&&e.trader<=0?0:1e9;if(!ghost)ghostT=e.ghost!=null&&e.ghost<=0?0:1e9;if(!owl)s.owlT=e.owl!=null&&e.owl<=0?0:1e9}
- up(dt);if(paused||s.light)return;
+ up(dt);if(paused)return;if(s.light){if(gun){gun.t+=dt;if(!gun.fired&&gun.t>=.5){gun.fired=1;gun.go()}if(gun.t>1.6)gun=null}return}
  if(trader)e.trader=null;else if(e.trader==null)e.trader=jit(240);
  if(ghost)e.ghost=null;else if(e.ghost==null)e.ghost=jit(1200);
  if(owl)e.owl=null;else if(e.owl==null)e.owl=jit(1200);
@@ -1698,7 +1699,7 @@ const dr=draw;draw=function(t){dr(t);const b=$('shoot');b.dataset.n=s.ammo||0;
  c.style.transformOrigin=hx()*Z+'px '+hy()*Z+'px';c.style.transition='transform .8s';c.style.transform=guitar&&!paused?'scale(2.1)':'';
  if(paused)return;
  if(s.hp<=30){x.fillStyle=`rgba(220,0,0,${.14+Math.sin(t/180)*.08})`;x.fillRect(0,0,W,H)}
- const a=hx(),y=hy();
+ const a=s.light?W/2+P.x:hx(),y=s.light?H*.56+P.y-6:hy();
  if(guitar)act(guitar.k,guitar.t,a,y);
  if(gun&&(!s.light||gun.boat)){const k=gun.t>.8?Math.max(0,1-(gun.t-.8)*5):0,p=gun.t>1&&gun.t<1.4?Math.sin((gun.t-1)/.4*3.14)*6:0;x.save();x.translate(a,y);const q=shot?Math.atan2(shot.y-y,shot.x-a):-.25;x.rotate(q);if(Math.cos(q)<0)x.scale(1,-1);x.translate(4-k*6,0);
   poly('#7a4a22',[-18,2,-4,-3,-2,4,-17,11]);x.fillStyle='#333c44';x.fillRect(-4,-4,13,8);x.fillRect(8,-4,27,3.5);x.fillRect(8,.5,23,3);x.fillStyle='#a5662f';x.fillRect(15-p,0,10,5);
@@ -2053,5 +2054,33 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
 const dr=draw;draw=function(t){dr(t);if(s.light)return;
  if(s.fire&&night()>.3){const[a,b]=stationPos(0),R=RAD()*T,q=x.createRadialGradient(a,b,0,a,b,R);q.addColorStop(0,'rgba(255,150,50,.28)');q.addColorStop(1,'rgba(255,120,40,.03)');x.fillStyle=q;x.beginPath();x.arc(a,b,R,0,7);x.fill();x.setLineDash([6,8]);x.strokeStyle='#ffb45a99';x.lineWidth=2;x.stroke();x.setLineDash([])}
  for(const b of bars()){const[a,c_]=pos(b.t);x.save();x.translate(a+T/2,c_+T/2);x.scale(T/190,T/190);x.translate(-160,-175);barrel(x,b.w,false,t/1000);x.restore()}}})();
+</script>
+<script>
+(()=>{const fx=[];let busy=false;
+const at=k=>{const cx=W/2,cy=H*.56;return k=='me'?[cx+P.x,cy+P.y-20]:k=='old'?[cx+W*.28,cy-20]:[cx+W*.45,cy+P.y+20]};
+window.islFly=(e,a,b,label,done)=>fx.push({e,a,b,label,done,t:performance.now()});
+/* кормим рыбака: по одной рыбе, 5 рыб зовут краба */
+$('lfeed').onclick=()=>{const L=s.light;if(!L||paused||busy)return;if(!L.have){msg='Сначала поймай рыбу';toast('🎣 Сначала поймай рыбу');return}
+ busy=true;L.have--;sfx('cast');islFly('🐟','me','old','',()=>{if(s.light!==L){busy=false;return}const coins=5+Math.floor(Math.random()*21);s.coins+=coins;sfx('eat');
+  islFly('🪙','old','me','+'+coins,()=>{busy=false;sfx('coin')});
+  if(!L.crab&&!L.won){L.fed=(L.fed||0)+1;if(L.fed>=5){L.crab=20;s.ammo+=25;sfx('roar');msg='Гигантский краб! Рыбак дал 25 патронов';toast('🦀 Гигантский краб!\n+25 патронов')}else msg=`Рыбак доволен: ${L.fed}/5`}save()})};
+for(const[id,text,fn]of[['lammo','🧨 Патрон: 8 пластика',()=>{const n=s.ammo;$('ammo').onclick();toast(s.ammo>n?'🧨 Патрон готов: '+s.ammo:'Нужно 8 пластика')}],['leat','🍖 Поесть',()=>$('eat').onclick()],['ldrink','💧 Попить',()=>$('drink').onclick()]]){const b=document.createElement('button');b.id=id;b.textContent=text;b.onclick=fn;lb.insertBefore(b,$('lhome'))}
+const css=document.createElement('style');css.textContent='.isl button{min-height:0!important;height:auto!important;padding:9px 4px!important;font-size:13px!important;margin:0!important}';document.head.appendChild(css);lb.classList.add('isl');lb.style.gap='7px';
+const dr=draw;draw=function(t){dr(t);const L=s.light;if(!L){fx.length=0;busy=false;return}
+ const set=(id,v)=>{const b=$(id);if(b.textContent!==v)b.textContent=v};
+ set('lf',fishing&&fishing.bite>0?'❗ ПОДСЕЧЬ!':fishing?'⏳ Ждём поклёвку':'🎣 Рыбачить');
+ set('lfeed',`🐟 Накормить (${L.have||0})${L.crab||L.won?'':' · '+(L.fed||0)+'/5'}`);
+ const now=performance.now();
+ if(fishing&&fishing.bite>0){const[a,b]=at('float');x.font='bold 34px sans-serif';x.textAlign='center';x.fillStyle='#e5232d';x.fillText('❗',a,b-28+Math.sin(now/80)*5)}
+ for(let i=fx.length-1;i>=0;i--){const f=fx[i],k=Math.min(1,(now-f.t)/800),[a,b]=at(f.a),[c_,d]=at(f.b),px=a+(c_-a)*k,py=b+(d-b)*k-Math.sin(k*3.14)*90;
+  x.save();x.translate(px,py);x.rotate(k*6.28);x.font='30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(f.e,0,0);x.restore();
+  if(f.label){x.font='bold 18px sans-serif';x.textAlign='center';x.fillStyle='#ffe066';x.fillText(f.label,px,py-26)}
+  if(k>=1){fx.splice(i,1);f.done&&f.done()}}}})();
+</script>
+<script>
+(()=>{/* остров: без тупиков */
+lb.addEventListener('click',()=>{if(paused&&$('shop').style.display=='none')paused=false},true);
+$('lhome').addEventListener('click',()=>{if(s.light)toast(msg)});
+const dr=draw;draw=function(t){dr(t);const L=s.light;if(L&&!paused&&L.crab&&!s.ammo&&!gun){s.ammo=10;sfx('coin');toast('🧨 Рыбак дал ещё 10 патронов');save()}}})();
 </script>
 </body></html>
