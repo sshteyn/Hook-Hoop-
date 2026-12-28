@@ -1186,7 +1186,7 @@ const trade=openTrader;openTrader=function(){trade();if(trader&&trader.pot)retur
 function hurt(d,a,b){owl.helped=1;owl.hit=.15;shake=.15;burst(a,b,10,['#4caf50','#fff'],120);
  if((owl.hp-=d)<=0){owl.hp=0;owl.state=2;owl.t=0;s.coins+=300;gain(40,300);sfx('coin');toast('🏆 Кракен отступил!\n«Ночная сова» дарит 300 монет');save()}}
 window.isMove=()=>move!==null;
-Object.defineProperties(window,{move:{get:()=>move,set:v=>{move=v}},sel:{get:()=>sel,set:v=>{sel=v}}});window.things=things;if(!window.P)window.P=P;
+Object.defineProperties(window,{move:{get:()=>move,set:v=>{move=v}},sel:{get:()=>sel,set:v=>{sel=v}}});window.things=things;window.PT=P;
  const onK=p=>near(p,owl.x+20*owlK(),owlY(),170*owlK()+10);
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=P(e);
   if(move!==null){
@@ -2634,12 +2634,12 @@ new MutationObserver(()=>{const h=[...document.querySelectorAll('h2,h3,b')].find
 const up=update;update=function(dt){up(dt);if(!paused&&!s.light&&s.heatT>0)s.heatT=Math.max(0,s.heatT-dt)};
 const dr=draw;draw=function(t){dr(t);if(s.light||!s.fire||!(s.heatT>0))return;const[a,b]=stationPos(0);x.save();x.setLineDash([7,7]);x.lineWidth=2.5;x.strokeStyle='#ff9a3c';x.beginPath();x.arc(a,b,heatR()*T,0,7);x.stroke();x.restore()};
 /* перестановка сеток и больших грядок */
-const at=(e,q)=>{const p=P(e),[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T},has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v);
+const at=(e,q)=>{const p=PT(e),[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T},has=(u,v)=>s.tiles.some(q=>q[0]==u&&q[1]==v);
 let tm;c.addEventListener('pointerdown',e=>{clearTimeout(tm);if(paused||s.light||move!==null)return;
  const n=(s.nb||[]).find(n=>n.u!=null&&at(e,[n.u,n.v])),g=(s.big||[]).find(g=>[[0,0],[1,0],[0,1],[1,1]].some(([i,j])=>at(e,[g.u+i,g.v+j])));
  if(n||g)tm=setTimeout(()=>{drag=null;sel={n,g};msg='Нажми «Переставить»';sfx('click')},450)});
 for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>clearTimeout(tm));
-const tap=tapAt;tapAt=function(e){if(!move||typeof move!='object')return tap(e);const p=P(e),{n,g}=move,q=[Math.floor((p[0]-pos([0,0])[0])/T),Math.floor((p[1]-pos([0,0])[1])/T)],[u,v]=q;
+const tap=tapAt;tapAt=function(e){if(!move||typeof move!='object')return tap(e);const p=PT(e),{n,g}=move,q=[Math.floor((p[0]-pos([0,0])[0])/T),Math.floor((p[1]-pos([0,0])[1])/T)],[u,v]=q;
  if(n){if(has(u,v)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>has(u+i,v+j))||(s.nb||[]).some(m=>m!=n&&m.u==u&&m.v==v)){msg='Сетку ставят в воду у края плота';return}n.u=u;n.v=v}
  else{const cells=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>[u+i,v+j]);if(cells.some(([i,j])=>{const[a,b]=pos([i,j]);return!has(i,j)||(s.big||[]).some(o=>o!=g&&i>=o.u&&i<o.u+2&&j>=o.v&&j<o.v+2)||[0,1,2,3,4].some(k=>[s.fire,s.still,s.oilSt,s.gen,s.lamp][k]&&Math.hypot(stationPos(k)[0]-a-T/2,stationPos(k)[1]-b-T/2)<5)})){msg='Нужны 4 свободные клетки';return}g.u=u;g.v=v}
  move=null;msg='Переставлено';sfx('build');save()};
