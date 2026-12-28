@@ -2507,9 +2507,14 @@ const grab=document.createElement('button');grab.textContent='🐱 Подобр�
 /* сезоны и погода */
 const SEA=[['☀️','Лето'],['🍂','Осень'],['❄️','Зима'],['🌸','Весна']],WX={clear:['🌤️','Ясно'],fog:['🌫️','Туман'],calm:['🪞','Штиль'],rain:['🌧️','Дождь'],snow:['🌨️','Снег']};
 const day=()=>Math.floor((s.clock||0)/1800)+1,season=()=>Math.floor((day()-1)/3)%4;
-const badge=document.createElement('div');badge.style.cssText='position:fixed;left:8px;z-index:2;background:#3a210dcc;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;pointer-events:none';document.body.appendChild(badge);
+const badge=document.createElement('div');badge.style.cssText='position:fixed;right:8px;z-index:2;font-size:11px;letter-spacing:.3px;opacity:.82;text-shadow:0 1px 2px #000a,0 0 4px #0006;transition:color 3s;pointer-events:none';document.body.appendChild(badge);
 /* плавные переходы: веса сезонов и погоды */
 const SW=[0,0,0,0],WW={fog:0,calm:0,rain:0,snow:0};let last=0,lead=0,tail=0;
+function ink(d){const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k));
+ let c_=[[255,243,196],[255,208,150],[215,236,255],[212,248,200]][season()];
+ const k=s.wx?s.wx.k:'clear',wc={fog:[225,230,232],calm:[180,250,240],rain:[150,195,235],snow:[240,250,255]}[k];if(wc)c_=mix(c_,wc,.5);
+ const tc={'Рассвет':[255,190,205],'Вечер':[255,205,140],'Закат':[255,165,125],'Ночь':[140,165,235]}[d];if(tc)c_=mix(c_,tc,.55);
+ return`rgb(${c_})`}
 function blend(){const n=performance.now(),dt=last?Math.min(.1,(n-last)/1000):0,first=!last;last=n;const k=s.wx?s.wx.k:'clear',se=season();
  const go=(v,to,sec)=>first?to:v+Math.max(-dt/sec,Math.min(dt/sec,to-v));
  SW.forEach((v,i)=>SW[i]=go(v,i==se?1:0,30));for(const q in WW)WW[q]=go(WW[q],q==k?1:0,12);
@@ -2575,7 +2580,7 @@ const dm=drawMan;drawMan=function(t){if(s.wn)drawWinch(t);dm(t);if(s.cat){const[
 const dr=draw;draw=function(t){dr(t);if(!s.light){sky_(t);if(s.cp&&!s.cat){drawPile(t);if(cam>0){const m=x.getTransform(),[pa,pb]=pile(),e=Math.max(0,Math.min(1,(4.5-cam)/1.2,cam/.8)),k=1+e,W2=c.width,H2=c.height,
  cx=W2/2+(m.a*pa+m.e-W2/2)*e,cy=H2/2+(m.d*pb+m.f-H2/2)*e,sx=Math.max(0,Math.min(W2-W2/k,cx-W2/k/2)),sy=Math.max(0,Math.min(H2-H2/k,cy-H2/k/2));
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,sx,sy,W2/k,H2/k,0,0,W2,H2);x.restore()}}}grab.style.display=s.cp&&!s.cat&&!paused?'block':'none';grab.style.bottom=$('bar').offsetHeight+24+'px';
- badge.style.display=paused||s.light?'none':'block';badge.style.top=$('top').offsetHeight+20+'px';const se=SEA[season()],w=WX[s.wx?s.wx.k:'clear'],l=`${se[0]} ${se[1]} · ${w[0]} ${w[1]} · ${tod()}`;if(badge.textContent!=l)badge.textContent=l;win(t)};
+ badge.style.display=paused||s.light?'none':'block';badge.style.top=$('top').offsetHeight+6+'px';const se=SEA[season()],w=WX[s.wx?s.wx.k:'clear'],d=tod().replace(/^[^А-Яа-я]+/,''),l=`${se[1]} · ${w[1]} · ${d}`;if(badge.textContent!=l){badge.textContent=l;badge.style.color=ink(d)}win(t)};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
  if(s.cp&&!s.cat){const[a,b]=pile();if(cam>0||Math.hypot(px-a,py-b)<45){rescue();return}}
  if(s.cat){const[a,b]=catXY();if(Math.hypot(px-a,py-b+10)<22){show('cat');meow();return}}
