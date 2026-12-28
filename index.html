@@ -1197,7 +1197,7 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=P(e);
  tap(e)};
 const sh=$('shoot').onclick;$('shoot').onclick=()=>{if(!paused&&!shot&&!s.boss&&!shark.at&&owl&&owl.state==1){if(!s.ammo){msg='Нет патронов';return}s.ammo--;owl.helped=1;shot={t:0,x:owl.x+68*owlK(),y:owlY()-30*owlK(),owl:1};return}sh()};
 
-let put=0;const up=update;update=function(dt){
+let put=0;const up=update;update=function(dt){if(!s.sh2){s.sh2=1;if(s.shovel)s.shovel=20}
  if(!paused&&s.genOn&&(put-=dt)<0){put=.13;snd(75,48,.07,.05,'square');snd(150,90,.03,.02,'triangle',.05)}
  s.clock=(s.clock||0)+dt;
  if(jx||jy){const d=Math.hypot(jx,jy);fx_=jx/d;fy_=jy/d}
@@ -1604,11 +1604,18 @@ function drawBig(t){
   const n=g.g,H_=T*(.35+n*1.25),falling=chop&&chop.g==g&&g.hits>=4?Math.min(1,chop.t):0,
    shk=chop&&chop.g==g&&chop.hit&&chop.t<.5?Math.sin(chop.t*60)*.07:0;
   x.save();x.translate(cx,cy+6);x.rotate(shk+falling*falling*1.5+Math.sin(t/900)*.02);
-  const W_=3+n*6,top=[n*6,-H_];poly('#7a4a22',[-W_,0,W_,0,top[0]+W_*.6,top[1],top[0]-W_*.6,top[1]]);
-  for(let i=1;i<5;i++){const q=i/5;seg('#5a3415',2,top[0]*q-W_*(1-q*.4),-H_*q,top[0]*q+W_*(1-q*.4),-H_*q-2)}
-  for(let i=0;i<7;i++)leaf(...top,-3.5+i*.68+Math.sin(t/500+i)*.08,10+n*T*.75);
-  if(n>=1)for(const d of[-6,0,6])circle(top[0]+d,top[1]+6+Math.abs(d)*.3,4.5,'#8a5a2a');
-  for(let i=0;i<(g.hits||0);i++)poly('#e8b978',[W_-2,-8-i*4,W_+3,-12-i*4,W_+2,-6-i*4]);
+     const W_=3+n*6,top=[n*6,-H_];
+   oval(0,2,W_*2.6,W_*.7,'#0004');
+   const tg=x.createLinearGradient(-W_,0,W_+n*6,0);tg.addColorStop(0,'#4a2f18');tg.addColorStop(.45,'#a5784a');tg.addColorStop(1,'#5c3b1f');
+   x.fillStyle=tg;x.beginPath();x.moveTo(-W_*1.4,2);x.quadraticCurveTo(-W_*.6,-H_*.5,top[0]-W_*.5,-H_);x.lineTo(top[0]+W_*.5,-H_);x.quadraticCurveTo(W_*1.1,-H_*.5,W_*1.4,2);x.fill();
+   x.strokeStyle='#3b2412aa';x.lineWidth=1.3;for(let i=1;i<11;i++){const q=i/11,m=n*6*q*q,r=W_*(1.15-q*.55);x.beginPath();x.moveTo(m-r,-H_*q-2);x.quadraticCurveTo(m,-H_*q+3,m+r,-H_*q-2);x.stroke()}
+   const LN=10+n*T*.85;
+   for(const[i,ang]of[-3.3,-2.75,-.4,.15,-2.15,-1,-1.55].entries()){const sw=Math.sin(t/600+i)*.05,ex=top[0]+Math.cos(ang+sw)*LN,ey=top[1]+Math.sin(ang+sw)*LN*.6+LN*.3,mx=top[0]+Math.cos(ang)*LN*.55,my=top[1]+Math.sin(ang)*LN*.8-LN*.12;
+    for(let j=1;j<11;j++){const q=j/11,p=1-q,px=p*p*top[0]+2*p*q*mx+q*q*ex,py=p*p*top[1]+2*p*q*my+q*q*ey,l=LN*.27*Math.sin(q*2.6+.3),dx=(ex-top[0])/LN*l*.5;
+     seg(i<4?'#1f6b2c':'#2f8f3a',2.2,px,py,px+dx-l*.25,py+l);seg(i<4?'#2c8238':'#5cbb48',2.2,px,py,px+dx+l*.3,py+l*.75)}
+    x.strokeStyle='#8fbf4a';x.lineWidth=1.8;x.beginPath();x.moveTo(...top);x.quadraticCurveTo(mx,my,ex,ey);x.stroke()}
+   if(n>=1)for(const[dx,dy]of[[-6,7],[6,8],[0,11]]){circle(top[0]+dx,top[1]+dy,5,'#5e3b17');circle(top[0]+dx-1.5,top[1]+dy-1.5,1.8,'#b58a4a')}
+for(let i=0;i<(g.hits||0);i++)poly('#e8b978',[W_-2,-8-i*4,W_+3,-12-i*4,W_+2,-6-i*4]);
   x.restore();
   if(n>=1&&!(chop&&chop.g==g)){const v=cy-H_-26+Math.sin(t/150)*4;circle(cx+n*6,v,11,'#e5232d');x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='700 16px Tektur,sans-serif';x.fillText('!',cx+n*6,v+1);x.textBaseline='alphabetic'}
   if(n<1){x.fillStyle='#fff';x.textAlign='center';x.font='700 10px Tektur,sans-serif';x.fillText(Math.ceil((1-n)*10)+' мин',cx,b+w-9)}
@@ -1972,6 +1979,11 @@ function show(name,then){busy=true;paused=true;joyEnd();cv.style.display='block'
  requestAnimationFrame(frame)}
 const os=openSt;openSt=id=>{if(busy)return;if($('st').offsetParent)return os(id);show(id,()=>os(id))};
 const oo=openOil;openOil=()=>{if(busy)return;if($('shop').style.display=='block')return oo();show('oil',oo)};
+const digShop=openShop;openShop=function(){digShop();if(!isle||isle.oil)return;const rk=$('rock');if(!rk)return;const b=document.createElement('button'),k=isle.digs||0;b.id='digb';
+ b.textContent=k>=5?(isle.empty?'🕳️ Здесь было пусто':'🧰 Клад выкопан'):`⛏️ Копать лопатой (${k}/5)`;b.disabled=k>=5||!(s.shovel>0);
+ b.onclick=()=>{isle.digs=k+1;s.shovel--;hiss(500,.2,.25,'lowpass');tone(140,70,.15,.25,'square');
+  if(isle.digs==5){if(Math.random()<.5){const n=1+(Math.random()*3|0);s.ore=(s.ore||0)+n;sfx('done');toast('🧰 Сундук! Железная руда +'+n)}else{isle.empty=1;tone(220,110,.4,.2,'sine');toast('🕳️ Пусто… клада здесь нет')}}else toast('⛏️ Копаем: '+isle.digs+'/5');
+  if(!s.shovel){sfx('break');msg='Лопата сломалась'}save();openShop()};rk.after(b)};
 const tp=tapAt;tapAt=e=>{if(s.gen&&!busy&&!paused){const r=c.getBoundingClientRect(),[a,b]=stationPos(3);if(Math.hypot((e.clientX-r.left)/Z-a,(e.clientY-r.top)/Z-b)<26){const copy={clientX:e.clientX,clientY:e.clientY};show('gen',()=>tp(copy));return}}tp(e)};
 window.demo4=n=>show(n,()=>{});
 })();
@@ -2124,7 +2136,7 @@ const start=k=>{anim={k,t:performance.now()};
 const oc=openCraft;openCraft=function(){oc();const box=$('shop').querySelector('div');
  const add=(text,ok,fn)=>{const b=document.createElement('button');b.textContent=text;b.disabled=!ok;b.onclick=()=>{fn();save();close()};box.prepend(b)};
  add('🟫 Просеять: 3 земли → 1 глина',(s.dirt||0)>=3,()=>{s.dirt-=3;s.clay=(s.clay||0)+1;start('sift')});
- add(s.shovel?'⛏️ Лопата есть':'⛏️ Лопата: 500 XP',!s.shovel&&s.xp>=500,()=>{s.xp-=500;s.shovel=1;sfx('build')});
+ add(s.shovel>0?'⛏️ Лопата: осталось '+s.shovel:'⛏️ Лопата: 30 опыта (20 копок)',!(s.shovel>0)&&s.xp>=30,()=>{s.xp-=30;s.shovel=20;sfx('build');setTimeout(openCraft)});
  if(!s.furn)add('🔥 Печь: 100 камня и 2 глины',s.stone>=100&&s.clay>=2,()=>{s.stone-=100;s.clay-=2;s.furn=1;sfx('build')});
  const lv=s.furnLv||0,cost=[2500,5000,10000][lv];
  if(s.furn)add(cost?`🔥 Печь: ${['2 железа за раз','плавит вдвое быстрее','35 дров вместо 50'][lv]} — ${cost} опыта`:'🔥 Печь: всё улучшено ✨',()=>0,0);
@@ -2169,7 +2181,7 @@ const furnAt=()=>s.mv&&s.mv[20]?stationPos(20):furnDef();const furnDef=window.fu
 const xAt=()=>[isle.x+26,isle.y+14];
 const tp=tapAt;tapAt=function(e){if(!paused&&!s.light){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,near=([a,b])=>Math.hypot(px-a,py-b)<22;
  
- if(s.shovel&&anchor&&isle&&!isle.oil&&!isle.dug&&near(xAt())){if(!anim){isle.dug=1;const n=2+(Math.random()*3|0);s.ore=(s.ore||0)+n;save();start('dig');setTimeout(()=>toast('🧰 Железный сундук: руда +'+n),1600)}return}}
+ if(s.shovel&&anchor&&isle&&!isle.oil&&!isle.dug&&near(xAt())){if(!anim){isle.dug=1;s.shovel--;const n=2+(Math.random()*3|0);s.ore=(s.ore||0)+n;save();start('dig');setTimeout(()=>toast('🧰 Железный сундук: руда +'+n),1600)}return}}
  if(!paused&&!s.light&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,on=i=>{const[a,b]=stationPos(i);return Math.hypot(px-a,py-b)<22};if(s.furn&&on(20)){openFurn();return}if((s.barrels||[]).some((q,i)=>on(21+i)))for(let i=0;i<5;i++)tone(500+i*90,900,.08,.15,'sine',i*.09)}
  tp(e)};
 new MutationObserver(()=>{const b=$('so');if(!b||b.dataset.up)return;b.dataset.up=1;const price=()=>30*(1+.5*(s.oilUp||0));
