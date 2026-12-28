@@ -149,7 +149,7 @@ function spawnSpot(){const P=s.tiles.map(pos),l=Math.min(...P.map(p=>p[0])),t=Ma
  lo=Math.max(30,t-R*.85),hi=Math.min(H-30,b+R*.85);return{x:Math.max(-20,l-R*(.5+Math.random()*.5)-20),y:lo+Math.random()*Math.max(10,hi-lo)}}
 function tapAt(e){
  if(paused)return;const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
- if(shark.at){const[a,b]=pos(shark.at);if(Math.hypot(px-a-T/2,py-b-T/2)<50){if(--shark.hp<=0){killFx();shark={t:60+Math.random()*40,at:null};gain(10,50);msg='Акула уплыла! +10 опыта'}return}}
+ 
  if(upgradeTap(px,py))return;
  if(bossShip&&Math.hypot(px-bossShip.x,py-bossShip.y+15)<60){openBoss();return}
  if(corpse&&Math.hypot(px-corpse.x,py-corpse.y)<45){corpse=null;s.sharks++;gain(10,40);msg='Тело акулы собрано. Продай скупщику';sfx('pick');save();return}
@@ -2291,10 +2291,7 @@ const d0=draw;draw=function(t){d0(t);const dt=Math.min(.1,(t-last)/1000)||0;last
 </script>
 <script>
 (()=>{/* акула: нажатие проверяется первым и по всему телу, а не только по клетке */
-const tp=tapAt;tapAt=function(e){if(!paused&&!s.light&&shark.at){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,[a,b]=pos(shark.at),cx=a+T/2,cy=b+T/2,g=Math.atan2(cy-H/2,cx-W/2);
- if([0,25,50,75,100].some(d=>Math.hypot(px-cx-Math.cos(g)*d,py-cy-Math.sin(g)*d)<42)){shark.hp=(shark.hp||1)-1;sfx('chew');burst(px,py,12,['#fff','#8fe3df'],150);
-  if(shark.hp<=0){killFx();shark={t:60+Math.random()*40,at:null,hp:0};gain(10,50);msg='Акула уплыла! +10 опыта';save()}else{msg='Ещё по акуле: '+shark.hp;toast('🦈 Бей ещё: '+shark.hp)}return}}
- tp(e)};
+
 })();
 </script>
 <script>
@@ -2341,8 +2338,11 @@ const arrows=()=>{const C=cells(),used=new Set(C.map(key)),out=[];if(!C.length)r
 const lit=()=>s.gl&&(window.windOn&&windOn()||s.gl.on&&s.fuel>0);
 const lm=document.createElement('canvas'),lx=lm.getContext('2d');
 /* общая маска света: клетки не пересвечивают друг друга */
+/* 10 вариантов: имя, яркость, радиус, цвет палубы (''=разноцветный), палуба, затемнение, заливка */
+const GLV=[['Как было',1,3.5,'',1,0,'255,205,140'],['Мягкий тёплый',.7,3,'#ffcf8a',.7,.1,'255,205,140'],['Тусклый',.45,3,'',.7,.1,'255,205,140'],['Еле заметный',.25,2.5,'',.5,.15,'255,205,140'],['Тёмная ночь',.8,2.3,'',.7,.45,'255,200,130'],['Только лампочки',.9,2,'',0,.35,''],['Цветные блики',.6,2,'',1.2,.3,''],['Свечи',.65,2.2,'#ff8a2a',1,.35,'255,150,70'],['Лунный холод',.6,3,'#a9c8ff',.8,.25,'150,190,255'],['Золотой уют',.85,2.8,'#ffbe3d',.9,.2,'255,190,80'],['Узкий круг',.75,1.4,'#ffd9a0',.9,.5,'255,215,160']];
+const glv=()=>GLV[8];
 function shine(n){const w=W+100,h=H+100;if(lm.width!=(w/2|0)||lm.height!=(h/2|0)){lm.width=w/2|0;lm.height=h/2|0}lx.setTransform(.5,0,0,.5,25,25);lx.clearRect(-50,-50,w,h);
- const R=T*3.5;for(const q of cells()){const[a,b]=pos(q),p=a+T/2,r=b+T/2,g=lx.createRadialGradient(p,r,0,p,r,R);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.7,'rgba(255,200,130,.75)');g.addColorStop(1,'rgba(255,190,120,0)');lx.fillStyle=g;lx.fillRect(p-R,r-R,R*2,R*2)}
+ const V_=glv(),C_=V_[6];if(!C_)return;const R=T*V_[2];for(const q of cells()){const[a,b]=pos(q),p=a+T/2,r=b+T/2,g=lx.createRadialGradient(p,r,0,p,r,R);g.addColorStop(0,`rgba(${C_},1)`);g.addColorStop(.7,`rgba(${C_},.6)`);g.addColorStop(1,`rgba(${C_},0)`);lx.fillStyle=g;lx.fillRect(p-R,r-R,R*2,R*2)}
  x.save();x.globalCompositeOperation='color-dodge';x.globalAlpha=.65*n;x.drawImage(lm,-50,-50,w,h);x.globalCompositeOperation='lighter';x.globalAlpha=.13*n;x.drawImage(lm,-50,-50,w,h);x.restore()}
 let pump=0;const up=update;update=function(dt){up(dt);if(paused)return;
  if(s.feed&&s.feedOn&&s.still&&!s.cup&&(s.fuel>0||window.windOn&&windOn())){if(!(window.windOn&&windOn()))s.fuel=Math.max(0,s.fuel-dt*30/SEC());if((pump+=dt)>=SEC()){pump=0;s.cup=1;sfx('drink');toast('💧 Опреснитель накачал воду');save()}}
@@ -2378,14 +2378,14 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&s.gl&&!s.gl.stored&&!win
 const dr=draw;draw=function(t){dr(t);if(s.gl&&!s.gl.v2){s.gl.v2=1;place();save();toast('🎄 Гирлянда установлена на плот')}if(s.light||!cells().length)return;
  x.save();x.beginPath();x.rect(-50,-50,W+100,H+100);x.ellipse(W/2+(hu-1)*T,H/2+(hv-1)*T-4,13,22,0,0,7);x.clip('evenodd');body(t);x.restore();
  if(edit=='+')for(const o of arrows()){const[a,b]=pos(o.q),p=a+T/2,q=b+T/2,A=Math.atan2(o.dv,o.du),P=(d,w)=>[p+Math.cos(A+w)*d,q+Math.sin(A+w)*d];circle(p,q,T*.38,'#0007');poly('#ffd54a',[...P(T*.3,0),...P(T*.24,2.4),...P(T*.24,-2.4)])}
- if(!lit())return;const n=.45+.55*night(),B=bulbs(),lv=s.glLv||0,px=W/2+(hu-1)*T,py=H/2+(hv-1)*T;
+ if(!lit())return;const[,K,,DC,DK,D]=glv(),n=(.45+.55*night())*K,B=bulbs(),lv=s.glLv||0,px=W/2+(hu-1)*T,py=H/2+(hv-1)*T;
  const glow=(a,b,r,col,al,mid)=>{const q=x.createRadialGradient(a,b,0,a,b,r),hx=v=>col+Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0');q.addColorStop(0,hx(al));q.addColorStop(mid,hx(al*.38));q.addColorStop(1,col+'00');x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
- shine(n);
+ if(D){x.fillStyle=`rgba(2,8,30,${D*night()})`;x.fillRect(-60,-60,W+120,H+120)}shine(n);
  x.save();x.globalCompositeOperation='lighter';
  /* мягкий свет на палубе, как от лампы, но цветной */
- B.forEach(([a,b],i)=>{const k=bright(i,0,t);glow(a,b+12,T*(1.3+.2*lv),COL[i%5],.3*k*n,.6)});
+ B.forEach(([a,b],i)=>{const k=bright(i,0,t);if(DK)glow(a,b+12,T*(1.3+.2*lv),DC||COL[i%5],.3*k*n*DK,.6)});
  /* каждая лампочка: ореол, цветное стекло, яркая сердцевина */
- B.forEach(([a,b],i)=>{const k=bright(i,0,t),y=b+6;if(Math.hypot(a-px,y-py)<13)return;glow(a,y,10+2*lv,COL[i%5],.85*k,.45);
+ B.forEach(([a,b],i)=>{const k=bright(i,0,t),y=b+6;if(Math.hypot(a-px,y-py)<13)return;glow(a,y,10+2*lv,COL[i%5],.85*k*Math.min(1,K+.15),.45);
   x.globalCompositeOperation='source-over';x.globalAlpha=.45+.55*k;oval(a,y,3.4,4.6,COL[i%5]);x.globalAlpha=k;oval(a,y-.5,1.5,2.2,'#fffbe8');x.globalAlpha=1;x.globalCompositeOperation='lighter'});
  x.restore()};
 const oc=openCraft;openCraft=function(){oc();const go=$('go'),add=(text,cost,fn)=>{const b=document.createElement('button');b.textContent=cost>1?`${text} — ${cost} опыта`:text;b.disabled=!cost||cost>1&&s.xp<cost;b.onclick=()=>{s.xp-=cost;fn();sfx('done');save();openCraft()};go.before(b)};
@@ -2397,7 +2397,7 @@ new MutationObserver(()=>{if(!$('gf')||$('glb')||!s.gl||s.gl.stored)return;const
 </script>
 <script>
 /* дробилка, ветряк, крабовая ловушка */
-(()=>{window.OLDCOST={};const IDS={cr:40},NAME={cr:'Дробилка приманки',wt:'Ветряк',tp:'Крабовая ловушка'},ICO={cr:'⚙️',wt:'🌬️',tp:'🦀'},
+(()=>{window.OLDCOST={};const IDS={cr:40,wt:41,tp:42},NAME={cr:'Дробилка приманки',wt:'Ветряк',tp:'Крабовая ловушка'},ICO={cr:'⚙️',wt:'🌬️',tp:'🦀'},
 COST={cr:{wood:30,iron:2,plastic:10},wt:{wood:50,iron:4,rope:6},tp:{wood:25,rope:8,iron:2}},OC=Object.assign(window.OLDCOST,COST),RU={wood:'дерева',iron:'железа',plastic:'пластика',rope:'верёвок'},
 UP={cr:['2 картошки вместо 3','дробит вдвое быстрее','2 приманки за раз'],wt:['крутит насос на слабом ветру','ещё чувствительнее','работает почти в штиль'],tp:['ловит 4 минуты','ловит 3 минуты','ловит 2 минуты']};
 const L=k=>s[k+'L']||0,need=()=>L('cr')>0?2:3,dur=()=>L('cr')>1?4:8,TT=()=>300-60*L('tp');
@@ -2448,7 +2448,8 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  if(open=='wt'&&!s.wtOff&&Math.random()<dt*wind()*3)snd(220*wind()+80,90,.4,.03,'triangle');
  if(s.trap){const o=s.trap.t;s.trap.t=Math.min(TT(),o+dt);if(o<1&&s.trap.t>=1)snd(300,60,.5,.2,'sawtooth');if(o<TT()&&s.trap.t>=TT()){toast('🦀 Ловушка полна, поднимай');sfx('done')}}
  if(fishing&&!fishing.pb&&s.pbait>0){fishing.pb=1;s.pbait--;fishing.wait*=.5;fishing.q=(fishing.q||0)+2;toast('🥔 Приманка на крючке')}};
-const dm=drawMan;drawMan=function(t){for(const k in IDS)if(s[k]){const[a,b]=stationPos(IDS[k]),z=(k=='wt'?1.7:1)*T/100;x.save();x.translate(a-50*z,b+T/2-96*z);x.scale(z,z);ART[k](x,t,0);x.restore()}
+const rb=document.createElement('button');rb.textContent='↻ Повернуть';act.after(rb);rb.onclick=()=>{const f=s.flip||(s.flip={});f[open]=!f[open];sfx('click');save()};
+const dm=drawMan;drawMan=function(t){rb.style.display=open=='wt'||open=='tp'?'':'none';for(const k in IDS)if(s[k]&&!s.light){const q=s.mv&&s.mv[IDS[k]];if(!q||!s.tiles.some(u=>u[0]==q[0]&&u[1]==q[1]))(s.mv||(s.mv={}))[IDS[k]]=[...free()];const[a,b]=stationPos(IDS[k]),z=(k=='wt'?1.7:1)*T/100;x.save();x.translate(a-50*z,b+T/2-96*z);x.scale(z,z);if(s.flip&&s.flip[k]){x.translate(100,0);x.scale(-1,1)}ART[k](x,t,0);x.restore()}
  dm(t);const q=s.trap;if(q&&q.t<3){const hx_=W/2+(hu-1)*T,hy_=H/2+(hv-1)*T,f=Math.min(1,q.t),ex=Math.max(...s.tiles.map(c=>pos(c)[0]))+T*1.7,X=hx_+(ex-hx_)*f,Y=hy_-60*Math.sin(f*3.14),z=T/160*(q.t>1?1-(q.t-1)/3:1);line(x,'#d8c18f',1,[hx_,hy_-8,X,Y]);x.save();x.translate(X-50*z,Y-55*z);x.scale(z,z);x.globalAlpha=q.t>1?1-(q.t-1)/2:1;ART.tp(x,t);x.restore()}};
 const dr=draw;draw=function(t){dr(t);win(t)};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;for(const k in IDS)if(s[k]){const[a,b]=stationPos(IDS[k]);if(Math.hypot(px-a,py-b)<24){closeSt();open=k;sfx('click');return}}}tap(e)};
@@ -2582,13 +2583,13 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  else if(s.wx.se!=season())s.wx.t=0;
  if(season()==2)s.warm=Math.max(0,s.warm-dt*(s.wx.k=='snow'?.6:.35));
  if(fishing&&!fishing.wx){fishing.wx=1;fishing.wait*={rain:.7,fog:1.15,calm:1.5,snow:1.3,clear:1}[s.wx.k]}
- const w=s.wn;if(w){if(w.cd>0)w.cd=Math.max(0,w.cd-dt);if(w.run){w.run+=dt;if(Math.random()<dt*7)snd_(900,700,.03,.07,'square');if(w.run>=5){w.run=0;w.cd=600*[1,.75,.5][s.winchLv||0];w.dur=Math.max(0,w.dur-10);const coins=10+(R()*41|0),pl=5+(R()*16|0);s.coins+=coins;s.plastic+=pl;sfx('coin');toast(`🏴‍☠️ Клад! 🪙 +${coins}  🧴 +${pl}`);save()}}}
+ const w=s.wn;if(w){if(w.cd>0)w.cd=Math.max(0,w.cd-dt);if(w.run){w.run+=dt;if(Math.random()<dt*7)snd_(900,700,.03,.07,'square');if(w.run>=5){w.run=0;w.cd=600*[1,.75,.5][s.winchLv||0];w.dur=Math.max(0,w.dur-(5+(Math.random()*21|0)));const coins=10+(R()*41|0),pl=5+(R()*16|0);s.coins+=coins;s.plastic+=pl;sfx('coin');toast(`🏴‍☠️ Клад! 🪙 +${coins}  🧴 +${pl}`);save()}}}
  if(!s.cat&&!s.cp&&day()>7){if(!s.catAt)s.catAt=s.clock+R()*600;if(s.clock>=s.catAt){s.cp=1;meowT=0;camera()}}
  if(s.cp&&!s.cat){if((meowT-=dt)<=0){meowT=4;meow()}if(cam>0)cam-=dt}
  if(s.cat){s.cat.fed=Math.max(0,s.cat.fed-dt*.05);if(actT>0&&(actT-=dt)<=0)act=null;
   if(C.st=='walk'){const i=C.tx-C.x,j=C.ty-C.y,d=Math.hypot(i,j);if(d<.06){C.st=C.next;C.t=8+R()*25}else{C.x+=i/d*dt*(C.mouse?2.4:.9);C.y+=j/d*dt*(C.mouse?2.4:.9);C.dir=i<0?-1:1}}else if((C.t-=dt)<=0)think();
   if(R()<dt/45)meow()}};
-const dm=drawMan;drawMan=function(t){if(s.wn)drawWinch(t);dm(t);if(s.cat){const[a,b]=catXY();cat(x,a,b,T/55,C.st,t,C.dir);if(C.mouse&&C.st=='walk'){const m=W/2+(C.tx-1)*T,n_=H/2+(C.ty-1)*T+Math.sin(t/60)*2;x.fillStyle='#8b8790';x.beginPath();x.ellipse(m,n_,6,3.5,0,0,7);x.fill();x.strokeStyle='#d99';x.beginPath();x.moveTo(m-C.dir*5,n_);x.lineTo(m-C.dir*13,n_+Math.sin(t/50)*3);x.stroke()}if(s.cat.name){x.save();x.font='bold 10px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.fillStyle='#fff';x.strokeText(s.cat.name,a,b-T*.75);x.fillText(s.cat.name,a,b-T*.75);x.restore()}}};
+const dm=drawMan;drawMan=function(t){if(s.wn&&!s.light)drawWinch(t);dm(t);if(s.cat&&!s.light){const[a,b]=catXY();cat(x,a,b,T/55,C.st,t,C.dir);if(C.mouse&&C.st=='walk'){const m=W/2+(C.tx-1)*T,n_=H/2+(C.ty-1)*T+Math.sin(t/60)*2;x.fillStyle='#8b8790';x.beginPath();x.ellipse(m,n_,6,3.5,0,0,7);x.fill();x.strokeStyle='#d99';x.beginPath();x.moveTo(m-C.dir*5,n_);x.lineTo(m-C.dir*13,n_+Math.sin(t/50)*3);x.stroke()}if(s.cat.name){x.save();x.font='bold 10px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.fillStyle='#fff';x.strokeText(s.cat.name,a,b-T*.75);x.fillText(s.cat.name,a,b-T*.75);x.restore()}}};
 const dr=draw;draw=function(t){dr(t);if(!s.light){sky_(t);if(s.cp&&!s.cat){drawPile(t);if(cam>0){const m=x.getTransform(),[pa,pb]=pile(),e=Math.max(0,Math.min(1,(4.5-cam)/1.2,cam/.8)),k=1+e,W2=c.width,H2=c.height,
  cx=W2/2+(m.a*pa+m.e-W2/2)*e,cy=H2/2+(m.d*pb+m.f-H2/2)*e,sx=Math.max(0,Math.min(W2-W2/k,cx-W2/k/2)),sy=Math.max(0,Math.min(H2-H2/k,cy-H2/k/2));
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,sx,sy,W2/k,H2/k,0,0,W2,H2);x.restore()}}}grab.style.display=s.cp&&!s.cat&&!paused?'block':'none';grab.style.bottom=$('bar').offsetHeight+24+'px';
@@ -2643,8 +2644,6 @@ const tap=tapAt;tapAt=function(e){if(!move||typeof move!='object')return tap(e);
  if(n){if(has(u,v)||![[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>has(u+i,v+j))||(s.nb||[]).some(m=>m!=n&&m.u==u&&m.v==v)){msg='Сетку ставят в воду у края плота';return}n.u=u;n.v=v}
  else{const cells=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>[u+i,v+j]);if(cells.some(([i,j])=>{const[a,b]=pos([i,j]);return!has(i,j)||(s.big||[]).some(o=>o!=g&&i>=o.u&&i<o.u+2&&j>=o.v&&j<o.v+2)||[0,1,2,3,4].some(k=>[s.fire,s.still,s.oilSt,s.gen,s.lamp][k]&&Math.hypot(stationPos(k)[0]-a-T/2,stationPos(k)[1]-b-T/2)<5)})){msg='Нужны 4 свободные клетки';return}g.u=u;g.v=v}
  move=null;msg='Переставлено';sfx('build');save()};
-/* убраны ветряк и ловушка: ресурсы возвращаются */
-if(s.wt||s.tp){const back={wt:s.wt,tp:s.tp};for(const k in back)if(back[k])for(const[r,m]of Object.entries(window.OLDCOST[k]||{}))s[r]=(s[r]||0)+m;s.wt=s.tp=0;s.trap=null;save()}
 /* выстрел по крабу на ходу (вторым пальцем) */
 const sb=$('lshot');if(sb){const fire=sb.onclick;sb.onclick=null;sb.onpointerdown=e=>{e.preventDefault();fire()}}}
 </script>
