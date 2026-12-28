@@ -476,13 +476,13 @@ function tickSt(){
  if(!station)return;const fire=station=='fire',v=fire?s.cook:s.dist,el=$('st');
  el.querySelectorAll('[data-n]').forEach(b=>b.textContent=s[b.dataset.n]);
  const pc=v>=0?v*100|0:!fire&&s.cup?100:0;$('pb').style.width=pc+'%';
- $('pt').textContent=shark.at?'⚠️ Акула грызёт плот!':v>=0?`Готовность: ${pc}%`:!fire&&s.cup?'Вода готова: 100%':'Готовность: 0%';
+ $('pt').textContent=shark.at?'⚠️ Акула грызёт плот!':v>=0?`Готовность: ${pc}%`:!fire&&s.cup?'Вода готова: 100%. Выпей, и насос начнёт заново':'Готовность: 0%';
  $('start').disabled=fire?!(v<0&&s.wood&&s.fish):!(!s.cup&&s.leaf&&s.inStill<10);
  if(!fire&&!s.cup&&!shark.at)$('pt').textContent=s.inStill<2?`Листьев внутри: ${s.inStill}. Нужно хотя бы 2`:`Листьев внутри: ${s.inStill} · ${stillTime()} с на стакан · ${pc}%`;
  $('use').disabled=fire?!s.cooked:!s.cup;
  const art=$('art'),on=String(v>=0)+(!fire&&s.cup);
  if(art.dataset.on!==on){art.dataset.on=on;art.style.lineHeight='44px';art.innerHTML=fire?(v>=0?'<span class="fry">🐟</span><br><span class="fl">🔥</span><span class="fl" style="animation-delay:.1s">🔥</span><span class="fl">🔥</span>':'<br>🪨🪵🪨'):'🌿🌿🌿'+(v>=0?'<span class="drop"></span><span class="drop" style="animation-delay:.5s"></span>':'')+'<div class="glass"><b></b></div>'}
- if(fire){const f=art.querySelector('.fry');if(f)f.style.filter=`sepia(${pc}%) brightness(${1-pc/250})`}else art.querySelector('.glass b').style.height=pc+'%';
+ if(fire){const f=art.querySelector('.fry');if(f)f.style.filter=`sepia(${pc}%) brightness(${1-pc/250})`}else{const gb=art.querySelector('.glass b');if(gb)gb.style.height=pc+'%'}
 }
 function cookTick(dt){
  if(s.cook>=0&&(s.cook+=dt/10)>=1){s.cook=-1;s.cooked++;sfx('done');msg='Рыба пожарилась'}
@@ -2502,15 +2502,37 @@ const grab=document.createElement('button');grab.textContent='🐱 Подобр�
 const SEA=[['☀️','Лето'],['🍂','Осень'],['❄️','Зима'],['🌸','Весна']],WX={clear:['🌤️','Ясно'],fog:['🌫️','Туман'],calm:['🪞','Штиль'],rain:['🌧️','Дождь'],snow:['🌨️','Снег']};
 const day=()=>Math.floor((s.clock||0)/1800)+1,season=()=>Math.floor((day()-1)/3)%4;
 const badge=document.createElement('div');badge.style.cssText='position:fixed;left:8px;z-index:2;background:#3a210dcc;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;pointer-events:none';document.body.appendChild(badge);
+/* плавные переходы: веса сезонов и погоды */
+const SW=[0,0,0,0],WW={fog:0,calm:0,rain:0,snow:0};let last=0,lead=0,tail=0;
+function blend(){const n=performance.now(),dt=last?Math.min(.1,(n-last)/1000):0,first=!last;last=n;const k=s.wx?s.wx.k:'clear',se=season();
+ const go=(v,to,sec)=>first?to:v+Math.max(-dt/sec,Math.min(dt/sec,to-v));
+ SW.forEach((v,i)=>SW[i]=go(v,i==se?1:0,30));for(const q in WW)WW[q]=go(WW[q],q==k?1:0,12);
+ /* туман: плот вплывает в него и выплывает */
+ if(k=='fog'){if(tail>0){lead=tail=0}lead=first?1:Math.min(1,lead+dt/25)}else if(lead>0){tail+=dt/25;if(tail>=1)lead=tail=0}}
+const WCOL={fog:[165,185,190,.4],calm:[50,215,215,.25],rain:[15,35,60,.5],snow:[160,195,220,.42]},SCOL=[[0,0,0,0],[60,85,70,.2],[175,205,235,.22],[40,210,170,.14]];
+const sea_=drawSea;drawSea=function(t){sea_(t);if(s.light)return;blend();const fill=(c_,w)=>{if(w*c_[3]>.005){x.fillStyle=`rgba(${c_[0]},${c_[1]},${c_[2]},${c_[3]*w})`;x.fillRect(-60,-60,W+120,H+120)}};
+ SCOL.forEach((c_,i)=>fill(c_,SW[i]));for(const q in WW)fill(WCOL[q],WW[q])};
+const fogC=document.createElement('canvas'),fg=fogC.getContext('2d');
+function fog(t){if(lead<=0)return;const w=W/2|0,h=H/2|0;if(fogC.width!=w||fogC.height!=h){fogC.width=w;fogC.height=h}fg.setTransform(.5,0,0,.5,0,0);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,W,H);
+ const span=W+260,L=W-lead*span,R_=W+260-tail*(span+260),q=fg.createLinearGradient(L,0,Math.max(L+1,R_),0),m=Math.min(.45,260/Math.max(1,R_-L));
+ q.addColorStop(0,'rgba(220,228,232,0)');q.addColorStop(m,'rgba(220,228,232,.82)');q.addColorStop(1-m,'rgba(220,228,232,.82)');q.addColorStop(1,'rgba(220,228,232,0)');fg.fillStyle=q;if(R_>L)fg.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){const a=((i*137-t*.02)%span+span)%span-130;if(a>L&&a<R_)el(fg,a,(i*97)%H,110,34,'#eef2f455')}
+ fg.globalCompositeOperation='destination-out';const c2=fg.createRadialGradient(W/2,H/2,T*1.5,W/2,H/2,T*6);c2.addColorStop(0,'rgba(0,0,0,.9)');c2.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=c2;fg.fillRect(0,0,W,H);x.drawImage(fogC,0,0,W,H)}
+/* свет по времени суток: секунда, R,G,B, сила, солнце слева/справа */
+const DL=[[0,255,120,150,.55,0],[150,255,190,90,.45,.15],[400,255,250,225,.12,.5],[650,255,235,190,.15,.65],[820,255,160,60,.45,.85],[940,235,70,60,.55,1],[1080,40,70,170,.3,1],[1660,40,70,170,.3,0],[1800,255,120,150,.55,0]];
+const tod=()=>{const c_=(s.clock||0)%1800;return c_<120?'🌅 Рассвет':c_<350?'Утро':c_<650?'День':c_<850?'Вечер':c_<1000?'🌇 Закат':c_<1700?'🌙 Ночь':'🌅 Рассвет'};
+function sun(){const c_=(s.clock||0)%1800,i=DL.findIndex((k,j)=>j&&c_<=k[0]),a=DL[i-1],b=DL[i],q=(c_-a[0])/(b[0]-a[0]),v=a.map((n,j)=>n+(b[j]-n)*q),[,r,gr,bl,al,sx]=v,dim=1-.7*Math.max(WW.rain,WW.snow,lead-tail);
+ x.save();x.globalCompositeOperation='soft-light';x.fillStyle=`rgba(${r|0},${gr|0},${bl|0},${al})`;x.fillRect(-60,-60,W+120,H+120);
+ if(c_<1050){x.globalCompositeOperation='screen';const p=x.createRadialGradient(sx*W,H*.15,0,sx*W,H*.15,W*.9);p.addColorStop(0,`rgba(${r|0},${gr|0},${bl|0},${al*.6*dim})`);p.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=p;x.fillRect(-60,-60,W+120,H+120)}x.restore()}
 const fl=[];let flT=0;
-function sky_(t){const nw=performance.now();if(s.wx&&s.wx.k=='snow'&&!paused&&nw-flT>110){flT=nw;const q=s.tiles[R()*s.tiles.length|0],[a,b]=pos(q);fl.push({a:a+R()*T,b:b+R()*T,t:nw})}
- while(fl.length&&nw-fl[0].t>3000)fl.shift();for(const f of fl){x.globalAlpha=1-(nw-f.t)/3000;el(x,f.a,f.b,3,2,'#fff')}x.globalAlpha=1;const w=s.wx&&s.wx.k,se=season(),X=(i,sp)=>((i*83.7+t*sp)%(W+60))-30,Y=(i,sp)=>((i*137.3+t*sp)%(H+40))-20;x.save();
- if(se==2){x.fillStyle='rgba(215,235,255,.14)';x.fillRect(-50,-50,W+100,H+100);}
- if(se==1||se==3)for(let i=0;i<14;i++)el(x,X(i,.02),Y(i,.03),4.5,2.3,se==1?['#d9822b','#b5451f','#e0b43a'][i%3]:'#ffc4da',t/400+i);
- if(w=='snow')for(let i=0;i<90;i++){const r=1+i%3*.8;el(x,X(i,.008)+Math.sin(t/700+i)*9,Y(i,.035+i%3*.012),r,r,'#fffd')}
- if(w=='rain'){x.fillStyle='rgba(20,40,70,.18)';x.fillRect(-50,-50,W+100,H+100);for(let i=0;i<90;i++){const a=X(i,.1),b=Y(i,.5);ln(x,'#cfe8ff99',1.2,[a,b,a-3,b+12])}}
- if(w=='fog'){const q=x.createRadialGradient(W/2,H/2,T*2,W/2,H/2,T*6);q.addColorStop(0,'rgba(220,228,232,0)');q.addColorStop(1,'rgba(220,228,232,.75)');x.fillStyle=q;x.fillRect(-50,-50,W+100,H+100);for(let i=0;i<8;i++)el(x,X(i,.012),Y(i,0),70,20,'#e6ecef30')}
- if(w=='calm')for(let i=0;i<10;i++)ln(x,'#ffffff30',2,[X(i,.001),Y(i,0),X(i,.001)+40,Y(i,0)]);x.restore()}
+function sky_(t){const nw=performance.now(),X=(i,sp)=>((i*83.7+t*sp)%(W+60))-30,Y=(i,sp)=>((i*137.3+t*sp)%(H+40))-20;x.save();
+ if(SW[2]>0){x.fillStyle=`rgba(215,235,255,${.14*SW[2]})`;x.fillRect(-50,-50,W+100,H+100)}
+ for(const se of[1,3])for(let i=0;i<14*SW[se];i++)el(x,X(i,.02),Y(i,.03),4.5,2.3,se==1?['#d9822b','#b5451f','#e0b43a'][i%3]:'#ffc4da',t/400+i);
+ if(WW.snow>.5&&!paused&&nw-flT>110){flT=nw;const q=s.tiles[R()*s.tiles.length|0],[a,b]=pos(q);fl.push({a:a+R()*T,b:b+R()*T,t:nw})}
+ while(fl.length&&nw-fl[0].t>3000)fl.shift();for(const f of fl){x.globalAlpha=1-(nw-f.t)/3000;el(x,f.a,f.b,3,2,'#fff')}x.globalAlpha=1;
+ for(let i=0;i<90*WW.snow;i++){const r=1+i%3*.8;el(x,X(i,.008)+Math.sin(t/700+i)*9,Y(i,.035+i%3*.012),r,r,'#fffd')}
+ for(let i=0;i<90*WW.rain;i++){const a=X(i,.1),b=Y(i,.5);ln(x,'#cfe8ff99',1.2,[a,b,a-3,b+12])}
+ for(let i=0;i<10*WW.calm;i++)ln(x,'#ffffff30',2,[X(i,.001),Y(i,0),X(i,.001)+40,Y(i,0)]);x.restore();sun();fog(t)}
 /* мастерская */
 const oc=openCraft;openCraft=function(){oc();if(s.wn)return;const b=document.createElement('button');b.textContent='🏗️ Якорная лебёдка: 200 дерева, 3 железа, 10 верёвок';b.disabled=!(s.wood>=200&&s.iron>=3&&s.rope>=10);
  b.onclick=()=>{s.wood-=200;s.iron-=3;s.rope-=10;const busy=[0,1,2,3,4,40,41,42].filter(i=>[s.fire,s.still,s.oilSt,s.gen,s.lamp][i]||i==40&&s.cr||i==41&&s.wt||i==42&&s.tp).map(stationPos),ok=q=>has(...q)&&!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5),q=s.tiles.find(q=>ok(q)&&ok([q[0]+1,q[1]]))||s.tiles[0];(s.mv||(s.mv={}))[43]=[...q];s.wn={dir:0,dur:100,cd:0,run:0};sfx('done');save();openCraft()};$('go').before(b)};
@@ -2547,7 +2569,7 @@ const dm=drawMan;drawMan=function(t){if(s.wn)drawWinch(t);dm(t);if(s.cat){const[
 const dr=draw;draw=function(t){dr(t);if(!s.light){sky_(t);if(s.cp&&!s.cat){drawPile(t);if(cam>0){const m=x.getTransform(),[pa,pb]=pile(),e=Math.max(0,Math.min(1,(4.5-cam)/1.2,cam/.8)),k=1+e,W2=c.width,H2=c.height,
  cx=W2/2+(m.a*pa+m.e-W2/2)*e,cy=H2/2+(m.d*pb+m.f-H2/2)*e,sx=Math.max(0,Math.min(W2-W2/k,cx-W2/k/2)),sy=Math.max(0,Math.min(H2-H2/k,cy-H2/k/2));
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,sx,sy,W2/k,H2/k,0,0,W2,H2);x.restore()}}}grab.style.display=s.cp&&!s.cat&&!paused?'block':'none';grab.style.bottom=$('bar').offsetHeight+24+'px';
- badge.style.display=paused||s.light?'none':'block';badge.style.top=$('top').offsetHeight+20+'px';const se=SEA[season()],w=WX[s.wx?s.wx.k:'clear'],l=`${se[0]} ${se[1]} · ${w[0]} ${w[1]}`;if(badge.textContent!=l)badge.textContent=l;win(t)};
+ badge.style.display=paused||s.light?'none':'block';badge.style.top=$('top').offsetHeight+20+'px';const se=SEA[season()],w=WX[s.wx?s.wx.k:'clear'],l=`${se[0]} ${se[1]} · ${w[0]} ${w[1]} · ${tod()}`;if(badge.textContent!=l)badge.textContent=l;win(t)};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;
  if(s.cp&&!s.cat){const[a,b]=pile();if(cam>0||Math.hypot(px-a,py-b)<45){rescue();return}}
  if(s.cat){const[a,b]=catXY();if(Math.hypot(px-a,py-b+10)<22){show('cat');meow();return}}
