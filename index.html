@@ -2476,8 +2476,14 @@ const purr=()=>{for(let i=0;i<60;i++)snd_(62+(i%12),48,.035,.11*(.6+.4*Math.sin(
 /* окно (игра не на паузе) */
 const box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:21;background:#f3dfb4;color:#4a2a12;border:4px solid #7a4a24;border-radius:16px;padding:8px;text-align:center;display:none;transition:transform .35s';
 box.innerHTML='<b></b><canvas width="600" height="380" style="width:100%;max-width:300px;display:block;margin:6px auto;border-radius:12px"></canvas><p></p><div></div>';document.body.appendChild(box);
-const[title,cv,info,btns]=box.children,g=cv.getContext('2d');let open=null,act=null,actT=0,cam=0,meowT=0,key='';
-function show(k){closeSt();open=k;key='';act=null;box.style.transform='scale(.3)';requestAnimationFrame(()=>requestAnimationFrame(()=>box.style.transform=''));sfx('click')}
+const[title,cv,info,btns]=box.children,g=cv.getContext('2d');
+const nameRow=document.createElement('form');nameRow.style.cssText='display:none;gap:6px;margin:4px 0';
+nameRow.innerHTML='<input maxlength="14" placeholder="Имя котёнка" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0;font-size:16px;padding:6px 10px;border:3px solid #7a4a24;border-radius:10px;background:#fff8e6;color:#4a2a12;user-select:text;-webkit-user-select:text"><button>✔ Назвать</button>';
+box.insertBefore(nameRow,cv);const nameIn=nameRow.firstChild;let editName=false;
+const up_=v=>{box.style.top=v?'8px':'auto';box.style.bottom=v?'auto':'8px'};
+nameIn.onfocus=()=>up_(true);nameIn.onblur=()=>setTimeout(()=>{if(document.activeElement!==nameIn)up_(false)},400);
+nameRow.onsubmit=e=>{e.preventDefault();const v=nameIn.value.trim();if(!v||!s.cat)return;s.cat.name=v;editName=false;nameIn.blur();save();meow();toast('🐱 Котёнка зовут '+v)};let open=null,act=null,actT=0,cam=0,meowT=0,key='';
+function show(k){closeSt();open=k;key='';editName=false;nameIn.value='';act=null;box.style.transform='scale(.3)';requestAnimationFrame(()=>requestAnimationFrame(()=>box.style.transform=''));sfx('click')}
 /* лебёдка */
 const WN=()=>{const a=s.tiles.find(q=>s.mv&&s.mv[43]&&q[0]==s.mv[43][0]&&q[1]==s.mv[43][1])||s.tiles[0],d=s.wn.dir?[[0,1],[0,-1],[1,0],[-1,0]]:[[1,0],[-1,0],[0,1],[0,-1]],e=d.find(([i,j])=>has(a[0]+i,a[1]+j))||[1,0];return[a,[a[0]+e[0],a[1]+e[1]]]};
 function crane(c_,a,b,w,h,drop,t){const m=a+w/2;for(const p of[a+5,a+w-5]){ln(c_,'#5a3416',6,[p-4,b+h-3,p,b-14,p+4,b+h-3]);ln(c_,'#a8743f',3,[p-4,b+h-3,p,b-14])}
@@ -2509,19 +2515,19 @@ function blend(){const n=performance.now(),dt=last?Math.min(.1,(n-last)/1000):0,
  SW.forEach((v,i)=>SW[i]=go(v,i==se?1:0,30));for(const q in WW)WW[q]=go(WW[q],q==k?1:0,12);
  /* туман: плот вплывает в него и выплывает */
  if(k=='fog'){if(tail>0){lead=tail=0}lead=first?1:Math.min(1,lead+dt/25)}else if(lead>0){tail+=dt/25;if(tail>=1)lead=tail=0}}
-const WCOL={fog:[165,185,190,.4],calm:[50,215,215,.25],rain:[15,35,60,.5],snow:[160,195,220,.42]},SCOL=[[0,0,0,0],[60,85,70,.2],[175,205,235,.22],[40,210,170,.14]];
+const WCOL={fog:[165,185,190,.15],calm:[50,215,215,.25],rain:[15,35,60,.5],snow:[160,195,220,.42]},SCOL=[[0,0,0,0],[60,85,70,.2],[175,205,235,.22],[40,210,170,.14]];
 const sea_=drawSea;drawSea=function(t){sea_(t);if(s.light)return;blend();const fill=(c_,w)=>{if(w*c_[3]>.005){x.fillStyle=`rgba(${c_[0]},${c_[1]},${c_[2]},${c_[3]*w})`;x.fillRect(-60,-60,W+120,H+120)}};
  SCOL.forEach((c_,i)=>fill(c_,SW[i]));for(const q in WW)fill(WCOL[q],WW[q])};
 const fogC=document.createElement('canvas'),fg=fogC.getContext('2d');
 function fog(t){if(lead<=0)return;const w=W/2|0,h=H/2|0;if(fogC.width!=w||fogC.height!=h){fogC.width=w;fogC.height=h}fg.setTransform(.5,0,0,.5,0,0);fg.globalCompositeOperation='source-over';fg.clearRect(0,0,W,H);
  const span=W+260,L=W-lead*span,R_=W+260-tail*(span+260),q=fg.createLinearGradient(L,0,Math.max(L+1,R_),0),m=Math.min(.45,260/Math.max(1,R_-L));
- q.addColorStop(0,'rgba(220,228,232,0)');q.addColorStop(m,'rgba(220,228,232,.82)');q.addColorStop(1-m,'rgba(220,228,232,.82)');q.addColorStop(1,'rgba(220,228,232,0)');fg.fillStyle=q;if(R_>L)fg.fillRect(0,0,W,H);
- for(let i=0;i<10;i++){const a=((i*137-t*.02)%span+span)%span-130;if(a>L&&a<R_)el(fg,a,(i*97)%H,110,34,'#eef2f455')}
- fg.globalCompositeOperation='destination-out';const c2=fg.createRadialGradient(W/2,H/2,T*1.5,W/2,H/2,T*6);c2.addColorStop(0,'rgba(0,0,0,.9)');c2.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=c2;fg.fillRect(0,0,W,H);x.drawImage(fogC,0,0,W,H)}
+ q.addColorStop(0,'rgba(220,228,232,0)');q.addColorStop(m,'rgba(220,228,232,.24)');q.addColorStop(1-m,'rgba(220,228,232,.24)');q.addColorStop(1,'rgba(220,228,232,0)');fg.fillStyle=q;if(R_>L)fg.fillRect(0,0,W,H);
+ for(let i=0;i<10;i++){const a=((i*137-t*.02)%span+span)%span-130;if(a>L&&a<R_)el(fg,a,(i*97)%H,110,34,'#eef2f422')}
+ fg.globalCompositeOperation='destination-out';const c2=fg.createRadialGradient(W/2,H/2,T*3,W/2,H/2,T*10);c2.addColorStop(0,'rgba(0,0,0,.9)');c2.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=c2;fg.fillRect(0,0,W,H);x.drawImage(fogC,0,0,W,H)}
 /* свет по времени суток: секунда, R,G,B, сила, солнце слева/справа */
 const DL=[[0,255,120,150,.55,0],[150,255,190,90,.45,.15],[400,255,250,225,.12,.5],[650,255,235,190,.15,.65],[820,255,160,60,.45,.85],[940,235,70,60,.55,1],[1080,40,70,170,.3,1],[1660,40,70,170,.3,0],[1800,255,120,150,.55,0]];
 const tod=()=>{const c_=(s.clock||0)%1800;return c_<120?'🌅 Рассвет':c_<350?'Утро':c_<650?'День':c_<850?'Вечер':c_<1000?'🌇 Закат':c_<1700?'🌙 Ночь':'🌅 Рассвет'};
-function sun(){const c_=(s.clock||0)%1800,i=DL.findIndex((k,j)=>j&&c_<=k[0]),a=DL[i-1],b=DL[i],q=(c_-a[0])/(b[0]-a[0]),v=a.map((n,j)=>n+(b[j]-n)*q),[,r,gr,bl,al,sx]=v,dim=1-.7*Math.max(WW.rain,WW.snow,lead-tail);
+function sun(){const c_=(s.clock||0)%1800,i=DL.findIndex((k,j)=>j&&c_<=k[0]),a=DL[i-1],b=DL[i],q=(c_-a[0])/(b[0]-a[0]),v=a.map((n,j)=>n+(b[j]-n)*q),[,r,gr,bl,al,sx]=v,dim=1-.7*Math.max(WW.rain,WW.snow,(lead-tail)*.3);
  x.save();x.globalCompositeOperation='soft-light';x.fillStyle=`rgba(${r|0},${gr|0},${bl|0},${al})`;x.fillRect(-60,-60,W+120,H+120);
  if(c_<1050){x.globalCompositeOperation='screen';const p=x.createRadialGradient(sx*W,H*.15,0,sx*W,H*.15,W*.9);p.addColorStop(0,`rgba(${r|0},${gr|0},${bl|0},${al*.6*dim})`);p.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=p;x.fillRect(-60,-60,W+120,H+120)}x.restore()}
 const fl=[];let flT=0;
@@ -2540,20 +2546,20 @@ const oc=openCraft;openCraft=function(){oc();if(s.wn)return;const b=document.cre
 function buttons(list){const k=list.map(b=>b[0]+!!b[2]).join();if(k==key)return;key=k;btns.innerHTML='';for(const[n,fn,off]of list){const b=document.createElement('button');b.textContent=n;b.disabled=!!off;b.onclick=fn;btns.appendChild(b)}}
 const hand=(a,b,rot)=>{g.save();g.translate(a,b);g.rotate(rot);for(let i=0;i<4;i++)ln(g,'#e9b089',8,[-12+i*8,0,-13+i*8,18]);el(g,0,-6,19,16,'#e9b089');ln(g,'#c9402f',20,[2,-18,20,-55]);g.restore()};
 const act_=k=>{if(k=='feed'){if(!s.fish)return;takeFish();s.cat.fed=100;snd_(300,120,.1,.08,'square',.3);snd_(300,120,.1,.08,'square',.7)}else purr();if(k!='pet')meow();act=k;actT=4;save()};
-function win(t){box.style.display=open&&!paused&&!s.light?'block':'none';if(!open)return;g.setTransform(2,0,0,2,0,0);
+function win(t){box.style.display=open&&!paused&&!s.light?'block':'none';nameRow.style.display=open=='cat'&&s.cat&&(!s.cat.name||editName)?'flex':'none';if(!open)return;g.setTransform(2,0,0,2,0,0);
  if(open=='wn'){const w=s.wn,r=w.run,d=r?Math.sin(Math.min(1,r/5)*3.14):0;title.textContent='Якорная лебёдка';
   g.fillStyle=lg(g,0,70,'#8fd0ee','#dff3fb');g.fillRect(0,0,300,70);g.fillStyle=lg(g,70,190,'#2a93b8','#062536');g.fillRect(0,70,300,120);el(g,150,192,170,16,'#c9a86a');for(let i=0;i<6;i++)el(g,(i*61+t/40)%300,90+i*13,7,3,'#ffffff30');
   for(const a of[30,200]){g.fillStyle=lg(g,56,74,'#b98250','#6b4020');g.fillRect(a,58,70,16)}crane(g,100,30,100,30,d*118,t);
   if(r>2.5){const y=45+d*118+12;g.fillStyle='#8a5326';g.fillRect(135,y,30,20);ln(g,'#e0b43a',3,[135,y+7,165,y+7]);el(g,150,y+10,3,3,'#ffd54a')}else{g.fillStyle='#8a5326';g.fillRect(135,165,30,20);ln(g,'#e0b43a',3,[135,172,165,172])}
   info.textContent=`Прочность ${w.dur}% · ${r?'Поднимает…':w.cd>0?`отдых ${w.cd/60|0}:${String(w.cd%60|0).padStart(2,'0')}`:w.dur?'готова':'сломана'}`;
   buttons([['⚓ Забросить',cast,r||w.cd>0||w.dur<=0],['🪵 Укрепить +10% (20)',()=>{if(s.wood>=20&&w.dur<100){s.wood-=20;w.dur=Math.min(100,w.dur+10);sfx('build');save()}},w.dur>=100||s.wood<20],['↻ Повернуть',()=>{w.dir^=1;sfx('click');save()}],['Закрыть',()=>open=null]])}
- else{title.textContent='Котёнок';g.fillStyle=lg(g,0,190,'#f7c98a','#8fc7d8');g.fillRect(0,0,300,190);for(let i=0;i<7;i++){g.fillStyle=lg(g,125,190,'#b98250','#7a4a24');g.fillRect(i*44,125,42,65)}
+ else{title.textContent=s.cat.name||'Котёнок';g.fillStyle=lg(g,0,190,'#f7c98a','#8fc7d8');g.fillRect(0,0,300,190);for(let i=0;i<7;i++){g.fillStyle=lg(g,125,190,'#b98250','#7a4a24');g.fillRect(i*44,125,42,65)}
   const pose=act=='belly'?'belly':act?'sit':s.cat.fed<30?'sit':'sleep';cat(g,145,160,3.1,pose,t,1);const w=Math.sin(t/120)*9;
   if(act=='pet')hand(178+w*2,48+Math.abs(w),-.3);if(act=='ear')hand(214+w/2,62+w/2,.9);if(act=='belly')hand(142+w*2,98,0);
   if(act=='feed'){g.save();g.translate(215,153);g.scale(Math.min(1,actT/3),1);el(g,0,0,22,9,'#9bb8c6');tri(g,'#7d9aa8',[18,0,34,-10,34,10]);el(g,-12,-2,2,2,'#111');g.restore()}
   if(act&&act!='feed')for(let i=0;i<4;i++){const k=(t/1200+i/4)%1;g.globalAlpha=1-k;g.fillStyle='#c0392b';g.font=`${12+i*2}px sans-serif`;g.fillText(i%2?'♥':'мрр',60+i*55,90-k*55);g.globalAlpha=1}
   info.textContent=`Сытость ${s.cat.fed|0}% · сырой рыбы ${s.fish}`;
-  buttons([['🐟 Покормить',()=>act_('feed'),!s.fish],['✋ Погладить',()=>act_('pet')],['👂 За ушком',()=>act_('ear')],['🐾 Пузико',()=>act_('belly')],['Закрыть',()=>open=null]])}}
+  buttons([['🐟 Покормить',()=>act_('feed'),!s.fish],['✋ Погладить',()=>act_('pet')],['👂 За ушком',()=>act_('ear')],['🐾 Пузико',()=>act_('belly')],['✏️ Имя',()=>{editName=true;nameIn.value=s.cat.name||''}],['Закрыть',()=>open=null]])}}
 const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  if(!s.wx||(s.wx.t-=dt)<=0){const se=season(),L=[['clear','clear','fog','calm'],['clear','fog','rain','rain'],['clear','snow','snow','fog'],['clear','rain','calm','fog']][se];s.wx={k:L[R()*4|0],t:180+R()*180,se};toast(SEA[se][0]+' '+SEA[se][1]+': '+WX[s.wx.k][1].toLowerCase())}
  else if(s.wx.se!=season())s.wx.t=0;
@@ -2565,7 +2571,7 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  if(s.cat){s.cat.fed=Math.max(0,s.cat.fed-dt*.05);if(actT>0&&(actT-=dt)<=0)act=null;
   if(C.st=='walk'){const i=C.tx-C.x,j=C.ty-C.y,d=Math.hypot(i,j);if(d<.06){C.st=C.next;C.t=8+R()*25}else{C.x+=i/d*dt*.9;C.y+=j/d*dt*.9;C.dir=i<0?-1:1}}else if((C.t-=dt)<=0)think();
   if(R()<dt/45)meow()}};
-const dm=drawMan;drawMan=function(t){if(s.wn)drawWinch(t);dm(t);if(s.cat){const[a,b]=catXY();cat(x,a,b,T/62,C.st,t,C.dir)}};
+const dm=drawMan;drawMan=function(t){if(s.wn)drawWinch(t);dm(t);if(s.cat){const[a,b]=catXY();cat(x,a,b,T/62,C.st,t,C.dir);if(s.cat.name){x.save();x.font='bold 10px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.fillStyle='#fff';x.strokeText(s.cat.name,a,b-T*.75);x.fillText(s.cat.name,a,b-T*.75);x.restore()}}};
 const dr=draw;draw=function(t){dr(t);if(!s.light){sky_(t);if(s.cp&&!s.cat){drawPile(t);if(cam>0){const m=x.getTransform(),[pa,pb]=pile(),e=Math.max(0,Math.min(1,(4.5-cam)/1.2,cam/.8)),k=1+e,W2=c.width,H2=c.height,
  cx=W2/2+(m.a*pa+m.e-W2/2)*e,cy=H2/2+(m.d*pb+m.f-H2/2)*e,sx=Math.max(0,Math.min(W2-W2/k,cx-W2/k/2)),sy=Math.max(0,Math.min(H2-H2/k,cy-H2/k/2));
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,sx,sy,W2/k,H2/k,0,0,W2,H2);x.restore()}}}grab.style.display=s.cp&&!s.cat&&!paused?'block':'none';grab.style.bottom=$('bar').offsetHeight+24+'px';
