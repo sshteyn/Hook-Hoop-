@@ -2178,11 +2178,11 @@ const FART='<svg viewBox="0 0 300 160" width="100%" style="background:#fff;borde
  +[0,1,2].map(i=>`<text font-size="18" text-anchor="middle">🪵<animateMotion path="M12 110H100L140 128" dur="3s" begin="-${i}s" repeatCount="indefinite"/></text><circle r="6" fill="#a0522d"><animateMotion path="M20 8L95 20V75L130 100" dur="3s" begin="-${i+.5}s" repeatCount="indefinite"/></circle>`).join('')
  +'<path d="M204 108l5-10h22l5 10Z" fill="#b0bec5" stroke="#555d63"><animateMotion path="M0 0H56" dur="3s" repeatCount="indefinite"/></path><circle cx="184" r="6" fill="#cfd5d9"><animate attributeName="cy" values="14;-6" dur="1.5s" repeatCount="indefinite"/></circle></svg>';
 function openFurn(){station='furn';const el=$('st');el.style.display='block';sfx('build');hiss(700,.2,.8,'lowpass');
- el.innerHTML=`<h3>Плавильная печь</h3><div id="art" style="position:relative;height:auto">${FART}<span id="of" class="fl" style="position:absolute;left:42%;bottom:14%">🔥</span></div><div class="slots"><div>🟤 <b id="fo"></b><small>руда</small></div><div>🪵 <b id="fw"></b><small>дрова</small></div><div>🔩 <b id="fi"></b><small>железо</small></div></div><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start">Закинуть руду и дрова</button><button id="more">🪵 Подбросить дрова</button><button id="m10">🪵🪵 Подбросить 10 дров</button><button id="x">Закрыть</button>`;
- $('start').onclick=()=>{const q=need();if(s.melt>0||(s.ore||0)<q.n||s.wood<q.w)return;s.ore-=q.n;s.wood-=q.w;s.melt=s.meltT=q.t;s.meltN=q.n;s.meltB=0;hiss(800,.25,1.5,'lowpass');tone(90,60,.3,.2,'square');save()};$('more').onclick=()=>{if(s.melt>0&&s.wood&&(s.meltB||0)<10){s.wood--;s.meltB=(s.meltB||0)+1;sfx('chop');save();tickSt()}};$('m10').onclick=()=>{if(s.melt>0)wood10(s,'meltB')};$('x').onclick=closeSt;tickSt()}
+ el.innerHTML=`<h3>Плавильная печь</h3><div id="art" style="position:relative;height:auto">${FART}<span id="of" class="fl" style="position:absolute;left:42%;bottom:14%">🔥</span></div><div class="slots"><div>🟤 <b id="fo"></b><small>руда</small></div><div>🪵 <b id="fw"></b><small>дрова</small></div><div>🔩 <b id="fi"></b><small>железо</small></div></div><button id="chip"></button><div class="prog"><i id="pb"></i></div><p id="pt"></p><button id="start">Закинуть руду и дрова</button><button id="more">🪵 Подбросить дрова</button><button id="m10">🪵🪵 Подбросить 10 дров</button><button id="x">Закрыть</button>`;
+ $('start').onclick=()=>{const q=need();if(s.melt>0||(s.ore||0)<q.n||s.wood<q.w)return;s.ore-=q.n;s.wood-=q.w;s.melt=s.meltT=q.t;s.meltN=q.n;s.meltB=0;hiss(800,.25,1.5,'lowpass');tone(90,60,.3,.2,'square');save()};$('more').onclick=()=>{if(s.melt>0&&s.wood&&(s.meltB||0)<10){s.wood--;s.meltB=(s.meltB||0)+1;sfx('chop');save();tickSt()}};$('m10').onclick=()=>{if(s.melt>0)wood10(s,'meltB')};$('chip').onclick=()=>{craftOre();tickSt()};$('x').onclick=closeSt;tickSt()}
 window.openFurn=openFurn;
 const tk=tickSt;tickSt=function(){if(station!='furn')return tk();const q=need(),on=s.melt>0,p=on?100-s.melt/s.meltT*100|0:0,set=(i,v)=>{if($(i).textContent!==String(v))$(i).textContent=v};
- $('more').disabled=$('m10').disabled=!on||!s.wood||(s.meltB||0)>=10;$('of').style.display=on?'':'none';$('of').style.fontSize=24+(s.meltB||0)*4+'px';set('fo',(s.ore||0)+'/'+q.n);set('fw',s.wood+'/'+q.w);set('fi',s.iron||0);$('pb').style.width=p+'%';set('pt',on?`Плавка: ${p}%`:`${q.n} руда + ${q.w} дров = ${q.n} железо`);$('start').disabled=on||(s.ore||0)<q.n||s.wood<q.w;$('art').firstChild[on?'unpauseAnimations':'pauseAnimations']()};
+ $('more').disabled=$('m10').disabled=!on||!s.wood||(s.meltB||0)>=10;$('of').style.display=on?'':'none';$('of').style.fontSize=24+(s.meltB||0)*4+'px';set('fo',(s.ore||0)+'/'+q.n);set('fw',s.wood+'/'+q.w);set('fi',s.iron||0);const cb=$('chip');if(cb){const h=CHIP+` Кусочки ${s.chip||0}/10 → 1 руда`;if(cb.dataset.n!=String(s.chip||0)){cb.dataset.n=s.chip||0;cb.innerHTML=h}cb.disabled=(s.chip||0)<10}$('pb').style.width=p+'%';set('pt',on?`Плавка: ${p}%`:`${q.n} руда + ${q.w} дров = ${q.n} железо`);$('start').disabled=on||(s.ore||0)<q.n||s.wood<q.w;$('art').firstChild[on?'unpauseAnimations':'pauseAnimations']()};
 /* пауза: магазин кораблей */
 const first=SV.length;SV.push(['#f4ead5','#6b3d1e','#c0392b',2,2],['#111118','#0d0d12','#e8e8e8',3,0],['#b3202a','#3b1d12','#ffd02e',3,1],['#d9a520','#5a2a0a','#1f6fd0',2,3],['#1f8a8a','#123a4a','#ffe066',3,2],['#eef6ff','#28527a','#8ad1ff',1,4],['#5b2a86','#1a1030','#7be0ad',3,3],['#2f7d32','#4a3010','#ff7a3d',1,3],['#e86a92','#4a1f35','#ffffff',2,1],['#5c6670','#2a2f36','#ff4d4d',3,4]);
 const NAMES=['Белая гагара','Чёрный филин','Алая неясыть','Золотой сыч','Бирюзовая сова','Ледяная сова','Колдунья','Лесной филин','Розовая заря','Стальной коготь'];
@@ -2501,6 +2501,9 @@ function crane(c_,a,b,w,h,drop,t){const m=a+w/2;for(const p of[a+5,a+w-5]){ln(c_
 function hole(c_,a,b,w,h,t){c_.fillStyle=lg(c_,b,b+h,'#0b4560','#1f84ac');c_.fillRect(a+2,b+2,w-4,h-4);for(let i=0;i<4;i++){const y=b+8+i*(h-14)/4;ln(c_,'#bfeeff66',1.2,[a+7+Math.sin(t/300+i)*3,y,a+w*.4,y-2,a+w-9,y+1])}c_.strokeStyle='#4a2a12';c_.lineWidth=4;c_.strokeRect(a+2,b+2,w-4,h-4)}
 function drawWinch(t){const[p,q]=WN(),[a,b]=pos([Math.min(p[0],q[0]),Math.min(p[1],q[1])]),w=p[0]!=q[0]?T*2:T,h=p[1]!=q[1]?T*2:T,r=s.wn.run;hole(x,a,b,w,h,t);crane(x,a,b,w,h,r?Math.sin(r/5*3.14)*T*.35:0,t)}
 window.winchHit=p=>!!s.wn&&WN().some(q=>{const[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T});
+const dredge=w=>{if(!w.dg){const T0=300*[1,.75,.5][s.winchLv||0];w.dg={t:T0,all:T0};sfx('cast');save();return}
+ if(w.dg.t>0)return;const I_=(a,b)=>a+Math.random()*(b-a+1)|0,pl=I_(15,60),ch=Math.random()<.2?I_(1,2):0,dt_=Math.random()<.3?I_(1,2):0;
+ s.plastic+=pl;s.chip=(s.chip||0)+ch;s.dirt=(s.dirt||0)+dt_;w.dg=null;sfx('done');toast(`🪣 Со дна: пластик +${pl}${ch?`, кусочки железа +${ch}`:''}${dt_?`, земля +${dt_}`:''}`);save()};
 function cast(){const w=s.wn;if(w.run||w.cd>0||w.dur<=0)return;w.run=.01;sfx('cast');snd_(180,90,1.2,.08,'square')}
 /* кот на плоту */
 const C={x:0,y:0,tx:0,ty:0,st:'sit',t:3,dir:1};
@@ -2570,7 +2573,12 @@ function win(t){box.style.display=open&&!paused&&!s.light?'block':'none';nameRow
   for(const a of[30,200]){g.fillStyle=lg(g,56,74,'#b98250','#6b4020');g.fillRect(a,58,70,16)}crane(g,100,30,100,30,d*118,t);
   if(r>2.5){const y=45+d*118+12;g.fillStyle='#8a5326';g.fillRect(135,y,30,20);ln(g,'#e0b43a',3,[135,y+7,165,y+7]);el(g,150,y+10,3,3,'#ffd54a')}else{g.fillStyle='#8a5326';g.fillRect(135,165,30,20);ln(g,'#e0b43a',3,[135,172,165,172])}
   info.textContent=`Прочность ${w.dur}% · ${r?'Поднимает…':w.cd>0?`отдых ${w.cd/60|0}:${String(w.cd%60|0).padStart(2,'0')}`:w.dur?'готова':'сломана'}`;
-  buttons([['⚓ Забросить',cast,r||w.cd>0||w.dur<=0],['🪵 Укрепить +10% (20)',()=>{if(s.wood>=20&&w.dur<100){s.wood-=20;w.dur=Math.min(100,w.dur+10);sfx('build');save()}},w.dur>=100||s.wood<20],['↻ Повернуть',()=>{w.dir^=1;sfx('click');save()}],['Закрыть',()=>open=null]])}
+  if(w.dg){const k=w.dg.t>0?Math.sin(t/900):0,u=150+k*95,v=w.dg.t>0?152+Math.sin(t/130)*3:60;g.fillStyle='#1d5f86';g.fillRect(0,0,300,190);g.fillStyle='#c9a465';g.fillRect(0,165,300,25);
+  for(let i=0;i<9;i++){g.fillStyle=['#9bd0e8','#8d6e63','#9aa0a6'][i%3];g.fillRect(14+i*33,168+i%2*8,9,6)}
+  g.strokeStyle='#ddd';g.lineWidth=3;g.setLineDash([6,4]);g.beginPath();g.moveTo(150,0);g.lineTo(u,v-22);g.stroke();g.setLineDash([]);
+  g.fillStyle='#8a5a2b';g.beginPath();g.moveTo(u-28,v-18);g.lineTo(u+28,v-18);g.lineTo(u+18,v+14);g.lineTo(u-18,v+14);g.fill();g.fillStyle='#5d6066';g.fillRect(u-30,v-23,60,7);for(let i=-2;i<3;i++)g.fillRect(u+i*9-2,v+14,4,7);
+  for(let i=0;i<6;i++){const q=(t/1100+i/6)%1;g.fillStyle=`rgba(255,255,255,${.6-q*.6})`;g.beginPath();g.arc(u-20+i*8,v-24-q*70,2+i%3,0,7);g.fill()}}
+  buttons([['⚓ Крюк',cast,r||w.cd>0||w.dur<=0||!!w.dg],[w.dg?(w.dg.t>0?`🪣 Ковш ${Math.ceil(w.dg.t/60)} мин`:'🧺 Поднять ковш'):'🪣 Ковш (дно)',()=>dredge(w),w.dg?w.dg.t>0:(!!w.run||w.dur<=0)],['🪵 Укрепить +10% (20)',()=>{if(s.wood>=20&&w.dur<100){s.wood-=20;w.dur=Math.min(100,w.dur+10);sfx('build');save()}},w.dur>=100||s.wood<20],['↻ Повернуть',()=>{w.dir^=1;sfx('click');save()}],['Закрыть',()=>open=null]])}
  else{title.textContent=s.cat.name||'Котёнок';g.fillStyle=lg(g,0,190,'#f7c98a','#8fc7d8');g.fillRect(0,0,300,190);for(let i=0;i<7;i++){g.fillStyle=lg(g,125,190,'#b98250','#7a4a24');g.fillRect(i*44,125,42,65)}
   const pose=act=='belly'?'belly':act?'sit':s.cat.fed<30?'sit':'sleep';cat(g,145,160,3.1,pose,t,1);const w=Math.sin(t/120)*9;
   if(act=='pet')hand(178+w*2,48+Math.abs(w),-.3);if(act=='ear')hand(214+w/2,62+w/2,.9);if(act=='belly')hand(142+w*2,98,0);
@@ -2583,13 +2591,14 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  else if(s.wx.se!=season())s.wx.t=0;
  if(season()==2)s.warm=Math.max(0,s.warm-dt*(s.wx.k=='snow'?.6:.35));
  if(fishing&&!fishing.wx){fishing.wx=1;fishing.wait*={rain:.7,fog:1.15,calm:1.5,snow:1.3,clear:1}[s.wx.k]}
+ if(s.wn&&s.wn.dg&&s.wn.dg.t>0&&(s.wn.dg.t-=dt)<=0){s.wn.dg.t=0;sfx('horn');toast('🪣 Ковш прочесал дно — подними его!');save()}
  const w=s.wn;if(w){if(w.cd>0)w.cd=Math.max(0,w.cd-dt);if(w.run){w.run+=dt;if(Math.random()<dt*7)snd_(900,700,.03,.07,'square');if(w.run>=5){w.run=0;w.cd=600*[1,.75,.5][s.winchLv||0];w.dur=Math.max(0,w.dur-(5+(Math.random()*21|0)));const coins=10+(R()*41|0),pl=5+(R()*16|0);s.coins+=coins;s.plastic+=pl;sfx('coin');toast(`🏴‍☠️ Клад! 🪙 +${coins}  🧴 +${pl}`);save()}}}
  if(!s.cat&&!s.cp&&day()>7){if(!s.catAt)s.catAt=s.clock+R()*600;if(s.clock>=s.catAt){s.cp=1;meowT=0;camera()}}
  if(s.cp&&!s.cat){if((meowT-=dt)<=0){meowT=4;meow()}if(cam>0)cam-=dt}
  if(s.cat){s.cat.fed=Math.max(0,s.cat.fed-dt*.05);if(actT>0&&(actT-=dt)<=0)act=null;
   if(C.st=='walk'){const i=C.tx-C.x,j=C.ty-C.y,d=Math.hypot(i,j);if(d<.06){C.st=C.next;C.t=8+R()*25}else{C.x+=i/d*dt*(C.mouse?2.4:.9);C.y+=j/d*dt*(C.mouse?2.4:.9);C.dir=i<0?-1:1}}else if((C.t-=dt)<=0)think();
   if(R()<dt/45)meow()}};
-const dm=drawMan;drawMan=function(t){if(s.wn&&!s.light)drawWinch(t);dm(t);if(s.cat&&!s.light){const[a,b]=catXY();cat(x,a,b,T/55,C.st,t,C.dir);if(C.mouse&&C.st=='walk'){const m=W/2+(C.tx-1)*T,n_=H/2+(C.ty-1)*T+Math.sin(t/60)*2;x.fillStyle='#8b8790';x.beginPath();x.ellipse(m,n_,6,3.5,0,0,7);x.fill();x.strokeStyle='#d99';x.beginPath();x.moveTo(m-C.dir*5,n_);x.lineTo(m-C.dir*13,n_+Math.sin(t/50)*3);x.stroke()}if(s.cat.name){x.save();x.font='bold 10px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.fillStyle='#fff';x.strokeText(s.cat.name,a,b-T*.75);x.fillText(s.cat.name,a,b-T*.75);x.restore()}}};
+const dm=drawMan;drawMan=function(t){if(s.wn&&!s.light){drawWinch(t);const d=s.wn.dg;if(d){const[a,b]=stationPos(43),p=(t/900)%1;x.strokeStyle=`rgba(255,255,255,${.7-p*.7})`;x.lineWidth=2;x.beginPath();x.ellipse(a,b+4,6+p*16,3+p*8,0,0,7);x.stroke();x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText(d.t>0?'🪣 '+Math.ceil(d.t)+' с':'🧺 готово',a,b-22)}}dm(t);if(s.cat&&!s.light){const[a,b]=catXY();cat(x,a,b,T/55,C.st,t,C.dir);if(C.mouse&&C.st=='walk'){const m=W/2+(C.tx-1)*T,n_=H/2+(C.ty-1)*T+Math.sin(t/60)*2;x.fillStyle='#8b8790';x.beginPath();x.ellipse(m,n_,6,3.5,0,0,7);x.fill();x.strokeStyle='#d99';x.beginPath();x.moveTo(m-C.dir*5,n_);x.lineTo(m-C.dir*13,n_+Math.sin(t/50)*3);x.stroke()}if(s.cat.name){x.save();x.font='bold 10px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.fillStyle='#fff';x.strokeText(s.cat.name,a,b-T*.75);x.fillText(s.cat.name,a,b-T*.75);x.restore()}}};
 const dr=draw;draw=function(t){dr(t);if(!s.light){sky_(t);if(s.cp&&!s.cat){drawPile(t);if(cam>0){const m=x.getTransform(),[pa,pb]=pile(),e=Math.max(0,Math.min(1,(4.5-cam)/1.2,cam/.8)),k=1+e,W2=c.width,H2=c.height,
  cx=W2/2+(m.a*pa+m.e-W2/2)*e,cy=H2/2+(m.d*pb+m.f-H2/2)*e,sx=Math.max(0,Math.min(W2-W2/k,cx-W2/k/2)),sy=Math.max(0,Math.min(H2-H2/k,cy-H2/k/2));
  x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(c,sx,sy,W2/k,H2/k,0,0,W2,H2);x.restore()}}}grab.style.display=s.cp&&!s.cat&&!paused?'block':'none';grab.style.bottom=$('bar').offsetHeight+24+'px';
@@ -2664,6 +2673,14 @@ const pirIsle=window.pirIsle=(a,b,t)=>{
  poly('#9696a0',[a-44,b+14,a-36,b+5,a-28,b+15])};
 const di=drawIsle;drawIsle=function(t){if(!on()||isle.oil)return di(t);pirIsle(isle.x,isle.y,t)};
 const d0=draw;let was;draw=function(t){const o=on();if(o!==was){was=o;c.style.filter=o?'saturate(1.3) brightness(1.05)':''}d0(t)};
+})();
+</script>
+<script>
+(()=>{window.CHIP='<svg width="20" height="20" viewBox="0 0 20 20" style="vertical-align:-4px"><path d="M3 13L6 5l7-2 4 7-4 7H7z" fill="#7d6a63"/><path d="M6 5l7-2-2 6-5 2z" fill="#b08a78"/><circle cx="13" cy="11" r="2" fill="#e08a4a"/></svg>';
+window.craftOre=()=>{if((s.chip||0)<10)return;s.chip-=10;s.ore=(s.ore||0)+1;sfx('build');toast('🟤 Железная руда +1');save()};
+const add=(html,off,fn)=>{const go=$('go');if(!go)return;const b=document.createElement('button');b.innerHTML=html;b.disabled=off;b.onclick=fn;go.before(b)};
+const oc=openCraft;openCraft=function(){oc();add(CHIP+` Собрать руду из кусочков (${s.chip||0}/10)`,(s.chip||0)<10,()=>{craftOre();openCraft()})};
+const os=openShop;openShop=function(...a){os(...a);const n=s.potato||0;add(`🥔 Продать 1 картошку → 10 опыта (есть ${n})`,!n,()=>{s.potato--;s.xp+=10;sfx('coin');toast('🥔 → ⭐ +10 опыта');save();openShop(...a)})};
 })();
 </script>
 </body></html>
