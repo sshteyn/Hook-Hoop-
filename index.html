@@ -130,7 +130,7 @@ const fresh=()=>({wood:4,plastic:2,leaf:3,fish:0,coins:0,food:100,water:100,rod:
 let s=fresh();try{s=Object.assign(s,JSON.parse(localStorage.getItem('raft1')))}catch(e){}
 if(s.fish&&!s.kg)s.kg=s.fish;
 let catchAnim=null,trader=null,traderT=35,flash=0;
-const stationPos=i=>{if(i==30&&s.gl&&s.gl.cells){const[a,b]=pos(s.gl.cells[0]);return[a+T/2,b+T/2]}if(i==20&&!(s.mv&&s.mv[20])&&window.furnDef)return window.furnDef();const m=i>20?((s.barrels||[])[i-21]||{}).t:s.mv&&s.mv[i],t=m&&s.tiles.find(q=>q[0]==m[0]&&q[1]==m[1])||s.tiles[i]||s.tiles[0],[a,b]=pos(t);return[a+T/2,b+T/2]};
+const stationPos=i=>{if(i==30&&s.gl&&s.gl.cells){const[a,b]=pos(s.gl.cells[0]);return[a+T/2,b+T/2]}if(i==20&&!(s.mv&&s.mv[20])&&window.furnDef)return window.furnDef();const m=i>20&&i<30?((s.barrels||[])[i-21]||{}).t:s.mv&&s.mv[i],t=m&&s.tiles.find(q=>q[0]==m[0]&&q[1]==m[1])||s.tiles[i]||s.tiles[0],[a,b]=pos(t);return[a+T/2,b+T/2]};
 let Z=1,W,H,T=44,items=[],hook=null,isle=null,shark={t:40,at:null,hp:0},fishing=null,msg='Нажми на мусор в воде, чтобы закинуть крюк',next=75,spawn=0,paused=false,last=0,anchor=false,cool=0;
 const gain=(x,p)=>{s.xp+=x;s.earned+=x;s.score+=p;s.best=Math.max(s.best,s.score)};
 function size(){for(const[k,d]of[['snd',8],['pause',52]])$(k).style.top=$('top').offsetHeight+d+'px';$('joy').style.bottom=$('bar').offsetHeight+10+'px';const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width/Z;H=r.height/Z;c.width=r.width*d;c.height=r.height*d;x.setTransform(d*Z,0,0,d*Z,0,0)}
@@ -1170,7 +1170,7 @@ const SV=window.SV=[['#4b3b6b','#2b2140','#c0392b',1,0],['#233a5e','#3a2416','#f
 const KV=[['#14532d','#4caf50','#ffd54a',6,0],['#0f4a2e','#7bc043','#ff6b4a',7,2],['#1b5e20','#2e9e5b','#e8ff5a',5,0],['#184d35','#8bc34a','#ffffff',8,0],['#0b3d20','#3ddc84','#ff3b3b',6,4],['#23512a','#66bb6a','#ffae00',7,0],['#0d4f3c','#43a047','#b6ff3b',5,2],['#2a5d1e','#1f8a4c','#7ffcff',8,3],['#103b29','#9ccc65','#ff8a00',6,2],['#1e4620','#00a86b','#ff57c1',7,1]];
 
 /* перестановка и новые постройки */
-const things=()=>[[s.fire,0],[s.still,1],[s.oilSt,2],[s.gen,3],[s.lamp,4],...(s.beds||[]).map((g,i)=>[1,5+i]),[s.furn,20],...(s.barrels||[]).map((g,i)=>[1,21+i]),[s.gl&&!s.gl.stored,30]].filter(q=>q[0]).map(q=>q[1]);
+const things=()=>[[s.fire,0],[s.still,1],[s.oilSt,2],[s.gen,3],[s.lamp,4],...(s.beds||[]).map((g,i)=>[1,5+i]),[s.furn,20],...(s.barrels||[]).map((g,i)=>[1,21+i]),[s.gl&&!s.gl.stored,30],[s.cr,40],[s.wt,41],[s.tp,42]].filter(q=>q[0]).map(q=>q[1]);
 const mv=document.createElement('button');mv.style.cssText='position:fixed;right:8px;font-size:12px;display:none;z-index:1';document.body.appendChild(mv);
 let sel=null,hold=null;
 c.addEventListener('pointerdown',e=>{clearTimeout(hold);if(paused||s.light||move!==null)return;sel=null;const p=P(e),i=things().find(i=>near(p,...stationPos(i),24));if(i===undefined)return;
@@ -1398,13 +1398,13 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMoving()){cons
  tap(e)};
 
 /* еда */
-$('eat').onclick=()=>{if(paused)return;const L=[['fish',0,'Сырая рыба',s.fish,20,-5],['fish',1,'Жареная рыба',s.cooked,60,10],['potato',0,'Сырая картошка',s.potato,10,0],['potato',1,'Жареная картошка',s.baked,40,5],['meat',1,'Жареная чайка',s.cmeat,70,12],['shark',1,'Жареная акула',s.cshark,100,25]].filter(i=>i[3]>0);
+$('eat').onclick=()=>{if(paused)return;const L=[['fish',0,'Сырая рыба',s.fish,20,-5],['fish',1,'Жареная рыба',s.cooked,60,10],['potato',0,'Сырая картошка',s.potato,10,0],['potato',1,'Жареная картошка',s.baked,40,5],['meat',1,'Жареная чайка',s.cmeat,70,12],['shark',1,'Жареная акула',s.cshark,100,25],['crab',1,'Жареный краб',s.ccrab,60,15]].filter(i=>i[3]>0);
  const el=panel(`<h2>Что съесть?</h2>${L.length?'':'<p>Еды пока нет. Поймай рыбу!</p>'}<div><div class="food">${L.map(([k,c,n,q,f,h],i)=>`<button data-e="${i}" style="animation-delay:${i*.08}s">${food(k,c)}<b>×${q}</b><br>${n}<br><small>🍗+${f}${h?' ❤️'+(h>0?'+':'')+h:''}</small></button>`).join('')}</div><button id="go">Закрыть</button></div>`);
- el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[k,c,n,,f,h]=L[b.dataset.e];if(k=='fish'&&!c)takeFish();else s[k=='fish'?'cooked':k=='potato'?(c?'baked':'potato'):k=='meat'?'cmeat':'cshark']--;s.food=Math.min(100,s.food+f);s.hp=Math.min(100,s.hp+h);sfx('eat');msg=n+': съедено';b.classList.add('gone');setTimeout(close,450)});$('go').onclick=close};
+ el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[k,c,n,,f,h]=L[b.dataset.e];if(k=='fish'&&!c)takeFish();else s[k=='fish'?'cooked':k=='potato'?(c?'baked':'potato'):k=='meat'?'cmeat':k=='crab'?'ccrab':'cshark']--;s.food=Math.min(100,s.food+f);s.hp=Math.min(100,s.hp+h);sfx('eat');msg=n+': съедено';b.classList.add('gone');setTimeout(close,450)});$('go').onclick=close};
 
 /* костёр */
-const pan=()=>s.pan||(s.pan=[]),slots=()=>s.fire2?2:1,ICON={fish:'🐟',potato:'🥔',meat:'🍗',shark:'🦈'};
-const DISH={fish:['fish','Рыба','cooked',0],potato:['potato','Картошка','baked',0],meat:['meat','Мясо чайки','cmeat',2],shark:['sharks','Акула','cshark',3]};
+const pan=()=>s.pan||(s.pan=[]),slots=()=>s.fire2?2:1,ICON={fish:'🐟',potato:'🥔',meat:'🍗',shark:'🦈',crab:'🦀'};
+const DISH={fish:['fish','Рыба','cooked',0],potato:['potato','Картошка','baked',0],meat:['meat','Мясо чайки','cmeat',2],shark:['sharks','Акула','cshark',3],crab:['crab','Краб','ccrab',2]};
 const per=k=>k!='shark'&&s.fireLv>=1?2:1;
 function cook(k){const f=DISH[k][0],n=Math.min(per(k),s[f]||0);if(pan().length>=slots()||!s.wood||!n||(s.fireLv||0)<DISH[k][3])return;s.wood--;if(k=='fish')for(let i=0;i<n;i++)takeFish();else s[f]-=n;pan().push({k,n,p:0});sfx('build');nz(500,1800,.5,.12);save();tickSt()}
 window.wood10=(o,key)=>{const n=Math.min(s.wood,10-(o[key]||0));if(n<=0)return;s.wood-=n;o[key]=(o[key]||0)+n;sfx('chop');nz(120,500,.6,.3,'sawtooth');msg='Дров подброшено: '+n;save();tickSt()};
@@ -1779,7 +1779,7 @@ let power=0,rain=0,flash_=0,wind=0,was=0;
 function storm(){const d=Math.floor((s.clock||0)/1800),c=(s.clock||0)%1800;
  if(!s.storm||s.storm.d!=d){const start=1350+Math.random()*100;s.storm={d,on:Math.random()<.4,start,len:Math.min(1795-start,250+Math.random()*100)}}
  const S=s.storm,k=c-S.start;if(!S.on||s.light||k<0||k>S.len)return 0;const q=Math.max(0,Math.min(1,k/90,(S.len-k)/90));return q*q*(3-2*q)};window.storm=storm
-const up=update;update=function(dt){up(dt);if(paused)return;power=storm();if(power&&!was)msg='🌩 Начинается шторм…';if(!power&&was)msg='Шторм утих';was=power>0;
+const up=update;update=function(dt){up(dt);if(paused)return;power=window.stormPow=storm();if(power&&!was)msg='🌩 Начинается шторм…';if(!power&&was)msg='Шторм утих';was=power>0;
  if(power){if((wind-=dt)<0){wind=.9;snd(90+Math.random()*60,60,1.1,.12*power,'sawtooth')}
   if(power>.5&&Math.random()<dt*.18){flash_=1;snd(80,28,1.4,.5*power,'sawtooth',.35)}}flash_=Math.max(0,flash_-dt*3)};
 const dr=draw;draw=function(t){dr(t);
@@ -1828,16 +1828,26 @@ const stop=document.createElement('button');stop.textContent='✅ Закончи
 undo.onclick=()=>{const a=hist.pop();if(!a){msg='Отменять нечего';return}if(a.m=='raft'){const i=s.tiles.findIndex(q=>q.join()==a.k[0]);if(i>=0)s.tiles.splice(i,1)}else for(const k of a.k)delete s[a.m][k];s.wood+=a.p;snd(500,200,.2,.09,'triangle');msg='Отменено, дерево вернулось: '+a.p;save()};
 stop.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:9;display:none';document.body.appendChild(stop);
 stop.onclick=()=>{mode=from=null;stop.style.display=undo.style.display='none'};
-function wall(u,v,k,col){const[a,b]=pos([u,v]),[i,j,l,m]=DIR[k],x1=a+i*T,y1=b+j*T,x2=a+l*T,y2=b+m*T,h=T*.35;
- poly(col,[x1,y1,x2,y2,x2,y2-h,x1,y1-h]);seg('#5a3416',j==m?3:6,x1,y1-h,x2,y2-h)}
-function tile(u,v,col,roof){const[a,b]=pos([u,v]),d=roof?T*.35:0;x.fillStyle=col;x.fillRect(a,b-d,T,T);x.strokeStyle='#5a3416';x.lineWidth=1;for(let i=0;i<T;i+=T/4)x.strokeRect(a,b-d+i,T,T/4)}
+const WH=()=>T*.95;
+function wall(u,v,k,col){const[a,b]=pos([u,v]),[i,j,l,m]=DIR[k],x1=a+i*T,y1=b+j*T,x2=a+l*T,y2=b+m*T,h=WH();
+ if(j==m){x.fillStyle=col;x.fillRect(x1,y1-h,T,h);for(let n=1;n<4;n++)seg('#5a3416',1,x1+n*T/4,y1-h,x1+n*T/4,y1);seg('#5a3416',3,x1,y1-h*.5,x2,y1-h*.5);seg('#5a3416',5,x1,y1-h,x2,y1-h)}
+ else{x.fillStyle=col;x.fillRect(x1-4,y1-h,8,y2-y1+h);seg('#5a3416',8,x1,y1-h,x1,y2-h);seg('#5a3416',1,x1,y2-h,x1,y2)}}
+function tile(u,v,col,roof){const[a,b]=pos([u,v]),d=roof?WH():0;x.fillStyle=col;x.fillRect(a,b-d,T,T);x.strokeStyle='#5a3416';x.lineWidth=1;for(let i=0;i<T;i+=T/4)x.strokeRect(a,b-d+i,T,T/4)}
+const each=(o,f)=>Object.keys(o).forEach(k=>{const[u,v,d]=k.split(',');if(has(+u,+v))f(+u,+v,d)});
+const man=()=>[W/2+(hu-1)*T,H/2+(hv-1)*T];
+const base=(u,v,d)=>pos([u,v])[1]+(d=='t'?0:T);
+/* пол и задние стены рисуются под героем */
+const dm=drawMan;drawMan=function(t){const py=man()[1];each(s.floor,(u,v)=>tile(u,v,'#b9783d99'));each(s.walls,(u,v,d)=>{if(base(u,v,d)<=py+12)wall(u,v,d,'#a8692f')});dm(t)};
 const dh=drawHaul;drawHaul=function(t){
  const each=(o,f)=>Object.keys(o).forEach(k=>{const[u,v,d]=k.split(',');if(has(+u,+v))f(+u,+v,d)});
- const me=[Math.floor(hu),Math.floor(hv)];
- each(s.floor,(u,v)=>tile(u,v,'#b9783d99'));
- each(s.walls,(u,v,d)=>{x.globalAlpha=u==me[0]&&v==me[1]?.35:1;wall(u,v,d,'#a8692f');x.globalAlpha=1});
- /* крыша прозрачна, когда герой под ней */
- x.globalAlpha=s.roof[me.join()]?.22:.96;each(s.roof,(u,v)=>tile(u,v,'#8a4f24',1));x.globalAlpha=1;
+ const me=[Math.floor(hu),Math.floor(hv)],[px,py]=man();
+ /* передние стены: прозрачны, если закрывают героя */
+ each(s.walls,(u,v,d)=>{const y=base(u,v,d);if(y<=py+12)return;const a=pos([u,v])[0]+(d=='r'?T:0),w=d=='l'||d=='r'?0:T;
+  x.globalAlpha=px>a-14&&px<a+w+14&&y-WH()-(w?0:T)<py+18?.35:1;wall(u,v,d,'#a8692f');x.globalAlpha=1});
+ /* крыша просвечивает: герой на клетке крыши или пола, или крыша его закрывает */
+ let under=!!(s.roof[me.join()]||s.floor[me.join()]);
+ each(s.roof,(u,v)=>{const[a,b]=pos([u,v]),y=b-WH();if(px+13>a&&px-13<a+T&&py+18>y&&py-26<y+T)under=true});
+ x.globalAlpha=under?.22:.96;each(s.roof,(u,v)=>tile(u,v,'#8a4f24',1));x.globalAlpha=1;
  if(mode=='raft'){const seen={};for(const[u,v]of s.tiles)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=[u+i,v+j];if(free(...k)&&!seen[k]){seen[k]=1;const[a,b]=pos(k);x.fillStyle=`rgba(125,255,138,${.3+Math.sin(t/200)*.15})`;x.fillRect(a+2,b+2,T-4,T-4)}}}
  if(from&&mode!='raft'){x.globalAlpha=.5+Math.sin(t/150)*.2;for(const[u,v,d]of plan())mode=='wall'?wall(u,v,d,'#7dff8a'):tile(u,v,'#7dff8a',mode=='roof');x.globalAlpha=1}
  dh(t)};
@@ -1862,7 +1872,7 @@ const up=update;update=function(dt){up(dt);if(s.sea&&s.still&&!s.cup&&s.dist<0&&
 /* Чайки, мясная приманка, остров рыбака */
 (()=>{
 const FISH=[['Окунь','#7cc04a'],['Тунец','#4a8fe0'],['Лосось','#f08a6a'],['Дорадо','#f2c230']];
-let gt=300,gull=null,qt=60,q=null,fly=[];
+let gt=150,gull=null,qt=60,q=null,fly=[];
 const W8='#a8692f';
 function txt(t,a,b){x.font='bold 12px sans-serif';x.textAlign='center';x.lineWidth=3;x.strokeStyle='#3a210d';x.strokeText(t,a,b);x.fillStyle='#fff';x.fillText(t,a,b)}
 function fish(a,b,col){oval(a,b,11,6,col);poly(col,[a+9,b,a+18,b-7,a+18,b+7]);circle(a-5,b-1,1.5,'#222')}
@@ -1892,7 +1902,7 @@ window.demo={isle(){q={t:99,f:1,in:1};0},catch(){anchor=true;fishing={bite:9};$(
 /* Живая чайка, бросок приманки, выход на берег */
 (()=>{
 const R=Math.random;
-let gt=300,g=null,fr=null,toss=null,isl=2400,near=0,A=null,fishT=null;
+let gt=150,g=null,fr=null,toss=null,isl=2400,near=0,A=null,fishT=null;
 const box=document.createElement('div');document.body.appendChild(box);
 const btn=(t,pos,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='position:fixed;display:none;z-index:4;'+pos;b.onclick=f;box.appendChild(b);return b};
 const css=document.createElement('style');css.textContent='body.ashore>button,body.ashore #bar button:not(#eat):not(#drink):not(#fish):not(#craft){display:none!important}#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}';document.head.appendChild(css);
@@ -1910,7 +1920,7 @@ function gullDraw(t){const{x:a,y:b,st,dir}=g,fly=st=='fly'||st=='away',w=fly?Mat
  poly('#ffc928',[hxx-4,hy2-1,hxx-13,hy2+2,hxx-4,hy2+3]);circle(hxx-10,hy2+2,1.2,'#d8341f');circle(hxx-2,hy2-2,1.7,'#f2c200');circle(hxx-2,hy2-2,.9,'#111');x.restore();
  if(st=='eat')for(let i=0;i<4;i++)circle(a-dir*18+Math.sin(t/90+i*2)*7,b+9-Math.abs(Math.sin(t/130+i))*7,1.6,'#e0b060')}
 function gullTick(dt){const B=s.beds||[];
- if(!g){if(B.length&&(gt-=dt)<=0){gt=300;g={i:Math.max(0,B.findIndex(q=>q.g>=0)),x:W+30,y:H*.2,st:'fly',t:0,dir:1};caw();msg='Прилетела чайка! Достань дробовик'}return}
+ if(!g){if(B.length&&(gt-=dt)<=0){gt=150;g={i:Math.max(0,B.findIndex(q=>q.g>=0)),x:W+30,y:H*.2,st:'fly',t:0,dir:1};caw();msg='Прилетела чайка! Достань дробовик'}return}
  g.t+=dt;const[a,b]=bed(),to=(u,v,sp)=>{const d=Math.hypot(u-g.x,v-g.y);g.dir=u<g.x?1:-1;const k=Math.min(1,sp*dt/(d||1));g.x+=(u-g.x)*k;g.y+=(v-g.y)*k;return d<3};
  const next=n=>{g.st=n;g.t=0};
  if(g.st=='fly'&&to(a+T*.9,b,130)){next('look');caw()}
@@ -2033,7 +2043,7 @@ window.foodG=(k,c)=>{const O='stroke="#3a1d0a" stroke-width="1.5"',f=(r,z)=>c?z:
  if(k=='potato')return`<ellipse cx="24" cy="21" rx="17" ry="12" fill="${f('#c9a066','#e2a23a')}" ${O}/>${c?'<path d="M13 19q11-8 22 0q-11 5-22 0z" fill="#ffe9a0"/>':'<path d="M15 17h3M29 26h3M28 15h2" stroke="#7a5a30" stroke-width="2"/>'}`;
  if(k=='meat')return`<path d="M27 24l10 9 5-1-1 5-5 2-3-6-9-6z" fill="#f3ead6" ${O}/><path d="M7 19C4 8 20 4 28 12s6 18-6 17S9 27 7 19z" fill="${f('#e0707a','#a95a22')}" ${O}/><path d="M13 14q5-4 10 0" fill="none" stroke="${f('#ffc4c8','#f0b060')}" stroke-width="2"/>`;
  return`<path d="M4 23Q18 7 34 18l11-10-3 13 4 11-11-8Q18 36 4 23z" fill="${f('#7c8f9e','#b8702c')}" ${O}/><path d="M19 13l8-9 3 12z" fill="${f('#60717f','#8a4a18')}" ${O}/><circle cx="12" cy="20" r="2"/><path d="M6 25q8 4 16 2" fill="none" stroke="#fff" stroke-width="2"/>${c?'<path d="M20 17l-3 13M28 18l-3 11" stroke="#5a2a08" stroke-width="2"/>':''}`};
-window.food=(k,c)=>`<svg viewBox="0 0 48 40">${foodG(k,c)}</svg>`;
+window.food=(k,c)=>k=='crab'?'<span style="font-size:30px">🦀</span>':`<svg viewBox="0 0 48 40">${foodG(k,c)}</svg>`;
 window.fireArt=(P,n)=>{const X=n>1?[65,175]:[120];return`<svg viewBox="0 0 240 120">${X.map((x,i)=>{const d=P[i];let h=`<path class="flm" d="M${x-24} 108q2-24 14-28q0 12 8 14q2-22 12-30q2 18 14 26q10 8 0 18z" fill="#ff8c1a"/><path class="flm" d="M${x-10} 108q0-14 11-22q12 12 9 22z" fill="#ffd93b"/><path d="M${x-30} 116l60-10M${x-30} 106l60 10" stroke="#6b3d1c" stroke-width="7" stroke-linecap="round"/><path d="M${x-45} 62h90M${x-40} 62v52M${x+40} 62v52" stroke="#555d63" stroke-width="3"/>`;
  if(d)for(let j=0;j<(d.n||1);j++){const t=`translate(${x+((d.n||1)>1?j*42-42:-24)} 26)`;h+=`<g transform="${t}"><g>${foodG(d.k,0)}</g><g class="ck${i}" style="opacity:${d.p}">${foodG(d.k,1)}</g><path class="stm" style="animation-delay:${j*.6}s" d="M20 4q6-6 0-12M30 4q6-6 0-12" fill="none" stroke="#fff" stroke-width="2"/></g>`}return h}).join('')}</svg>`};
 window.ring=()=>{const f=Math.max(0,s.fuel||0);s.fuelMax=Math.max(s.fuelMax||600,f);const t=Math.ceil(f);return`<svg class="fring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fff3d6" stroke="#0d2233" stroke-width="10"/><circle class="a" cx="50" cy="50" r="42" fill="none" stroke="${f<120?'#e5484d':'#f08c22'}" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="${264*(1-f/s.fuelMax)}" transform="rotate(-90 50 50)"/><text x="50" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="#4a2a12">${t/60|0}:${String(t%60).padStart(2,'0')}</text><text x="50" y="72" text-anchor="middle" font-size="11" fill="#4a2a12">${s.genOn?'⚡ работает':'выключен'}</text></svg>`};
@@ -2320,10 +2330,15 @@ window.moveGl=q=>{const[u,v]=s.gl.cells[0];shift(s.gl.cells.map(([a,b])=>[a-u+q[
 let edit=null;
 /* стрелки: свободные соседние клетки у обоих концов */
 const arrows=()=>{const C=cells(),used=new Set(C.map(key)),out=[];if(!C.length)return out;for(const[end,head]of[[C[C.length-1],0],[C[0],1]])for(const[du,dv]of V){const q=[end[0]+du,end[1]+dv];if(has(...q)&&!used.has(key(q))){used.add(key(q));out.push({q,head,du,dv})}}return out};
-const lit=()=>s.gl&&s.gl.on&&s.fuel>0;
+const lit=()=>s.gl&&(window.windOn&&windOn()||s.gl.on&&s.fuel>0);
+const lm=document.createElement('canvas'),lx=lm.getContext('2d');
+/* общая маска света: клетки не пересвечивают друг друга */
+function shine(n){const w=W+100,h=H+100;if(lm.width!=(w/2|0)||lm.height!=(h/2|0)){lm.width=w/2|0;lm.height=h/2|0}lx.setTransform(.5,0,0,.5,25,25);lx.clearRect(-50,-50,w,h);
+ const R=T*3.5;for(const q of cells()){const[a,b]=pos(q),p=a+T/2,r=b+T/2,g=lx.createRadialGradient(p,r,0,p,r,R);g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.7,'rgba(255,200,130,.75)');g.addColorStop(1,'rgba(255,190,120,0)');lx.fillStyle=g;lx.fillRect(p-R,r-R,R*2,R*2)}
+ x.save();x.globalCompositeOperation='color-dodge';x.globalAlpha=.65*n;x.drawImage(lm,-50,-50,w,h);x.globalCompositeOperation='lighter';x.globalAlpha=.13*n;x.drawImage(lm,-50,-50,w,h);x.restore()}
 let pump=0;const up=update;update=function(dt){up(dt);if(paused)return;
- if(s.feed&&s.feedOn&&s.still&&!s.cup&&s.fuel>0){s.fuel=Math.max(0,s.fuel-dt*30/SEC());if((pump+=dt)>=SEC()){pump=0;s.cup=1;sfx('drink');toast('💧 Опреснитель накачал воду');save()}}
- if(lit())s.fuel=Math.max(0,s.fuel-dt*.1*cells().length*(1-.2*(s.glLv||0)))};
+ if(s.feed&&s.feedOn&&s.still&&!s.cup&&(s.fuel>0||window.windOn&&windOn())){if(!(window.windOn&&windOn()))s.fuel=Math.max(0,s.fuel-dt*30/SEC());if((pump+=dt)>=SEC()){pump=0;s.cup=1;sfx('drink');toast('💧 Опреснитель накачал воду');save()}}
+ if(lit()&&!(window.windOn&&windOn()))s.fuel=Math.max(0,s.fuel-dt*.1*cells().length*(1-.2*(s.glLv||0)))};
 function bright(i,n,t){const m=s.gl.mode,w=t/1000;const one=m=>m==1?.5+.5*Math.sin(w*5-i*.9):m==2?(i%3==(w*3|0)%3?1:.1):m==3?.55+.45*Math.sin(w*1.3+(i%2)*3.14):m==4?((i-(w*12|0))%6+6)%6<2?1:.1:m==5?.5-.5*Math.cos(w*2):m==6?(Math.sin(w*9+i*7.7)>.3?1:.15):1;
  return m==0?one(1+(w/5|0)%6):one(m)}
 const bulbs=()=>{const r=[],C=cells();C.forEach((q,i)=>{const n=C[i+1]||C[i-1]||[q[0]+1,q[1]],vert=n[0]==q[0],p=C[i-1]||q,back=C[i+1]?C[i+1][vert?1:0]<q[vert?1:0]:p[vert?1:0]>q[vert?1:0];
@@ -2337,6 +2352,15 @@ function win(){const g=s.gl,el=panel(`<h2>🎄 Гирлянда</h2><p>Длин�
   if(a=='l'||a=='r'){const[u,v]=g.cells[0],k=a=='r'?1:-1;shift(g.cells.map(([p,q])=>[u-(q-v)*k,v+(p-u)*k]))}save();win()});
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{g.mode=+b.dataset.m;sfx('click');save();win()});$('go').onclick=close}
 window.openGarland=win;
+/* наполнение строки и стакана в окне опреснителя */
+function water(){if(station!='still')return;const a=$('art');if(!a)return;
+ if(!(s.still&&s.feed&&s.feedOn&&!s.cup&&s.dist<0)){if(a.querySelector('.wf')){a.dataset.on='';a.innerHTML=''}return}
+ const k=Math.min(1,pump/SEC()),go=s.fuel>0||window.windOn&&windOn();
+ if(!a.querySelector('.wf'))a.innerHTML=`<svg class="wf" width="180" height="90" viewBox="0 0 180 90"><path d="M10 14H90V30" fill="none" stroke="#78858d" stroke-width="9"/><path class="j" d="M90 32V80" stroke="#4fc3f7" stroke-width="5" stroke-dasharray="9 5"><animate attributeName="stroke-dashoffset" from="28" to="0" dur=".5s" repeatCount="indefinite"/></path><rect class="f" x="70" width="40" fill="#29b6f6"/><path d="M68 36l3 50h38l3-50" fill="none" stroke="#e8f7ff" stroke-width="3"/></svg>`;
+ const f=a.querySelector('.f');f.setAttribute('y',84-46*k);f.setAttribute('height',46*k);a.querySelector('.j').style.display=go?'':'none';
+ $('pb').style.width=k*100+'%';$('pt').textContent=go?`💧 Вода набирается: ${k*100|0}% · осталось ${Math.ceil(SEC()-pump)} с`:'⛽ Нет топлива в генераторе'}
+const tk=tickSt;tickSt=function(){tk();water()};
+const up2=update;update=function(dt){up2(dt);water()};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&s.gl&&!s.gl.stored&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z,
  on=q=>{const[a,b]=pos(q);return px>=a&&px<a+T&&py>=b&&py<b+T},at=([a,b])=>Math.hypot(px-a,py-b)<22;
  if(edit=='+'){const h=arrows().find(o=>on(o.q));if(h){h.head?s.gl.cells.unshift(h.q):s.gl.cells.push(h.q);sfx('build');save()}else{edit=null;msg='Гирлянда готова'}return}
@@ -2348,9 +2372,10 @@ const dr=draw;draw=function(t){dr(t);if(s.gl&&!s.gl.v2){s.gl.v2=1;place();save()
  if(edit=='+')for(const o of arrows()){const[a,b]=pos(o.q),p=a+T/2,q=b+T/2,A=Math.atan2(o.dv,o.du),P=(d,w)=>[p+Math.cos(A+w)*d,q+Math.sin(A+w)*d];circle(p,q,T*.38,'#0007');poly('#ffd54a',[...P(T*.3,0),...P(T*.24,2.4),...P(T*.24,-2.4)])}
  if(!lit())return;const n=.45+.55*night(),B=bulbs(),lv=s.glLv||0,px=W/2+(hu-1)*T,py=H/2+(hv-1)*T;
  const glow=(a,b,r,col,al,mid)=>{const q=x.createRadialGradient(a,b,0,a,b,r),hx=v=>col+Math.round(Math.min(1,v)*255).toString(16).padStart(2,'0');q.addColorStop(0,hx(al));q.addColorStop(mid,hx(al*.38));q.addColorStop(1,col+'00');x.fillStyle=q;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ shine(n);
  x.save();x.globalCompositeOperation='lighter';
  /* мягкий свет на палубе, как от лампы, но цветной */
- B.forEach(([a,b],i)=>{const k=bright(i,0,t);glow(a,b+12,T*(1.3+.2*lv),COL[i%5],.17*k*n,.6)});
+ B.forEach(([a,b],i)=>{const k=bright(i,0,t);glow(a,b+12,T*(1.3+.2*lv),COL[i%5],.3*k*n,.6)});
  /* каждая лампочка: ореол, цветное стекло, яркая сердцевина */
  B.forEach(([a,b],i)=>{const k=bright(i,0,t),y=b+6;if(Math.hypot(a-px,y-py)<13)return;glow(a,y,10+2*lv,COL[i%5],.85*k,.45);
   x.globalCompositeOperation='source-over';x.globalAlpha=.45+.55*k;oval(a,y,3.4,4.6,COL[i%5]);x.globalAlpha=k;oval(a,y-.5,1.5,2.2,'#fffbe8');x.globalAlpha=1;x.globalCompositeOperation='lighter'});
@@ -2361,5 +2386,64 @@ const oc=openCraft;openCraft=function(){oc();const go=$('go'),add=(text,cost,fn)
  if(s.gl&&s.gl.stored)add('🎄 Поставить гирлянду со склада',1,()=>{s.xp+=1;place()});if(!s.gl)add(s.gen?'🎄 Гирлянда':'🎄 Гирлянда (нужен генератор)',s.gen?500:0,()=>{s.gl={mode:0,on:0,v2:1};place()});else lv('glLv','🎄 Гирлянда',['ярче, нефти −20%','ярче, нефти −40%','ярче, нефти −60%'])};
 new MutationObserver(()=>{if(!$('gf')||$('glb')||!s.gl||s.gl.stored)return;const b=document.createElement('button');b.id='glb';b.textContent=s.gl.on?'🎄 Выключить гирлянду':'🎄 Запитать гирлянду';b.disabled=!(s.fuel>0);
  b.onclick=()=>{s.gl.on=s.gl.on?0:1;b.textContent=s.gl.on?'🎄 Выключить гирлянду':'🎄 Запитать гирлянду';sfx('click');save()};$('gf').after(b)}).observe($('shop'),{childList:true,subtree:true})})();
+</script>
+<script>
+/* дробилка, ветряк, крабовая ловушка */
+(()=>{const IDS={cr:40,wt:41,tp:42},NAME={cr:'Дробилка приманки',wt:'Ветряк',tp:'Крабовая ловушка'},ICO={cr:'⚙️',wt:'🌬️',tp:'🦀'},
+COST={cr:{wood:30,iron:2,plastic:10},wt:{wood:50,iron:4,rope:6},tp:{wood:25,rope:8,iron:2}},RU={wood:'дерева',iron:'железа',plastic:'пластика',rope:'верёвок'},
+UP={cr:['2 картошки вместо 3','дробит вдвое быстрее','2 приманки за раз'],wt:['крутит насос на слабом ветру','ещё чувствительнее','работает почти в штиль'],tp:['ловит 4 минуты','ловит 3 минуты','ловит 2 минуты']};
+const L=k=>s[k+'L']||0,need=()=>L('cr')>0?2:3,dur=()=>L('cr')>1?4:8,TT=()=>300-60*L('tp');
+let ang=0,open=null,cag=0;
+const wind=()=>Math.max(0,Math.min(1,.55+.3*Math.sin((s.clock||0)/37)+.2*Math.sin((s.clock||0)/13.7)+(window.stormPow||0)*.5));
+window.windOn=()=>!!s.wt&&wind()>=.6-.1*L('wt');
+function grad(g,a,b,h,c1,c2){const q=g.createLinearGradient(0,b,0,b+h);q.addColorStop(0,c1);q.addColorStop(1,c2);return q}
+function box(g,a,b,w,h,c1,c2){g.fillStyle=grad(g,a,b,h,c1,c2);g.fillRect(a,b,w,h)}
+function dot(g,a,b,r,c,ry){g.fillStyle=c;g.beginPath();g.ellipse(a,b,r,ry||r,0,0,7);g.fill()}
+function line(g,c,w,p){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
+const wood=(g,a,b,w,h)=>{box(g,a,b,w,h,'#b98250','#6b4020');for(let i=5;i<h;i+=7)line(g,'#4a2a1270',1,[a,b+i,a+w*.3,b+i-1,a+w*.7,b+i+1,a+w,b+i])};
+function crab(g,a,b,k,t){const w=Math.sin(t/90+a)*2;for(const d of[-1,1]){for(let i=0;i<3;i++)line(g,'#a83a22',2*k,[a+d*7*k,b+i*3*k-2,a+d*14*k,b+i*5*k-3+w*d]);dot(g,a+d*11*k,b-8*k,4*k,'#d9502f')}dot(g,a,b,10*k,'#d9502f',7*k);dot(g,a-3*k,b-6*k,1.5*k,'#111');dot(g,a+3*k,b-6*k,1.5*k,'#111')}
+/* рисунки в квадрате 100x100 */
+const ART={
+cr(g,t){const run=!!s.crT,a=run?t/120:0;wood(g,18,58,58,34);const q=grad(g,0,20,40,'#c4ccd2','#59636b');g.fillStyle=q;g.beginPath();g.moveTo(20,22);g.lineTo(74,22);g.lineTo(60,58);g.lineTo(34,58);g.fill();
+ if(run)for(let i=0;i<3;i++)dot(g,35+i*12,18+(t/12+i*11)%26,7,'#c29a5e',6);
+ g.save();g.translate(80,62);g.rotate(a);dot(g,0,0,4,'#333');g.strokeStyle='#8b949c';g.lineWidth=4;g.beginPath();g.arc(0,0,15,0,7);g.stroke();line(g,'#8b949c',3,[-15,0,15,0]);line(g,'#8b949c',3,[0,-15,0,15]);g.restore();
+ box(g,26,76,34,12,'#3a2414','#24150b');for(let i=0;i<Math.min(6,s.pbait||0);i++)dot(g,31+i*5,82,3,'#d9a066')},
+wt(g,t){line(g,'#6b4020',6,[30,96,47,32]);line(g,'#6b4020',6,[70,96,53,32]);line(g,'#8a5a30',4,[37,72,63,72]);
+ g.save();g.translate(50,32);g.rotate(ang);for(let i=0;i<4;i++){g.rotate(Math.PI/2);box(g,-2,-32,13,27,'#f4efe0','#b9ac8c');line(g,'#6b4020',2,[0,0,0,-32])}g.restore();dot(g,50,32,6,'#77818a');dot(g,48,30,2,'#dde');
+ dot(g,82,88,5,windOn()?'#5dff7a':'#733')},
+tp(g,t,n){wood(g,8,72,84,8);for(let i=0;i<=6;i++)line(g,'#d8c18f',1,[22+i*9,34,18+i*10.5,76]);for(let j=0;j<4;j++)line(g,'#d8c18f',1,[22-j,36+j*13,76+j,36+j*13]);
+ line(g,'#7a4a24',4,[18,76,22,34,76,34,80,76,18,76]);for(let i=0;i<(n||0);i++)crab(g,32+i*18,66-i%2*10,.7,t)}};
+const free=()=>{const T_=[0,1,2,3,4].filter(i=>[s.fire,s.still,s.oilSt,s.gen,s.lamp][i]).concat((s.beds||[]).map((b,i)=>5+i),s.furn?[20]:[],(s.barrels||[]).map((b,i)=>21+i),Object.keys(IDS).filter(k=>s[k]).map(k=>IDS[k])).map(stationPos);
+ return s.tiles.find(q=>{const[a,b]=pos(q);return!T_.some(p=>Math.hypot(p[0]-a-T/2,p[1]-b-T/2)<5)})||s.tiles[0]};
+const oc=openCraft;openCraft=function(){oc();const go=$('go'),add=(text,off,fn)=>{const b=document.createElement('button');b.textContent=text;b.disabled=off;b.onclick=()=>{fn();sfx('done');save();openCraft()};go.before(b)};
+ for(const k in IDS){if(!s[k]){const C=Object.entries(COST[k]);add(`${ICO[k]} ${NAME[k]}: ${C.map(([r,n])=>n+' '+RU[r]).join(', ')}`,C.some(([r,n])=>(s[r]||0)<n),()=>{for(const[r,n]of C)s[r]-=n;const q=free();(s.mv||(s.mv={}))[IDS[k]]=[...q];s[k]=1})}
+  else{const l=L(k),c=[2500,5000,10000][l];add(c?`${ICO[k]} ${NAME[k]} ${l+1}: ${UP[k][l]} — ${c} опыта`:`${NAME[k]}: всё улучшено ✨`,!c||s.xp<c,()=>{s.xp-=c;s[k+'L']=l+1})}}};
+/* окна (игра не на паузе) */
+const W_=document.createElement('div');W_.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#f3dfb4;color:#4a2a12;border:4px solid #7a4a24;border-radius:16px;padding:10px;text-align:center;display:none';
+W_.innerHTML='<b></b><canvas width="600" height="320" style="width:100%;max-width:300px;display:block;margin:6px auto;background:linear-gradient(#bfe6f5 55%,#1f7fa6 55%);border-radius:10px"></canvas><div style="height:10px;background:#0002;border-radius:5px"><i style="display:block;height:10px;background:#29b6f6;border-radius:5px"></i></div><p></p><button></button> <button>Закрыть</button>';document.body.appendChild(W_);
+const[title,cv]=W_.children,bar=W_.querySelector('i'),txt=W_.querySelector('p'),[act,cl]=W_.querySelectorAll('button'),g=cv.getContext('2d');cl.onclick=()=>{open=null};
+act.onclick=()=>{if(open=='cr'&&!s.crT&&s.potato>=need()){s.potato-=need();s.crT=.01;sfx('build')}
+ if(open=='tp'){const p=s.trap;if(!p){if(!s.fish)return;takeFish();s.trap={t:0,n:1+Math.random()*3|0};cag=performance.now();sfx('cast')}else if(p.t>=TT()){s.crab=(s.crab||0)+p.n;s.trap=null;sfx('catch');toast('🦀 Поймано крабов: '+p.n)}}save()};
+function win(t){W_.style.display=open&&!paused&&!s.light?'block':'none';if(!open)return;title.textContent=NAME[open];g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,300,160);let p=0,msg_='',b='';
+ if(open=='cr'){g.save();g.translate(75,5);g.scale(1.5,1.5);ART.cr(g,t);g.restore();p=s.crT||0;msg_=`🥔 ${s.potato||0} · приманка ${s.pbait||0} (сама наденется на крючок)`;b=s.crT?'Дробит…':`Раздробить ${need()} картошки`;act.disabled=!!s.crT||(s.potato||0)<need()}
+ if(open=='wt'){g.save();g.translate(75,0);g.scale(1.55,1.55);ART.wt(g,t);g.restore();p=wind();msg_=`Ветер ${p*100|0}% · ${windOn()?'⚡ питает насос, лампу и гирлянду':'слишком слабый'}`}
+ act.style.display=open=='wt'?'none':'';
+ if(open=='tp'){const q=s.trap,k=q?q.t/TT():0,d=Math.min(1,q?q.t/3:0);wood(g,0,70,90,20);
+  /* игрок */dot(g,45,35,8,'#e8b08a');box(g,37,43,16,27,'#d9603a','#8a3418');const th=q&&q.t<1;line(g,'#e8b08a',5,[50,48,th?78:62,th?30:60]);
+  if(q){const fly=Math.min(1,q.t/1),X=60+110*fly,Y=25+(q.t<1?-30*Math.sin(fly*3.14)+40*fly:40+45*Math.max(0,d-.33)*1.5);line(g,'#d8c18f',1.5,[62,55,X+32,Y+22]);g.save();g.translate(X,Y);g.scale(.65,.65);ART.tp(g,t);const n=Math.min(q.n,Math.floor(k*q.n*1.25+.2));for(let i=0;i<q.n;i++){const at=(i+1)/(q.n+1),m=Math.max(0,Math.min(1,(k-at+.15)/.15));if(m>0&&q.t>3)crab(g,-30+(62+i*14)*m,68,.7,t)}g.restore();if(q.t>1&&q.t<3)for(let i=0;i<8;i++)dot(g,X+i*9,88-Math.sin((q.t-1)*1.5)*(8+i%3*7),2,'#fff')}
+  g.fillStyle='#1f7fa655';g.fillRect(0,88,300,72);p=Math.min(1,k);msg_=q?(k>=1?`Готово! Крабов внутри: ${q.n}`:`Ловит… ${Math.ceil(TT()-q.t)} с`):`Приманка: 1 рыба (есть ${s.fish}) · крабов ${s.crab||0}`;b=q?'Поднять ловушку':'Выбросить ловушку';act.disabled=q?k<1:!s.fish}
+ bar.style.width=p*100+'%';txt.textContent=msg_;act.textContent=b}
+const up=update;update=function(dt){up(dt);if(paused||s.light)return;
+ if(s.wt){ang+=dt*wind()*7;const on=windOn();if(s.lamp){if(on&&!s.lampOn){s.lampOn=1;s.wl=1}else if(!on&&s.wl){s.wl=0;if(!s.genOn)s.lampOn=0}}}
+ if(s.crT&&(s.crT+=dt/dur())>=1){s.crT=0;s.pbait=(s.pbait||0)+(L('cr')>2?2:1);sfx('done');toast('🎣 Приманка готова');save()}
+ if(s.crT&&Math.random()<dt*6)snd(120+Math.random()*60,60,.09,.07,'square');
+ if(open=='wt'&&Math.random()<dt*wind()*3)snd(220*wind()+80,90,.4,.03,'triangle');
+ if(s.trap){const o=s.trap.t;s.trap.t=Math.min(TT(),o+dt);if(o<1&&s.trap.t>=1)snd(300,60,.5,.2,'sawtooth');if(o<TT()&&s.trap.t>=TT()){toast('🦀 Ловушка полна, поднимай');sfx('done')}}
+ if(fishing&&!fishing.pb&&s.pbait>0){fishing.pb=1;s.pbait--;fishing.wait*=.5;fishing.q=(fishing.q||0)+2;toast('🥔 Приманка на крючке')}};
+const dm=drawMan;drawMan=function(t){for(const k in IDS)if(s[k]){const[a,b]=stationPos(IDS[k]),z=(k=='wt'?1.7:1)*T/100;x.save();x.translate(a-50*z,b+T/2-96*z);x.scale(z,z);ART[k](x,t,0);x.restore()}
+ dm(t);const q=s.trap;if(q&&q.t<3){const hx_=W/2+(hu-1)*T,hy_=H/2+(hv-1)*T,f=Math.min(1,q.t),ex=Math.max(...s.tiles.map(c=>pos(c)[0]))+T*1.7,X=hx_+(ex-hx_)*f,Y=hy_-60*Math.sin(f*3.14),z=T/160*(q.t>1?1-(q.t-1)/3:1);line(x,'#d8c18f',1,[hx_,hy_-8,X,Y]);x.save();x.translate(X-50*z,Y-55*z);x.scale(z,z);x.globalAlpha=q.t>1?1-(q.t-1)/2:1;ART.tp(x,t);x.restore()}};
+const dr=draw;draw=function(t){dr(t);win(t)};
+const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&!window.isMove()){const r=c.getBoundingClientRect(),px=(e.clientX-r.left)/Z,py=(e.clientY-r.top)/Z;for(const k in IDS)if(s[k]){const[a,b]=stationPos(IDS[k]);if(Math.hypot(px-a,py-b)<24){closeSt();open=k;sfx('click');return}}}tap(e)};
+window.demo6=k=>{open=k}})();
 </script>
 </body></html>
