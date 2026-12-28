@@ -2650,16 +2650,11 @@ const sb=$('lshot');if(sb){const fire=sb.onclick;sb.onclick=null;sb.onpointerdow
 <script>
 /* пиратская 3D-графика: грани, толщина, пена, объёмные острова */
 (()=>{const on=window.pirOn=()=>!!(s.pir&&s.pirOn);
-const F=x.fill,A=x.arc,R=x.fillRect,D={};
-const dark=h=>D[h]||(D[h]='#'+[1,3,5].map(i=>(parseInt(h.substr(i,2),16)*.52|0).toString(16).padStart(2,'0')).join(''));
-const solid=()=>{const c_=x.fillStyle;return on()&&typeof c_=='string'&&c_[0]=='#'&&x.globalCompositeOperation=='source-over'&&x.globalAlpha>.9&&c_};
-const lift=(h,fn)=>{x.save();x.shadowColor=dark(h);x.shadowOffsetY=4*(window.devicePixelRatio||1);x.shadowBlur=0;fn();x.restore()};
-/* круги становятся гранёными */
-x.arc=function(a,b,r,p,q,w){if(on()&&r>3&&r<90&&Math.abs(q-p)>=6.2){const n=r>18?11:8;for(let i=0;i<=n;i++){const g=i*6.2832/n+.2;x[i?'lineTo':'moveTo'](a+r*Math.cos(g),b+r*Math.sin(g))}return}A.call(x,a,b,r,p,q,w)};
-x.fill=function(...v){const h=solid();if(h)lift(h,()=>F.apply(x,v));else F.apply(x,v)};
-x.fillRect=function(a,b,w,h_){const h=Math.abs(w)<150&&Math.abs(h_)<150&&solid();if(h)lift(h,()=>R.call(x,a,b,w,h_));else R.call(x,a,b,w,h_)};
+const A=x.arc;
+/* крупные круги гранёные; копии-тени убраны: из-за них всё двоилось */
+x.arc=function(a,b,r,p,q,w){if(on()&&r>12&&r<90&&Math.abs(q-p)>=6.2){for(let i=0;i<=12;i++){const g=i*6.2832/12+.2;x[i?'lineTo':'moveTo'](a+r*Math.cos(g),b+r*Math.sin(g))}return}A.call(x,a,b,r,p,q,w)};
 const blob=(a,b,rx,ry,col,k=0)=>{const P=[];for(let i=0;i<13;i++){const g=i*.4833,j=1+Math.sin(i*7.3+k)*.09;P.push(a+rx*j*Math.cos(g),b+ry*j*Math.sin(g))}poly(col,P)};
-window.pirFoam=t=>{for(const q of s.tiles){const[a,b]=pos(q);blob(a+T/2,b+T/2+6,T*(1+Math.sin(t/500+a)*.04),T*.95,'rgba(215,250,255,.28)')}};
+window.pirFoam=t=>{const P=s.tiles.map(q=>pos(q)),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),l=Math.min(...X),r=Math.max(...X)+T,u=Math.min(...Y),d=Math.max(...Y)+T,k=1+Math.sin(t/600)*.02;blob((l+r)/2,(u+d)/2+5,((r-l)*.72+10)*k,((d-u)*.72+10)*k,'rgba(215,250,255,.3)')};
 const palm=(a,b,t)=>{poly('#8c5c34',[a-4,b,a+4,b,a+7,b-30,a+3,b-30]);const u=a+5+Math.sin(t/700+a)*2,v=b-32;for(let i=0;i<6;i++){const g=i*1.047,e=a_=>[u+Math.cos(a_)*13,v+Math.sin(a_)*8];poly(i%2?'#4f9e3c':'#68c24c',[u,v,...e(g-.5),u+Math.cos(g)*25,v+Math.sin(g)*15+5,...e(g+.5)])}};
 const pirIsle=window.pirIsle=(a,b,t)=>{
  blob(a,b+10,86,60,'rgba(215,250,255,.45)');blob(a,b+5,72,49,'rgba(215,250,255,.8)');
