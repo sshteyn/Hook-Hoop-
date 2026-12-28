@@ -2071,7 +2071,7 @@ function barrel(g,w,rain,t){const q=g.createLinearGradient(70,0,250,0);['#3b1d0a
 const left=b=>Math.floor(b.w*3+.02),sip=b=>{b.w=Math.max(0,b.w-1/3);s.water=Math.min(100,s.water+35);sfx('drink');msg='Глоток дождевой воды: +35';save()};
 function win(i){const b=bars()[i],box=panel(`<h2>Бочка дождевой воды</h2><canvas width="640" height="400" style="width:100%;border-radius:14px;background:#16324a"></canvas><p></p><div><button id="bd">💧 Попить</button><button id="go">Закрыть</button></div>`);
  view={b,c:box.querySelector('canvas'),p:box.querySelector('p')};$('bd').onclick=()=>{if(left(b))sip(b)};$('go').onclick=()=>{view=null;close()}}
-(function anim(ms){if(view&&view.c.isConnected){const g=view.c.getContext('2d'),b=view.b,r=storm()>0;g.setTransform(2,0,0,2,0,-160);g.clearRect(0,0,320,300);barrel(g,b.w,r,ms/1000);const n=left(b);view.p.textContent=r?`Идёт дождь: ${b.w*100|0}%`:n?`Воды хватит на ${n} раз${n>1?'а':''}`:'Пусто. Ждите шторм';$('bd').disabled=!n}requestAnimationFrame(anim)})(0);
+(function anim(ms){if(view&&view.c.isConnected){const g=view.c.getContext('2d'),b=view.b,sn=s.wx&&s.wx.k=='snow',r=storm()>0||sn||s.wx&&s.wx.k=='rain';g.setTransform(2,0,0,2,0,-160);g.clearRect(0,0,320,300);barrel(g,b.w,r,ms/1000);const n=left(b);view.p.textContent=r?`Идёт ${sn&&!storm()?'снег':'дождь'}: ${b.w*100|0}%`:n?`Воды хватит на ${n} раз${n>1?'а':''}`:'Пусто. Ждите дождь или снег';$('bd').disabled=!n}requestAnimationFrame(anim)})(0);
 /* попить: выбор источника */
 $('drink').onclick=()=>{if(paused)return;const B=bars(),box=panel(`<h2>Откуда попить?</h2><div><button id="w0">⚗️ ${s.still?'Опреснитель':'Роса с листьев ('+s.leaf+')'}</button>${B.map((b,i)=>`<button id="w${i+1}" ${left(b)?'':'disabled'}>🛢️ Бочка ${i+1}: ${left(b)} из 3</button>`).join('')}<button id="go">Закрыть</button></div>`);
  $('w0').onclick=()=>{close();if(s.still)openSt('still');else if(s.leaf){sfx('drink');s.leaf--;s.water=Math.min(100,s.water+15);msg='Роса с листьев'}else msg='Нужны листья'};B.forEach((b,i)=>$('w'+(i+1)).onclick=()=>{sip(b);close()});$('go').onclick=close};
@@ -2082,7 +2082,7 @@ const tap=tapAt;tapAt=function(e){const r=c.getBoundingClientRect(),px=(e.client
 /* вода в бочках и холод */
 const fireAt=()=>{const[a,b]=stationPos(0);return[(a-W/2)/T+1,(b-H/2)/T+1]};
 const up=update;update=function(dt){up(dt);if(paused||s.light)return;
- if(storm()>0)for(const b of bars())b.w=Math.min(1,b.w+dt/(s.storm.len*.85));
+ if(storm()>0)for(const b of bars())b.w=Math.min(1,b.w+dt/(s.storm.len*.85));else if(s.wx&&(s.wx.k=='snow'||s.wx.k=='rain'))for(const b of bars())b.w=Math.min(1,b.w+dt/180);
  const n=night();let hot=false;if(s.fire){const[u,v]=fireAt();hot=Math.hypot(hu-u,hv-v)<=RAD()}
  const land=document.body.classList.contains('ashore');s.warm=Math.max(0,Math.min(100,s.warm+dt*(hot?20:land?0:n>.5?-1:.5)));
  if(s.warm<50&&!s.cold){s.cold=1;sfx('break');toast('❄️ Ты замерзаешь!\nПодойди к костру')}else if(s.warm>=50)s.cold=0;
@@ -2395,7 +2395,7 @@ UP={cr:['2 картошки вместо 3','дробит вдвое быстр�
 const L=k=>s[k+'L']||0,need=()=>L('cr')>0?2:3,dur=()=>L('cr')>1?4:8,TT=()=>300-60*L('tp');
 let ang=0,open=null,cag=0;
 const wind=()=>Math.max(0,Math.min(1,.55+.3*Math.sin((s.clock||0)/37)+.2*Math.sin((s.clock||0)/13.7)+(window.stormPow||0)*.5));
-window.windOn=()=>!!s.wt&&wind()>=.6-.1*L('wt');
+window.windOn=()=>!!s.wt&&!s.wtOff&&wind()>=.6-.1*L('wt');
 function grad(g,a,b,h,c1,c2){const q=g.createLinearGradient(0,b,0,b+h);q.addColorStop(0,c1);q.addColorStop(1,c2);return q}
 function box(g,a,b,w,h,c1,c2){g.fillStyle=grad(g,a,b,h,c1,c2);g.fillRect(a,b,w,h)}
 function dot(g,a,b,r,c,ry){g.fillStyle=c;g.beginPath();g.ellipse(a,b,r,ry||r,0,0,7);g.fill()}
@@ -2422,22 +2422,22 @@ const oc=openCraft;openCraft=function(){oc();const go=$('go'),add=(text,off,fn)=
 const W_=document.createElement('div');W_.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#f3dfb4;color:#4a2a12;border:4px solid #7a4a24;border-radius:16px;padding:10px;text-align:center;display:none';
 W_.innerHTML='<b></b><canvas width="600" height="320" style="width:100%;max-width:300px;display:block;margin:6px auto;background:linear-gradient(#bfe6f5 55%,#1f7fa6 55%);border-radius:10px"></canvas><div style="height:10px;background:#0002;border-radius:5px"><i style="display:block;height:10px;background:#29b6f6;border-radius:5px"></i></div><p></p><button></button> <button>Закрыть</button>';document.body.appendChild(W_);
 const[title,cv]=W_.children,bar=W_.querySelector('i'),txt=W_.querySelector('p'),[act,cl]=W_.querySelectorAll('button'),g=cv.getContext('2d');cl.onclick=()=>{open=null};
-act.onclick=()=>{if(open=='cr'&&!s.crT&&s.potato>=need()){s.potato-=need();s.crT=.01;sfx('build')}
+act.onclick=()=>{if(open=='wt'){s.wtOff=s.wtOff?0:1;sfx('click')}if(open=='cr'&&!s.crT&&s.potato>=need()){s.potato-=need();s.crT=.01;sfx('build')}
  if(open=='tp'){const p=s.trap;if(!p){if(!s.fish)return;takeFish();s.trap={t:0,n:1+Math.random()*3|0};cag=performance.now();sfx('cast')}else if(p.t>=TT()){s.crab=(s.crab||0)+p.n;s.trap=null;sfx('catch');toast('🦀 Поймано крабов: '+p.n)}}save()};
 function win(t){W_.style.display=open&&!paused&&!s.light?'block':'none';if(!open)return;title.textContent=NAME[open];g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,300,160);let p=0,msg_='',b='';
  if(open=='cr'){g.save();g.translate(75,5);g.scale(1.5,1.5);ART.cr(g,t);g.restore();p=s.crT||0;msg_=`🥔 ${s.potato||0} · приманка ${s.pbait||0} (сама наденется на крючок)`;b=s.crT?'Дробит…':`Раздробить ${need()} картошки`;act.disabled=!!s.crT||(s.potato||0)<need()}
  if(open=='wt'){g.save();g.translate(75,0);g.scale(1.55,1.55);ART.wt(g,t);g.restore();p=wind();msg_=`Ветер ${p*100|0}% · ${windOn()?'⚡ питает насос, лампу и гирлянду':'слишком слабый'}`}
- act.style.display=open=='wt'?'none':'';
+ if(open=='wt'){b=s.wtOff?'▶️ Включить ветряк':'⏹️ Выключить ветряк';act.disabled=false;if(s.wtOff)msg_='Ветряк выключен'}
  if(open=='tp'){const q=s.trap,k=q?q.t/TT():0,d=Math.min(1,q?q.t/3:0);wood(g,0,70,90,20);
   /* игрок */dot(g,45,35,8,'#e8b08a');box(g,37,43,16,27,'#d9603a','#8a3418');const th=q&&q.t<1;line(g,'#e8b08a',5,[50,48,th?78:62,th?30:60]);
   if(q){const fly=Math.min(1,q.t/1),X=60+110*fly,Y=25+(q.t<1?-30*Math.sin(fly*3.14)+40*fly:40+45*Math.max(0,d-.33)*1.5);line(g,'#d8c18f',1.5,[62,55,X+32,Y+22]);g.save();g.translate(X,Y);g.scale(.65,.65);ART.tp(g,t);const n=Math.min(q.n,Math.floor(k*q.n*1.25+.2));for(let i=0;i<q.n;i++){const at=(i+1)/(q.n+1),m=Math.max(0,Math.min(1,(k-at+.15)/.15));if(m>0&&q.t>3)crab(g,-30+(62+i*14)*m,68,.7,t)}g.restore();if(q.t>1&&q.t<3)for(let i=0;i<8;i++)dot(g,X+i*9,88-Math.sin((q.t-1)*1.5)*(8+i%3*7),2,'#fff')}
   g.fillStyle='#1f7fa655';g.fillRect(0,88,300,72);p=Math.min(1,k);msg_=q?(k>=1?`Готово! Крабов внутри: ${q.n}`:`Ловит… ${Math.ceil(TT()-q.t)} с`):`Приманка: 1 рыба (есть ${s.fish}) · крабов ${s.crab||0}`;b=q?'Поднять ловушку':'Выбросить ловушку';act.disabled=q?k<1:!s.fish}
  bar.style.width=p*100+'%';txt.textContent=msg_;act.textContent=b}
 const up=update;update=function(dt){up(dt);if(paused||s.light)return;
- if(s.wt){ang+=dt*wind()*7;const on=windOn();if(s.lamp){if(on&&!s.lampOn){s.lampOn=1;s.wl=1}else if(!on&&s.wl){s.wl=0;if(!s.genOn)s.lampOn=0}}}
+ if(s.wt){if(!s.wtOff)ang+=dt*wind()*7;const on=windOn();if(s.lamp){if(on&&!s.lampOn){s.lampOn=1;s.wl=1}else if(!on&&s.wl){s.wl=0;if(!s.genOn)s.lampOn=0}}}
  if(s.crT&&(s.crT+=dt/dur())>=1){s.crT=0;s.pbait=(s.pbait||0)+(L('cr')>2?2:1);sfx('done');toast('🎣 Приманка готова');save()}
  if(s.crT&&Math.random()<dt*6)snd(120+Math.random()*60,60,.09,.07,'square');
- if(open=='wt'&&Math.random()<dt*wind()*3)snd(220*wind()+80,90,.4,.03,'triangle');
+ if(open=='wt'&&!s.wtOff&&Math.random()<dt*wind()*3)snd(220*wind()+80,90,.4,.03,'triangle');
  if(s.trap){const o=s.trap.t;s.trap.t=Math.min(TT(),o+dt);if(o<1&&s.trap.t>=1)snd(300,60,.5,.2,'sawtooth');if(o<TT()&&s.trap.t>=TT()){toast('🦀 Ловушка полна, поднимай');sfx('done')}}
  if(fishing&&!fishing.pb&&s.pbait>0){fishing.pb=1;s.pbait--;fishing.wait*=.5;fishing.q=(fishing.q||0)+2;toast('🥔 Приманка на крючке')}};
 const dm=drawMan;drawMan=function(t){for(const k in IDS)if(s[k]){const[a,b]=stationPos(IDS[k]),z=(k=='wt'?1.7:1)*T/100;x.save();x.translate(a-50*z,b+T/2-96*z);x.scale(z,z);ART[k](x,t,0);x.restore()}
@@ -2501,9 +2501,11 @@ const grab=document.createElement('button');grab.textContent='🐱 Подобр�
 /* сезоны и погода */
 const SEA=[['☀️','Лето'],['🍂','Осень'],['❄️','Зима'],['🌸','Весна']],WX={clear:['🌤️','Ясно'],fog:['🌫️','Туман'],calm:['🪞','Штиль'],rain:['🌧️','Дождь'],snow:['🌨️','Снег']};
 const day=()=>Math.floor((s.clock||0)/1800)+1,season=()=>Math.floor((day()-1)/3)%4;
-const badge=document.createElement('div');badge.style.cssText='position:fixed;left:8px;z-index:2;background:#3a210dcc;color:#fff;border-radius:10px;padding:3px 8px;font-size:12px;pointer-events:none';document.body.appendChild(badge);
-function sky_(t){const w=s.wx&&s.wx.k,se=season(),X=(i,sp)=>((i*83.7+t*sp)%(W+60))-30,Y=(i,sp)=>((i*137.3+t*sp)%(H+40))-20;x.save();
- if(se==2){x.fillStyle='rgba(215,235,255,.14)';x.fillRect(-50,-50,W+100,H+100);for(const q of s.tiles){const[a,b]=pos(q);for(let i=0;i<5;i++)el(x,a+(i*17+q[0]*9&31)+6,b+(i*11+q[1]*7&31)+6,5,2.5,'#ffffffa0')}}
+const badge=document.createElement('div');badge.style.cssText='position:fixed;left:8px;z-index:2;background:#3a210dcc;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;pointer-events:none';document.body.appendChild(badge);
+const fl=[];let flT=0;
+function sky_(t){const nw=performance.now();if(s.wx&&s.wx.k=='snow'&&!paused&&nw-flT>110){flT=nw;const q=s.tiles[R()*s.tiles.length|0],[a,b]=pos(q);fl.push({a:a+R()*T,b:b+R()*T,t:nw})}
+ while(fl.length&&nw-fl[0].t>3000)fl.shift();for(const f of fl){x.globalAlpha=1-(nw-f.t)/3000;el(x,f.a,f.b,3,2,'#fff')}x.globalAlpha=1;const w=s.wx&&s.wx.k,se=season(),X=(i,sp)=>((i*83.7+t*sp)%(W+60))-30,Y=(i,sp)=>((i*137.3+t*sp)%(H+40))-20;x.save();
+ if(se==2){x.fillStyle='rgba(215,235,255,.14)';x.fillRect(-50,-50,W+100,H+100);}
  if(se==1||se==3)for(let i=0;i<14;i++)el(x,X(i,.02),Y(i,.03),4.5,2.3,se==1?['#d9822b','#b5451f','#e0b43a'][i%3]:'#ffc4da',t/400+i);
  if(w=='snow')for(let i=0;i<90;i++){const r=1+i%3*.8;el(x,X(i,.008)+Math.sin(t/700+i)*9,Y(i,.035+i%3*.012),r,r,'#fffd')}
  if(w=='rain'){x.fillStyle='rgba(20,40,70,.18)';x.fillRect(-50,-50,W+100,H+100);for(let i=0;i<90;i++){const a=X(i,.1),b=Y(i,.5);ln(x,'#cfe8ff99',1.2,[a,b,a-3,b+12])}}
