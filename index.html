@@ -569,18 +569,17 @@ function drawSea(t){
  for(let i=0;i<28;i++){const k=Math.max(0,Math.sin(t/500+i*1.9));oval((i*97+t/90)%(W+20),(i*53)%H,6*k,1.5*k,'#fff9')}
 }
 function drawParts(){for(const q of parts){x.save();x.translate(q.x,q.y);x.rotate(q.r);x.globalAlpha=Math.min(1,q.life*2);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore()}x.globalAlpha=1}
-function loop(t){
+function loop(t){requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(!paused&&!document.hidden){walk(dt);update(dt);smokeTick(dt);haulTick(dt);bossTick(dt);netCatch();cookTick(dt)}
  if(s.legend&&!paused&&!catchAnim)openSlot();
  tickSt();
  $('bite').style.display=fishing&&fishing.bite>0&&!paused?'block':'none';
- draw(t);
+ try{draw(t)}catch(e){size();let d=$('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='position:fixed;left:8px;right:8px;top:45%;z-index:99;background:#4a2a10;color:#fff3d6;padding:8px;font-size:11px;border-radius:8px';d.onclick=()=>d.remove();document.body.appendChild(d)}d.textContent='Ошибка, пришлите скриншот: '+e.message+' '+String(e.stack).slice(0,160)}
  const bar=(e,n,v,c)=>`<div class="ring" aria-label="${n}" style="background:conic-gradient(${c} ${Math.max(0,v|0)}%,#0003 0)"><span>${e}<br>${Math.max(0,v|0)}</span></div>`;
  const hud=`<div class="rings">${bar('❤️','Здоровье',s.hp,'#e5484d')}${bar('🍗','Голод',s.food,'#f08c24')}${bar('💧','Жажда',s.water,'#2f9fe0')}${bar('❄️','Тепло',s.warm??100,'#ff5a2a')}</div><div class="res">${resHTML()}${msg}</div>`;if(hud!==lastHud)$('top').innerHTML=lastHud=hud;
  $('anchor').textContent=anchor?'Поднять якорь':'Бросить якорь';
  $('fish').textContent=fishing?'Подсечь':'Рыбачить';
- requestAnimationFrame(loop);
 }
 size();new ResizeObserver(size).observe(c);setInterval(save,5000);requestAnimationFrame(loop);
 </script><script>
@@ -2136,9 +2135,17 @@ RES.push(['ore','Руда','<path d="M5 24L10 10L20 7L28 18L23 26Z" fill="#6d5a5
  ['clay','Глина','<path d="M4 25Q7 9 17 10Q28 11 28 25Z" fill="#b5623a" stroke="#2b1c10" stroke-width="2"/>']);
 const names=['Главное','Еда','Материалы'];let page=0,sx=null;
 const group=([k,n])=>/XP|score|coin|оч|опыт|рекорд|монет/i.test(k+n)?0:/рыб|мяс|карто|фри|сем|плавник|окорок|еда/i.test(n)?1:2;
-resHTML=()=>`<div class="dots">‹ ${names[page]} ›</div><div class="grid">`+RES.filter(r=>group(r)==page&&(r[0]!='fuel'||s.gen)).map(([k,n,g])=>`<div data-r="${k}" aria-label="${n}" class="${k==resSel?'on':''}"><svg viewBox="0 0 32 32">${g}</svg><b>${k=='XP'?s.xp:k=='fuel'?Math.ceil((s.fuel||0)/60):s[k]||0}</b><small>${n}</small></div>`).join('')+'</div>';
-$('top').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+resHTML=()=>`<div class="sld"><i style="left:${page*100/3}%"></i>${names.map((n,i)=>`<span class="${i==page?'on':''}">${n}</span>`).join('')}</div><div class="grid">`+RES.filter(r=>group(r)==page&&(r[0]!='fuel'||s.gen)).map(([k,n,g])=>`<div data-r="${k}" aria-label="${n}" class="${k==resSel?'on':''}"><svg viewBox="0 0 32 32">${g}</svg><b>${k=='XP'?s.xp:k=='fuel'?Math.ceil((s.fuel||0)/60):s[k]||0}</b><small>${n}</small></div>`).join('')+'</div>';
+$('top').addEventListener('touchstart',e=>sx=e.target.closest('.sld')?null:e.touches[0].clientX,{passive:true});
 $('top').addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>40)page=(page+(d<0?1:2))%3},{passive:true});
+{const top=$('top');let on=false;const set=e=>{const el=top.querySelector('.sld');if(!el)return;const r=el.getBoundingClientRect();page=Math.max(0,Math.min(2,(e.clientX-r.left)/r.width*3|0))};
+top.addEventListener('pointerdown',e=>{if(e.target.closest('.sld')){on=true;top.setPointerCapture(e.pointerId);set(e)}});
+top.addEventListener('pointermove',e=>{if(on)set(e)});for(const n of['pointerup','pointercancel'])top.addEventListener(n,()=>on=false);
+const st=document.createElement('style');st.textContent=`#top:not(.min){background:repeating-linear-gradient(180deg,#b97a43 0 17px,#8a5326 17px 19px)!important}
+#top .sld{position:relative;display:flex;height:28px;margin:2px 0 4px;border-radius:14px;background:#4a2a10;box-shadow:inset 0 2px 5px #0008;touch-action:none;cursor:pointer}
+#top .sld i{position:absolute;top:2px;bottom:2px;width:33.33%;border-radius:12px;background:linear-gradient(#ffe3a1,#d99a45);box-shadow:0 2px 3px #0007;transition:left .2s}
+#top .sld span{flex:1;position:relative;text-align:center;font:700 12px/28px Tektur,sans-serif;color:#fff3d6}#top .sld span.on{color:#4a2a10}
+#top .grid>div{background:linear-gradient(#fff3d6,#e8c88f)!important;box-shadow:0 2px 0 #5a3416;color:#4a2a10}`;document.head.appendChild(st)}
 /* вид цыплёнка: холст шире и выше, вокруг только вода */
 const rect=c.getBoundingClientRect.bind(c);let tilt=false,K=0,last=0;
 c.getBoundingClientRect=()=>tilt?{left:0,top:0,width:c.offsetWidth,height:c.offsetHeight}:rect();
@@ -2562,7 +2569,7 @@ function sky_(t){const nw=performance.now(),X=(i,sp)=>((i*83.7+t*sp)%(W+60))-30,
 if(s.dredgeLv===undefined)s.dredgeLv=s.winchLv||0;let wOpen=false;
 const wu=openCraft;openCraft=function(){wu();if(!s.wn)return;const add=(text,off,fn)=>{const b=document.createElement('button');b.textContent=text;b.disabled=off;b.onclick=fn;$('go').before(b)};
  add(`🏗️ Лебёдка ${wOpen?'▲':'▼'}`,false,()=>{wOpen=!wOpen;openCraft()});if(!wOpen)return;
- for(const[k,n,f,cd]of[['winchLv','⚓ Крюк','cd','cd'],['dredgeLv','🪣 Ковш','dcd','dcd']]){const l=s[k]||0,c_=[2500,5000][l];
+ for(const[k,n,f,cd]of[['winchLv','⚓ Крюк','cd','cd'],['dredgeLv','🪣 Ковш','dcd','dcd']]){if(k=='dredgeLv'&&!s.dgOpen)continue;const l=s[k]||0,c_=[2500,5000][l];
   add(c_?`↳ ${n}: ожидание −${l?50:25}% — ${c_} опыта`:`↳ ${n}: максимум (−50%)`,!c_||s.xp<c_,()=>{s.xp-=c_;s[k]=l+1;const m=l?2/3:.75;if(s.wn[f]>0)s.wn[f]*=m;if(k=='dredgeLv'&&s.wn.dg){s.wn.dg.t*=m}sfx('done');save();openCraft()})}};
 const oc=openCraft;openCraft=function(){oc();if(s.wn)return;const b=document.createElement('button');b.textContent='🏗️ Якорная лебёдка: 200 дерева, 3 железа, 10 верёвок';b.disabled=!(s.wood>=200&&s.iron>=3&&s.rope>=10);
  b.onclick=()=>{s.wood-=200;s.iron-=3;s.rope-=10;const busy=[0,1,2,3,4,40,41,42].filter(i=>[s.fire,s.still,s.oilSt,s.gen,s.lamp][i]||i==40&&s.cr||i==41&&s.wt||i==42&&s.tp).map(stationPos),ok=q=>has(...q)&&!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5),q=s.tiles.find(q=>ok(q)&&ok([q[0]+1,q[1]]))||s.tiles[0];(s.mv||(s.mv={}))[43]=[...q];s.wn={dir:0,dur:100,cd:0,run:0};sfx('done');save();openCraft()};$('go').before(b)};
@@ -2582,8 +2589,8 @@ function win(t){box.style.display=open&&!paused&&!s.light?'block':'none';nameRow
   g.fillStyle='#8a5a2b';g.beginPath();g.moveTo(u-28,v-18);g.lineTo(u+28,v-18);g.lineTo(u+18,v+14);g.lineTo(u-18,v+14);g.fill();g.fillStyle='#5d6066';g.fillRect(u-30,v-23,60,7);for(let i=-2;i<3;i++)g.fillRect(u+i*9-2,v+14,4,7);
   for(let i=0;i<6;i++){const q=(t/1100+i/6)%1;g.fillStyle=`rgba(255,255,255,${.6-q*.6})`;g.beginPath();g.arc(u-20+i*8,v-24-q*70,2+i%3,0,7);g.fill()}}
   const dg=w.mode=='dg',T_=v=>`${v/60|0}:${String(Math.ceil(v)%60).padStart(2,'0')}`;
-  buttons([[(dg?'':'✅ ')+'⚓ Крюк',()=>{w.mode='hook';sfx('click')}],[(dg?'✅ ':'')+'🪣 Ковш',()=>{w.mode='dg';sfx('click')}],
-  dg?[w.dg?(w.dg.t>0?`⏳ Чешет ${T_(w.dg.t)}`:'🧺 Поднять ковш'):w.dcd>0?`⏳ Отдых ${T_(w.dcd)}`:'⬇️ Опустить ковш',()=>dredge(w),w.dg?w.dg.t>0:(w.dcd>0||w.dur<=0)]:[w.cd>0?`⏳ Отдых ${T_(w.cd)}`:'⬇️ Забросить крюк',cast,r||w.cd>0||w.dur<=0],['🪵 Укрепить +10% (20)',()=>{if(s.wood>=20&&w.dur<100){s.wood-=20;w.dur=Math.min(100,w.dur+10);sfx('build');save()}},w.dur>=100||s.wood<20],['↻ Повернуть',()=>{w.dir^=1;sfx('click');save()}],['Закрыть',()=>open=null]])}
+  buttons([[(dg?'':'✅ ')+'⚓ Крюк',()=>{w.mode='hook';sfx('click')}],[(dg?'✅ ':'')+(s.dgOpen?'🪣 Ковш':'🔒 Ковш'),()=>{w.mode='dg';sfx('click')}],
+  dg?!s.dgOpen&&!w.dg?[`🔨 Сделать ковш: 15 железа (есть ${s.iron||0})`,()=>{if(s.dgOpen||(s.iron||0)<15)return;s.iron-=15;s.dgOpen=1;sfx('build');setTimeout(()=>sfx('done'),350);toast('🪣 Ковш готов!');save()},(s.iron||0)<15]:[w.dg?(w.dg.t>0?`⏳ Чешет ${T_(w.dg.t)}`:'🧺 Поднять ковш'):w.dcd>0?`⏳ Отдых ${T_(w.dcd)}`:'⬇️ Опустить ковш',()=>dredge(w),w.dg?w.dg.t>0:(w.dcd>0||w.dur<=0)]:[w.cd>0?`⏳ Отдых ${T_(w.cd)}`:'⬇️ Забросить крюк',cast,r||w.cd>0||w.dur<=0],['🪵 Укрепить +10% (20)',()=>{if(s.wood>=20&&w.dur<100){s.wood-=20;w.dur=Math.min(100,w.dur+10);sfx('build');save()}},w.dur>=100||s.wood<20],['↻ Повернуть',()=>{w.dir^=1;sfx('click');save()}],['Закрыть',()=>open=null]])}
  else{title.textContent=s.cat.name||'Котёнок';g.fillStyle=lg(g,0,190,'#f7c98a','#8fc7d8');g.fillRect(0,0,300,190);for(let i=0;i<7;i++){g.fillStyle=lg(g,125,190,'#b98250','#7a4a24');g.fillRect(i*44,125,42,65)}
   const pose=act=='belly'?'belly':act?'sit':s.cat.fed<30?'sit':'sleep';cat(g,145,160,3.1,pose,t,1);const w=Math.sin(t/120)*9;
   if(act=='pet')hand(178+w*2,48+Math.abs(w),-.3);if(act=='ear')hand(214+w/2,62+w/2,.9);if(act=='belly')hand(142+w*2,98,0);
