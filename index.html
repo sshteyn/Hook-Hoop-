@@ -2938,10 +2938,15 @@ const tap=tapAt;tapAt=function(e){if(!paused&&!s.light){const p=PT(e);
  for(let i=0;i<(s.hv||[]).length;i++)if(at(p,...stationPos(46+i),T*.55))return hiveWin(i);
  if(s.bell&&at(p,...stationPos(48),T*.55))return bellWin()}tap(e)};
 const nb=document.createElement('button');nb.style.cssText='position:fixed;left:50%;transform:translateX(-50%);z-index:1;display:none';document.body.appendChild(nb);
-nb.onclick=()=>{const k=1+(Math.random()*5|0);s.bees=(s.bees||0)+k;s.bnet--;isle.bee=1;sfx('pick');toast(`🐝 Поймано пчёл: ${k}. Прочность сачка ${s.bnet}/5`);save()};
+nb.onclick=()=>{const k=1+(Math.random()*3|0);s.bees=(s.bees||0)+k;s.bnet--;isle.bee=1;sfx('pick');toast(`🐝 Поймано пчёл: ${k}. Прочность сачка ${s.bnet}/5`);save()};
 const d2=draw;draw=function(t){d2(t);const ok=!paused&&!s.light&&s.bnet>0&&anchor&&isle&&!isle.oil&&!isle.bee;nb.style.display=ok?'block':'none';nb.style.bottom=$('bar').offsetHeight+80+'px';nb.textContent=`🥅 Ловить пчёл (${s.bnet}/5)`};
+/* сачок на торговом острове */
+const beeShop=openShop;openShop=function(...a){beeShop(...a);const go=$('go');if(!isle||isle.oil||!go)return;
+ const b=document.createElement('button'),n=s.bnet||0;b.textContent=isle.bee?'🐝 Пчёлы здесь уже пойманы':n>0?`🥅 Ловить сачком: 1–3 пчелы (${n}/5)`:'🥅 Ловить сачком: нужен сачок из мастерской';
+ b.disabled=!!isle.bee||!(n>0);b.onclick=()=>{nb.onclick();openShop()};const tr=$('trash');tr?tr.after(b):go.before(b)};
 const oc=openCraft;openCraft=function(){oc();const go=$('go');if(!go)return;const add=(n,ok,fn)=>{const b=document.createElement('button');b.textContent=n;b.disabled=!ok;b.onclick=()=>{fn();sfx('done');save();openCraft()};go.before(b)};
- if(!(s.bnet>0))add('🥅 Сачок (5 раз): 200 опыта',s.xp>=200,()=>{s.xp-=200;s.bnet=5});
+ {const has=s.bnet>0,b=document.createElement('button');b.textContent=has?`🥅 Сачок для пчёл (прочность ${s.bnet}/5)`:'🥅 Сачок для пчёл: 50 опыта';b.disabled=has||s.xp<50;
+ b.onclick=()=>{s.xp-=50;s.bnet=5;sfx('build');save();openCraft()};const p=$('shop').querySelector('[data-k="pick"]');p?p.after(b):go.before(b)}
  const n=(s.hv||[]).length;if(n<2)add(`🐝 Улей ${n+1}/2: 10 глины, 50 дерева, 3 верёвки`,s.clay>=10&&s.wood>=50&&s.rope>=3,()=>{if(!freeAt(46+n))return toast('Сначала расширь плот');s.clay-=10;s.wood-=50;s.rope-=3;(s.hv||(s.hv=[])).push({n:0,honey:0,t:0,lv:0})});
  if(!s.bell)add('🔔 Колокол: 6 железа, 20 дерева',s.iron>=6&&s.wood>=20,()=>{if(!freeAt(48))return toast('Сначала расширь плот');s.iron-=6;s.wood-=20;s.bell={on:{shark:true,storm:true},lv:0}})};
 /* футболка */
