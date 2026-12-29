@@ -2087,7 +2087,7 @@ const fireAt=()=>{const[a,b]=stationPos(0);return[(a-W/2)/T+1,(b-H/2)/T+1]};
 const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  if(storm()>0)for(const b of bars())b.w=Math.min(1,b.w+dt/(s.storm.len*.85));else if(s.wx&&(s.wx.k=='snow'||s.wx.k=='rain'))for(const b of bars())b.w=Math.min(1,b.w+dt/180);
  const n=night();let hot=false;if(s.fire){const[u,v]=fireAt();hot=s.heatT>0&&Math.hypot(hu-u,hv-v)<=heatR()}
- const land=document.body.classList.contains('ashore');s.warm=Math.max(0,Math.min(100,s.warm+dt*(hot?20:land?0:n>.5?-1:.5)));
+ const land=document.body.classList.contains('ashore');s.warm=Math.max(0,Math.min(100,s.warm+dt*(hot?20:land?0:n>.5?-1:-.7)));
  if(s.warm<50&&!s.cold){s.cold=1;sfx('break');toast('❄️ Ты замерзаешь!\nПодойди к костру')}else if(s.warm>=50)s.cold=0;
  if(s.warm<=0){s.hp=Math.max(1,s.hp-dt*.4);if((tick-=dt)<0){tick=8;msg='🥶 Холодно! Подойди к костру'}}};
 const dr=draw;draw=function(t){dr(t);if(s.light)return;
@@ -2918,8 +2918,16 @@ function hiveWin(i){const h=s.hv[i],c=[2500,5000][h.lv];win('🐝 Улей '+(i+
  ['🐝 Заселить пчёл',!(s.bees>0)||h.n>=50,()=>{const k=Math.min(s.bees,50-h.n);h.n+=k;s.bees-=k;save();hiveWin(i)}],
  [`🥅 Ловить пчёл сачком (${s.bnet||0}/5)${canBee()?'':!(s.bnet>0)?' · нужен сачок':' · нужен якорь у острова'}`,!canBee(),()=>{nb.onclick();hiveWin(i)}],
  [`🍯 Собрать мёд (${h.honey})`,!h.honey,()=>{s.honey=(s.honey||0)+h.honey;h.honey=0;sfx('pick');save();hiveWin(i)}],
- [c?`⭐ Быстрее: ${c} опыта`:'⭐ Максимум',!c||s.xp<c,()=>{s.xp-=c;h.lv++;sfx('done');save();hiveWin(i)}]],(g,t)=>{g.save();g.translate(150,80);g.scale(3,3);hive(g,0,0,t,h);g.restore()})}
-const sec=h=>(300-30*(Math.min(5,h.n/10|0)-1))*[1,.85,.7][h.lv];
+ [c?`⭐ Быстрее: ${c} опыта`:'⭐ Максимум',!c||s.xp<c,()=>{s.xp-=c;h.lv++;sfx('done');save();hiveWin(i)}]],(g,t)=>{g.save();g.translate(150,80);g.scale(3,3);hive(g,0,0,t,h);g.restore();hiveBar(i)});
+ $('shop').querySelector('canvas').insertAdjacentHTML('afterend','<div style="height:16px;border-radius:8px;background:#0003;overflow:hidden;margin-top:10px"><i id="hb" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#f5a623,#ffd54a)"></i></div><p id="ht" style="margin:6px 0 0"></p>');
+ hiveBar(i);paused=false /* игра идёт, как у печи */}
+const sec=h=>([300,240,180][Math.min(3,h.n/10|0)-1]||300)*[1,.85,.7][h.lv];
+/* полоска и таймер мёда в окне улья */
+function hiveBar(i){const h=s.hv[i],el=$('shop'),bar=el.querySelector('#hb'),txt=el.querySelector('#ht');if(!bar)return;
+ const full=h.honey>=10,on=h.n>=10&&!full,k=full?1:on?Math.min(1,h.t/sec(h)):0,left=Math.max(0,Math.ceil(sec(h)-h.t));
+ bar.style.width=k*100+'%';txt.textContent=full?'🍯 Улей полон, собери мёд':on?`🍯 Мёд делается: ${k*100|0}% · осталось ${left/60|0}:${String(left%60).padStart(2,'0')}`:`Нужно 10 пчёл (сейчас ${h.n})`;
+ const b=[...el.querySelectorAll('.fl button')].find(b=>b.textContent.startsWith('🍯'));if(b){const t=`🍯 Собрать мёд (${h.honey})`;if(b.textContent!=t)b.textContent=t;b.disabled=!h.honey}
+ const p=el.querySelector('p:not(#ht)'),m=`Пчёл ${h.n}/50 · в сумке ${s.bees||0} · мёда ${h.honey}/10 · банка за ${h.n<10?'— (нужно 10)':+(sec(h)/60).toFixed(1)+' мин'}`;if(p&&p.textContent!=m)p.textContent=m}
 let ring=0;
 const bellSnd=()=>{for(const d of[0,450,900])setTimeout(()=>{nz(830,820,1.1,.22);nz(1980,1960,.5,.07)},d)};
 function bell(c,a,b,t){c.fillStyle='#6b4020';c.fillRect(a-17,b-22,4,38);c.fillRect(a+13,b-22,4,38);c.fillRect(a-20,b-24,40,5);c.save();c.translate(a,b-19);const w=Math.sin(t/160)*(ring>0?.65:.05);c.rotate(w);const G=c.createLinearGradient(-11,0,11,0);G.addColorStop(0,'#8a5d12');G.addColorStop(.4,'#ffe28a');G.addColorStop(1,'#9a6a18');c.fillStyle=G;c.beginPath();c.moveTo(-4,3);c.quadraticCurveTo(-10,6,-11,20);c.lineTo(-14,25);c.lineTo(14,25);c.lineTo(11,20);c.quadraticCurveTo(10,6,4,3);c.fill();c.strokeStyle='#3a2008';c.stroke();el_(c,'#4a3008',-w*9,27,3,3);c.restore()}
@@ -3109,7 +3117,7 @@ const put=(ty,i)=>{const[a,b]=stationPos(i);return get(ty,X(a),D,Z_(b))};
 if(s.fire){const g=put('fire',0);g.userData.f.scale.y=1+Math.sin(t*13)*.2;fl.position.set(g.position.x,1,g.position.z)}fl.intensity=s.fire?.4+Math.max(0,1-U.pw.value)*2:0;
 if(s.still)put('still',1);if(s.oilSt)put('oil',2);if(s.gen)put('gen',3);if(s.lamp){const g=put('lamp',4);lp.position.set(g.position.x,1.8,g.position.z)}lp.intensity=s.lamp&&s.lampOn?2:0;
 (s.beds||[]).forEach((q,i)=>put('bed',5+i));if(s.furn)put('furn',20);(s.barrels||[]).forEach((q,i)=>put('barrel',21+i));
-if(s.wn)put('winch',43);if(s.hen)put('hen',44);if(s.fb)put('flw',45);(s.hv||[]).forEach((q,i)=>put('hive',46+i));if(s.bell)put('bell',48);
+if(s.cr)put('box',40);if(s.wt){const m=put('wind',41);m.rotation.y=.4}if(s.tp)put('crab',42);if(s.wn)put('winch',43);if(s.hen)put('hen',44);if(s.fb)put('flw',45);(s.hv||[]).forEach((q,i)=>put('hive',46+i));if(s.bell)put('bell',48);
 if(s.gl&&s.gl.cells)s.gl.cells.forEach(([u,v])=>get('bulb',cx(u)+.3,D,cx(v)-.3));
 netTiles().forEach(([u,v])=>get('net',cx(u),.3,cx(v)));
 if(s.cat)for(const g of[window.CAT])if(g){const m=get('cat',g.x-1,D,g.y-1);m.rotation.y=g.dir<0?-1.2:1.2}
@@ -3125,6 +3133,32 @@ const us=s.tiles.map(q=>cx(q[0])),vs=s.tiles.map(q=>cx(q[1])),mx=(Math.min(...us
 const d=Math.max(8.5,span*2.3/Math.min(1,cam.aspect*1.5));cam.position.set(mx+Math.sin(ANG)*d*.75,d*.68,mz+Math.cos(ANG)*d*.75);cam.lookAt(mx,.5,mz);sun.target.position.set(mx,0,mz);R.render(S,cam)}
 /* невидимые в 3D морские объекты не должны ловить нажатия */
 const ta=tapAt;tapAt=function(e){if(!on)return ta(e);const k={ghost,trader,isle,owl,bossShip,f:s.fair};ghost=trader=isle=owl=bossShip=null;s.fair=null;const d=window.draw;try{ta(e)}finally{({ghost,trader,isle,owl,bossShip}=k);s.fair=k.f}};
+/* объёмные картинки для мастерской */
+const mA=metal,w2=(g,m)=>{add(g,cy(.045,.045,.8,8),wood,0,.4).rotation.z=m||0};
+Object.assign(B,{
+axe(g){w2(g,-.5);add(g,bx(.3,.24,.08),mA,.26,.7).rotation.z=-.5},
+pick(g){w2(g);add(g,geo('pk',()=>new THREE.TorusGeometry(.38,.055,6,16,2.2)),mA,0,.45).rotation.z=.47},
+shovel(g){w2(g,-.4);add(g,bx(.26,.3,.04),mA,-.16,.02).rotation.z=-.4},
+bnet(g){w2(g,-.5);add(g,geo('rg',()=>new THREE.TorusGeometry(.24,.03,6,18)),straw,.26,.86);add(g,geo('nc',()=>new THREE.ConeGeometry(.23,.35,10,1,true)),cloth,.26,.68).rotation.z=3.14},
+cast(g){for(let i=0;i<5;i++){add(g,bx(.02,.8,.02),straw,-.36+i*.18,.4);add(g,bx(.76,.02,.02),straw,0,.06+i*.17)}for(const x of[-.36,0,.36])add(g,sp(.07),red,x,.84)},
+plus(g){add(g,bx(.8,.14,.8),deck,0,.1);add(g,bx(.12,.5,.12),green,0,.55);add(g,bx(.4,.12,.12),green,0,.55)},
+wall(g){add(g,bx(.9,.7,.12),deck,0,.35);for(const x of[-.45,.45])add(g,bx(.1,.8,.18),wood,x,.4)},
+floor(g){for(let i=0;i<4;i++)add(g,bx(.19,.08,.85),wood,-.3+i*.2,.1)},
+roof(g){add(g,bx(.6,.4,.6),deck,0,.2);add(g,geo('r2',()=>new THREE.ConeGeometry(.62,.45,4)),red,0,.62).rotation.y=.79},
+stone(g){[[-.2,.2,.24],[.2,.18,.2],[0,.44,.18]].forEach(([x,y,r])=>add(g,sp(r),stone,x,y))},
+rope(g){for(let i=0;i<3;i++)add(g,geo('rp',()=>new THREE.TorusGeometry(.3,.07,8,20)),straw,0,.1+i*.13).rotation.x=1.57},
+cut(g){for(const a of[-.5,.5]){add(g,bx(.08,.75,.05),mA,0,.55).rotation.z=a;add(g,geo('sc',()=>new THREE.TorusGeometry(.13,.04,6,14)),red,a*.45,.16)}},
+fish(g){add(g,sp(.26),orange,0,.4).scale.set(1.5,.9,.6);add(g,geo('ft',()=>new THREE.ConeGeometry(.22,.3,4)),orange,-.5,.4).rotation.z=-1.57;add(g,sp(.04),dark,.24,.46,.15)},
+up(g){add(g,cy(.11,.11,.45),green,0,.3);add(g,geo('ua',()=>new THREE.ConeGeometry(.34,.4,4)),green,0,.72)},
+box(g){add(g,bx(.6,.5,.6),deck,0,.25);for(const y of[.04,.48])add(g,bx(.64,.06,.64),wood,0,y)},
+drop(g){B.still(g)},bolt(g){B.gen(g)},gear(g){B.oil(g)},gar(g){for(let i=0;i<5;i++)add(g,sp(.1),[red,straw,green,white,orange][i],-.4+i*.2,.45-Math.sin(i*.785)*.2);add(g,bx(.85,.02,.02),dark,0,.5)},
+wind(g){add(g,cy(.04,.07,.7,8),wood,0,.35);for(let i=0;i<3;i++){const a=i*2.09;add(g,bx(.09,.38,.03),white,Math.sin(a)*.2,.72+Math.cos(a)*.2,.06).rotation.z=-a}},
+crab(g){add(g,sp(.24),red,0,.22).scale.y=.6;for(const x of[-.34,.34])add(g,sp(.12),red,x,.3,.1);for(const x of[-.08,.08])add(g,sp(.045),dark,x,.4,.14)},
+anchor(g){B.winch(g)}});
+const IS=new THREE.Scene(),IC=new THREE.PerspectiveCamera(30,1,.1,20),IL=new THREE.DirectionalLight(0xfff2d6,1.1),memo={};IL.position.set(2,4,3);IS.background=new THREE.Color(0x8fcbe0);IS.add(IL,new THREE.HemisphereLight(0xdff4ff,0x6a4a2a,.8));
+window.ICON3D=k=>{if(k in memo)return memo[k];if(!B[k])return memo[k]='';const g=new THREE.Group();B[k](g);IS.add(g);
+const b=new THREE.Box3().setFromObject(g),m=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;IC.position.set(m.x+r*1.9,m.y+r*1.7,m.z+r*3);IC.lookAt(m);
+const sm=R.shadowMap.enabled;R.shadowMap.enabled=false;R.setSize(64,64,false);R.render(IS,IC);memo[k]=cv.toDataURL();R.shadowMap.enabled=sm;cv.dataset.s='';IS.remove(g);return memo[k]};
 /* включение кнопкой с цыплёнком */
 const dr=draw;draw=function(t){const want=!!s.view&&!s.light&&!window.PICKING;if(want){const k={ghost,trader,isle,owl,bossShip,f:s.fair};ghost=trader=isle=owl=bossShip=null;s.fair=null;try{dr(t)}finally{({ghost,trader,isle,owl,bossShip}=k);s.fair=k.f}}else dr(t);if(want!=on){on=want;cv.style.display=sb.style.display=on?'block':'none';c.style.opacity=on?0:1}if(on){sb.style.display=paused?'none':'block';frame()}};
 /* пауза всего морского, кроме акулы, чайки и плавающих ресурсов */
@@ -3178,15 +3212,15 @@ cut:P('M10 20L26 5M22 20L6 5','',3)+C(8,24,4,'#ef5b45')+C(24,24,4,'#ef5b45'),
 rope:C(16,16,12,'#d9b06a')+C(16,16,6,'#8d5a2b'),
 fish:P('M4 16q9-13 20 0q-11 13-20 0zM22 16l8-8v16z','#5bc0de')+C(10,14,1.5,'#fff'),
 up:P('M16 3l12 13h-6v13H10V16H4z','#69d66f'),box:P('M4 11l12-7l12 7v13l-12 6l-12-6zM4 11l12 7l12-7M16 18v12','#c98a47')};
-const svg=k=>`<svg class="wi" viewBox="0 0 32 32">${I[k]||I.box}</svg>`;
-const CATS={tool:['Инструменты','axe'],mech:['Механизмы','fire'],up:['Прокачка','up'],build:['Стройка','wall'],res:['Припасы','box']};
+const svg=k=>{const u=window.ICON3D&&ICON3D(k);return u?`<img class="wi" src="${u}" alt="">`:`<svg class="wi" viewBox="0 0 32 32">${I[k]||I.box}</svg>`};
+const CATS={tool:['Инструменты','axe'],mech:['Механизмы','fire'],up:['Улучшения','up'],build:['Стройка','wall'],res:['Припасы','box']};
 /* порядок строк = порядок кнопок */
-const R=[[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','tool'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
+const R=[[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','build'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
 [/Расширить|Достроить/,'plus','build'],[/Стена/,'wall','build'],[/Пол:/,'floor','build'],[/Крыша/,'roof','build'],[/Укрепить/,'stone','build'],[/Сетка-ловушка/,'net','build'],[/Снять сеть/,'cut','build'],
 [/Костёр/,'fire','mech'],[/Опреснитель|Морской насос/,'drop','mech'],[/енератор|Запитка/,'bolt','mech'],[/Печь/,'furn','mech'],[/Станци|Переработк/,'gear','mech'],[/[Бб]очк/,'barrel','mech'],[/Гирлянд/,'gar','mech'],[/Дробилка/,'gear','mech'],[/Ветряк/,'wind','mech'],[/Крабов/,'crab','mech'],[/лебёдк|Крюк|Ковш/,'anchor','mech'],[/рядк/,'bed','mech'],[/Улей/,'hive','mech'],[/Курят/,'hen','mech'],[/Колокол|колокол/,'bell','mech'],
 [/Верёвка/,'rope','res'],[/Просеять/,'box','res'],[/руду/,'stone','res'],[/приманка/,'fish','res'],[/рыб/,'fish','res']];
 const css=document.createElement('style');
-css.textContent='#shop button.wb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px}#shop button.wb::before,#shop button.wb::after{content:none!important}#shop button.wb svg.wi{width:38px!important;height:38px!important;margin:0!important;flex:none;background:#fff1cf;border-radius:11px;padding:4px;box-sizing:border-box}.wb small{display:block;font-size:12px;opacity:.85}';
+css.textContent='#shop button.wb img.wi{width:58px;height:58px;flex:none;border-radius:14px;background:radial-gradient(circle at 35% 25%,#d9f4ff,#2f8fb0 75%);box-shadow:inset 0 -4px 0 #0003,0 2px 4px #0006}#shop button.wb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 12px}#shop button.wb::before,#shop button.wb::after{content:none!important}#shop button.wb svg.wi{width:38px!important;height:38px!important;margin:0!important;flex:none;background:#fff1cf;border-radius:11px;padding:4px;box-sizing:border-box}.wb small{display:block;font-size:12px;opacity:.85}';
 document.head.appendChild(css);
 let cat=null;
 $('craft').addEventListener('click',()=>cat=null,true);
