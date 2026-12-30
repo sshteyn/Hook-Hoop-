@@ -136,7 +136,7 @@ const gain=(x,p)=>{s.xp+=x;s.earned+=x;s.score+=p;s.best=Math.max(s.best,s.score
 function size(){for(const[k,d]of[['snd',8],['pause',52]])$(k).style.top=$('top').offsetHeight+d+'px';$('joy').style.bottom=$('bar').offsetHeight+10+'px';const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width/Z;H=r.height/Z;c.width=r.width*d;c.height=r.height*d;x.setTransform(d*Z,0,0,d*Z,0,0)}
 addEventListener('resize',size);
 const pos=t=>[W/2+(t[0]-1)*T,H/2+(t[1]-1)*T];
-const save=()=>{try{localStorage.setItem('raft1',JSON.stringify(s))}catch(e){}};
+let dead=false;const save=()=>{if(!dead)try{localStorage.setItem('raft1',JSON.stringify(s))}catch(e){}};
 let drag=null;
 c.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
 c.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let a=e.clientX-drag.x,b=e.clientY-drag.y;const d=Math.hypot(a,b);if(d>14)drag.on=true;if(drag.on&&!paused){const k=d>34?34/d:1;jx=a*k/34;jy=b*k/34;knob.style.transform=`translate(${a*k}px,${b*k}px)`}});
@@ -210,7 +210,13 @@ function openShop(){
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;s.coins-=s[k]*20;s[k]++;save();openShop()});
  $('go').onclick=()=>{close();if(!anchor){isle=null;next=Math.max(60,110-s.sail*3)}};
 }
-function over(why){sfx('die');closeSt();paused=true;const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${s.score}. Рекорд: ${s.best}</p><div><button id="re">Начать заново</button></div>`;$('re').onclick=()=>{const b=s.best;s=fresh();s.best=b;anchor=false;haul=null;smoke=null;bossShip=null;corpse=null;ghost=null;ghostT=90;trader=null;traderT=35;items=[];isle=null;hook=null;shark={t:40,at:null};next=45;paused=false;el.style.display='none';save()}}
+function over(why){sfx('die');closeSt();paused=true;dead=true;const score=s.score,best=s.best,next_=JSON.stringify(Object.assign(fresh(),{best}));
+ /* смерть: стираем слоты, вместо автосохранения пишем новую игру (остаётся только рекорд) */
+ try{['raftSaves','raftSave'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('raft1',next_)}catch(e){}
+ const k=cloud();if(k){cloudOk=true;k.setItem('raft1',next_)}
+ const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${score}. Рекорд: ${best}</p><p>Все сохранения удалены.</p><div><button id="re">Начать заново</button></div>`;
+ /* перезагрузка: новая игра создаётся так же, как при обычном запуске */
+ $('re').onclick=()=>location.reload()}
 function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
 const sprites={};
 function emoji(e,a,b,n){n=Math.round(n);let q=sprites[e+n];if(!q){q=sprites[e+n]=document.createElement('canvas');q.width=q.height=n*3;const g=q.getContext('2d');g.font=n*2+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,n*1.5,n*1.55)}x.textAlign='center';x.textBaseline='middle';x.drawImage(q,a-n*.75,b-n*.75,n*1.5,n*1.5)}
@@ -569,6 +575,7 @@ function drawSea(t){
  for(let i=0;i<28;i++){const k=Math.max(0,Math.sin(t/500+i*1.9));oval((i*97+t/90)%(W+20),(i*53)%H,6*k,1.5*k,'#fff9')}
 }
 function drawParts(){for(const q of parts){x.save();x.translate(q.x,q.y);x.rotate(q.r);x.globalAlpha=Math.min(1,q.life*2);x.fillStyle=q.c;x.fillRect(-q.w/2,-q.h/2,q.w,q.h);x.restore()}x.globalAlpha=1}
+window.man0=drawMan;
 function loop(t){requestAnimationFrame(loop);
  const dt=Math.min(.05,(t-last)/1000);last=t;
  if(!paused&&!document.hidden){walk(dt);update(dt);smokeTick(dt);haulTick(dt);bossTick(dt);netCatch();cookTick(dt)}
@@ -721,7 +728,7 @@ migrate();
 const cloud=()=>{const w=window.Telegram&&Telegram.WebApp;return w&&w.initData&&w.isVersionAtLeast('6.9')?w.CloudStorage:null};
 let cloudOk=!fresh2;
 addEventListener('load',()=>{const k=cloud();if(k&&fresh2)k.getItem('raft1',(e,v)=>{if(!e){try{if(v)Object.assign(s,JSON.parse(v))}catch(x){}cloudOk=true;migrate()}})});
-setInterval(()=>{const k=cloud();if(k&&cloudOk)k.setItem('raft1',JSON.stringify(s))},10000);
+setInterval(()=>{const k=cloud();if(k&&cloudOk&&!dead)k.setItem('raft1',JSON.stringify(s))},10000);
 
 /* Сети: 100 дерева, 5 минут, по 30 ресурсов каждая */
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -3246,6 +3253,82 @@ const prev=openCraft;openCraft=function(){
   if(!box.children.length)box.innerHTML='<p>Пока пусто: сначала построй механизм.</p>';
   const back=document.createElement('button');back.textContent='← Назад';back.onclick=()=>{cat=null;openCraft()};box.appendChild(back)}
  box.appendChild(go)};
+})();
+</script>
+<script>
+/* Стартовое меню и игра вдвоём по коду приглашения */
+(()=>{
+let peer=null,conns=[],host=null,guest=false,pals={},wait=0,status='';
+const E=(tag,css,txt)=>{const e=document.createElement(tag);e.style.cssText=css;if(txt)e.textContent=txt;return e};
+const B='font:600 17px sans-serif;padding:13px;width:100%;max-width:300px;border:2px solid #f3c677;border-radius:12px;background:#8a5a30;color:#fff3d6';
+const mk=(t,f)=>{const b=E('button',B,t);b.onclick=f;return b};
+const screen=(bg,z)=>E('div','display:none;position:fixed;inset:0;z-index:'+z+';background:'+bg+';color:#fff3d6;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;box-sizing:border-box;text-align:center;font:16px sans-serif');
+const menu=screen('linear-gradient(#2f6f94,#0f2a3f)',200),inv=screen('#2a1608ee',210);
+const title=t=>E('div','font:700 28px sans-serif;margin-bottom:10px',t),info=E('div','min-height:22px'),state=E('div','min-height:22px');
+const inp=E('input','font-size:26px;letter-spacing:6px;width:100%;max-width:300px;box-sizing:border-box;padding:10px;text-align:center;border:0;border-radius:10px');
+inp.inputMode='numeric';inp.maxLength=6;inp.placeholder='······';inp.setAttribute('aria-label','Код приглашения');
+function show(...n){menu.replaceChildren(...n);menu.style.display='flex';paused=true}
+const hide=()=>{menu.style.display='none';paused=false};
+const main=()=>show(title('Плот и волны'),mk('Одиночная игра',solo),mk('Сетевая игра',net));
+/* до 5 сохранений с названиями */
+const MAX=5,sv=screen('#2a1608ee',210);sv.style.overflowY='auto';sv.style.justifyContent='safe center';
+const slots=()=>{try{const l=JSON.parse(localStorage.getItem('raftSaves'));if(l)return l;const o=JSON.parse(localStorage.getItem('raftSave'));return o?[{...o,name:'Сохранение'}]:[]}catch(e){return[]}};
+const put_=l=>{try{localStorage.setItem('raftSaves',JSON.stringify(l));return true}catch(e){return false}};
+const label=q=>'День '+(Math.floor((q.s.clock||0)/1800)+1)+', '+new Date(q.at).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const card=(q,...btns)=>{const d=E('div','width:100%;max-width:300px;background:#0004;border-radius:12px;padding:10px;box-sizing:border-box');const r=E('div','display:flex;gap:8px;margin-top:8px');r.append(...btns);d.append(E('div','font-weight:700;overflow-wrap:anywhere',q.name),E('div','font-size:13px',label(q)),r);return d};
+/* повторное нажатие подтверждает */
+const sure=(t,f)=>{const b=mk(t,()=>{if(b.armed)return f();b.armed=1;b.textContent='Точно?'});return b};
+const solo=()=>{const n=slots().length;show(title('Одиночная игра'),mk('Продолжить плавание',hide),mk('Мои сохранения ('+n+')',list),mk('Назад',main))};
+function list(){const l=slots();show(title('Мои сохранения'),E('div','',l.length?'Загрузка заменит текущий прогресс':'Пока пусто. Сохранить можно в паузе'),...l.map((q,i)=>renameable(card(q,sure('Загрузить',()=>load(q)),sure('Удалить',()=>{l.splice(i,1);put_(l);list()})),l,i)),mk('Назад',solo));menu.style.justifyContent='safe center';menu.style.overflowY='auto'}
+/* переименование прямо в карточке */
+function renameable(d,l,i){const b=mk('Переименовать',()=>{const f=E('input','font-size:16px;width:100%;box-sizing:border-box;padding:6px;border:0;border-radius:8px');f.maxLength=30;f.value=l[i].name;f.setAttribute('aria-label','Новое название');d.firstChild.replaceWith(f);f.focus();
+ b.textContent='Готово';b.onclick=()=>{l[i].name=f.value.trim()||l[i].name;put_(l);list()}});b.style.marginTop='8px';d.append(b);return d}
+function load(q){s=Object.assign(fresh(),q.s);hu=1;hv=1;anchor=false;hook=null;fishing=null;isle=null;items=[];save();hide()}
+function saveWin(msg){const l=slots(),nm=E('input','font-size:18px;width:100%;max-width:300px;box-sizing:border-box;padding:10px;border:0;border-radius:10px;text-align:center');nm.maxLength=30;nm.placeholder='Название сохранения';nm.setAttribute('aria-label','Название сохранения');
+ const write=i=>{const q={name:nm.value.trim()||(l[i]?l[i].name:'Сохранение '+(l.length+1)),at:Date.now(),s};l[i]=q;const ok=put_(l);save();saveWin(ok?'Сохранено: '+q.name:'Не удалось сохранить')};
+ sv.replaceChildren(title('Сохранить игру'),E('div','',msg||''),nm,l.length<MAX?mk('Сохранить в новый слот',()=>write(l.length)):E('div','','Все 5 слотов заняты, перезапиши любой'),...l.map((q,i)=>card(q,sure('Перезаписать',()=>write(i)))),mk('Закрыть',()=>sv.style.display='none'));sv.style.display='flex'}
+function net(){info.textContent='';show(title('Сетевая игра'),E('div','','Введи код друга'),inp,mk('Подключиться',join),info,mk('Назад',main))}
+function reset(){clearTimeout(wait);peer&&peer.destroy();peer=null}
+function lib(go,bad){if(window.Peer)return go();const q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';q.onload=go;q.onerror=()=>bad('Нет связи, попробуй ещё раз');document.head.appendChild(q)}
+function join(){const code=inp.value.trim(),say=t=>info.textContent=t;if(!/^\d{6}$/.test(code))return say('Нужно 6 цифр');reset();say('Подключаюсь…');
+ const bad=t=>{reset();say(t)};wait=setTimeout(()=>bad('Друг не отвечает. Пусть откроет игру и своё приглашение'),15000);
+ lib(()=>{peer=new Peer();peer.on('error',e=>{if(!guest)bad(e.type=='peer-unavailable'?'Код не найден. Друг должен быть в игре':'Не получилось соединиться ('+e.type+')')});
+  peer.on('open',()=>{const k=peer.connect('hookhoop-'+code,{reliable:true});
+   k.on('data',d=>{if(d.s){if(!guest)start(k);s=Object.assign(fresh(),d.s)}if(guest){anchor=d.anchor;pals={host:d.me}}});
+   k.on('close',()=>location.reload())})},bad)}
+function start(k){clearTimeout(wait);save();Storage.prototype.setItem=()=>{}; /* в гостях свой прогресс не трогаем */
+ guest=true;host=k;cloudOk=false;const no=()=>{};
+ update=no;smokeTick=no;haulTick=no;bossTick=no;netCatch=no;cookTick=no;tickSt=no;tapAt=no;openSlot=no;
+ hu=1;hv=1;items=[];isle=null;hook=null;fishing=null;document.head.append(E('style','','#bar{display:none!important}'));hide()}
+/* приглашение: код у игрока постоянный, чтобы не менялся после сворачивания */
+let code='';try{code=localStorage.getItem('raftCode')||''}catch(e){}
+if(!code){code=String(100000+Math.random()*900000|0);try{localStorage.setItem('raftCode',code)}catch(e){}}
+const tell=t=>state.textContent=status=t;
+function open_(){if(peer)return;tell('Открываю плот для друга…');
+ lib(()=>{if(peer)return;peer=new Peer('hookhoop-'+code);
+  peer.on('open',()=>tell(conns.length?'Друг на плоту!':'Жду друга. Код действует, пока игра открыта'));
+  peer.on('error',e=>{if(e.type=='unavailable-id'){peer=null;tell('Код ещё занят, повторяю…');setTimeout(open_,4000)}else tell('Нет связи ('+e.type+')')});
+  peer.on('disconnected',()=>setTimeout(()=>peer&&!peer.destroyed&&peer.reconnect(),1500));
+  peer.on('connection',k=>{k.on('open',()=>{conns.push(k);tell('Друг на плоту!')});k.on('data',d=>pals[k.peer]=d);
+   k.on('close',()=>{conns=conns.filter(q=>q!=k);delete pals[k.peer];tell('Друг вышел')})})},tell)}
+const copy=b=>{const old=()=>{const a=E('textarea','position:fixed;opacity:0');a.value=code;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();b.textContent=ok?'Скопировано':'Не вышло, перепиши код'};
+ navigator.clipboard?navigator.clipboard.writeText(code).then(()=>b.textContent='Скопировано',old):old()};
+const cp=mk('Скопировать',()=>copy(cp));
+inv.append(title('Позвать на помощь'),E('div','','Твой код приглашения'),E('div','font:700 44px monospace;letter-spacing:6px;user-select:all;-webkit-user-select:all',code),cp,state,mk('Закрыть',()=>inv.style.display='none'));
+const invite=()=>{cp.textContent='Скопировать';inv.style.display='flex';open_()};
+const pz=$('pause').onclick;$('pause').onclick=function(e){pz.call(this,e);const go=$('go');if(!go)return;
+ if(guest)return go.after(mkP('🚪 Покинуть плот друга',()=>location.reload()));
+ go.after(mkP('💾 Сохранить игру',()=>saveWin()),mkP('🆘 Позвать на помощь',invite))};
+function mkP(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
+const me=()=>({u:hu,v:hv,m:moving});
+setInterval(()=>{if(guest){cloudOk=false;host.open&&host.send(me())}else for(const k of conns)k.open&&k.send({me:me(),anchor})},80);
+setInterval(()=>{if(!guest)for(const k of conns)k.open&&k.send({s,me:me(),anchor})},1000);
+const base=drawMan;
+drawMan=function(t){base(t);const keep=[hu,hv,moving,hook,fishing,catchAnim,shot];
+ for(const p of Object.values(pals)){if(!p)continue;hu=p.u;hv=p.v;moving=p.m;hook=fishing=catchAnim=shot=null;
+  x.save();window.man0(t);x.restore();x.globalAlpha=1;x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('Друг',hx(),hy()-34)}
+ [hu,hv,moving,hook,fishing,catchAnim,shot]=keep};
+document.body.append(menu,inv,sv);main();
 })();
 </script>
 </body></html>
