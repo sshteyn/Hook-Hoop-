@@ -44,6 +44,19 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #6b3c16}
 h2,h3{margin:6px 0;color:var(--wood)}
 #toast{display:none;position:fixed;left:10%;right:10%;top:36%;z-index:3;padding:14px;border-radius:16px;background:var(--panel);border:4px solid var(--wood);font-size:18px;font-weight:700;text-align:center;white-space:pre-line;pointer-events:auto;cursor:pointer}
 #pipe::before{content:"💨 "}
+
+/* Мобильное меню паузы: доступ ко всем пунктам на коротких экранах */
+#shop{
+ box-sizing:border-box;
+ max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px));
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+#shop button{min-height:44px;touch-action:manipulation}
+@supports not (height:100dvh){
+ #shop{max-height:85vh}
+}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap"><style>
 #bar #fish::before,#fish::before{content:"";display:block;width:34px;height:34px;margin:0 auto 2px;background:url(data:image/png;base64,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) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0008)}
 #bar #anchor::before,#anchor::before{content:"";display:block;width:34px;height:34px;margin:0 auto 2px;background:url(data:image/png;base64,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) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0008)}
@@ -136,7 +149,7 @@ const gain=(x,p)=>{s.xp+=x;s.earned+=x;s.score+=p;s.best=Math.max(s.best,s.score
 function size(){for(const[k,d]of[['snd',8],['pause',52]])$(k).style.top=$('top').offsetHeight+d+'px';$('joy').style.bottom=$('bar').offsetHeight+10+'px';const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width/Z;H=r.height/Z;c.width=r.width*d;c.height=r.height*d;x.setTransform(d*Z,0,0,d*Z,0,0)}
 addEventListener('resize',size);
 const pos=t=>[W/2+(t[0]-1)*T,H/2+(t[1]-1)*T];
-const save=()=>{try{localStorage.setItem('raft1',JSON.stringify(s))}catch(e){}};
+let dead=false;const save=()=>{if(!dead)try{localStorage.setItem('raft1',JSON.stringify(s))}catch(e){}};
 let drag=null;
 c.addEventListener('pointerdown',e=>{if(drag)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,on:false};c.setPointerCapture(e.pointerId)});
 c.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;let a=e.clientX-drag.x,b=e.clientY-drag.y;const d=Math.hypot(a,b);if(d>14)drag.on=true;if(drag.on&&!paused){const k=d>34?34/d:1;jx=a*k/34;jy=b*k/34;knob.style.transform=`translate(${a*k}px,${b*k}px)`}});
@@ -210,7 +223,13 @@ function openShop(){
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;s.coins-=s[k]*20;s[k]++;save();openShop()});
  $('go').onclick=()=>{close();if(!anchor){isle=null;next=Math.max(60,110-s.sail*3)}};
 }
-function over(why){sfx('die');closeSt();paused=true;const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${s.score}. Рекорд: ${s.best}</p><div><button id="re">Начать заново</button></div>`;$('re').onclick=()=>{const b=s.best;s=fresh();s.best=b;anchor=false;haul=null;smoke=null;bossShip=null;corpse=null;ghost=null;ghostT=90;trader=null;traderT=35;items=[];isle=null;hook=null;shark={t:40,at:null};next=45;paused=false;el.style.display='none';save()}}
+function over(why){sfx('die');closeSt();paused=true;dead=true;const score=s.score,best=s.best,next_=JSON.stringify(Object.assign(fresh(),{best}));
+ /* Смерть сбрасывает только текущую сессию; ручные слоты сохранений остаются нетронутыми. */
+ try{localStorage.setItem('raft1',next_)}catch(e){}
+ const k=cloud();if(k){cloudOk=true;k.setItem('raft1',next_)}
+ const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${score}. Рекорд: ${best}</p><p>Текущий заплыв завершён. Ручные сохранения сохранены.</p><div><button id="re">Начать заново</button></div>`;
+ /* перезагрузка: новая игра создаётся так же, как при обычном запуске */
+ $('re').onclick=()=>location.reload()}
 function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
 const sprites={};
 function emoji(e,a,b,n){n=Math.round(n);let q=sprites[e+n];if(!q){q=sprites[e+n]=document.createElement('canvas');q.width=q.height=n*3;const g=q.getContext('2d');g.font=n*2+'px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(e,n*1.5,n*1.55)}x.textAlign='center';x.textBaseline='middle';x.drawImage(q,a-n*.75,b-n*.75,n*1.5,n*1.5)}
@@ -241,7 +260,7 @@ function drawFishing(t){
 function update(dt){
  if(catchAnim&&(catchAnim.t+=dt*.8)>1.3)catchAnim=null;
  s.food=Math.max(0,s.food-dt*.27);s.water=Math.max(0,s.water-dt/3);cool-=dt;
- if(!s.food||!s.water)s.hp-=dt*3;else if(s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
+ if(!s.food||!s.water)s.hp-=dt*3;else if(s.hp>0&&s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
  if(s.hp<=0)return over('Ты не выжил');
  shake-=dt;
  parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=220*dt;q.r+=dt*6;return(q.life-=dt)>0});
@@ -722,7 +741,7 @@ migrate();
 const cloud=()=>{const w=window.Telegram&&Telegram.WebApp;return w&&w.initData&&w.isVersionAtLeast('6.9')?w.CloudStorage:null};
 let cloudOk=!fresh2;
 addEventListener('load',()=>{const k=cloud();if(k&&fresh2)k.getItem('raft1',(e,v)=>{if(!e){try{if(v)Object.assign(s,JSON.parse(v))}catch(x){}cloudOk=true;migrate()}})});
-setInterval(()=>{const k=cloud();if(k&&cloudOk)k.setItem('raft1',JSON.stringify(s))},10000);
+setInterval(()=>{const k=cloud();if(k&&cloudOk&&!dead)k.setItem('raft1',JSON.stringify(s))},10000);
 
 /* Сети: 100 дерева, 5 минут, по 30 ресурсов каждая */
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -1271,7 +1290,7 @@ function lights(){const L=[[hx(),hy(),46]];
  if(s.fire)L.push([...stationPos(0),80]);
  if(trader)L.push([trader.x,trader.y-20,100]);if(ghost)L.push([ghost.x,ghost.y-20,100]);if(bossShip)L.push([bossShip.x,bossShip.y,100]);
  if(owl)L.push([owl.x,owlY(),130]);if(isle)L.push([isle.x,isle.y,120]);
- if(s.lampOn){const[a,b,r]=lampArea();L.push([a,b,r*1.7])}
+ if(s.lampOn&&typeof lampArea=='function'){const[a,b,r]=lampArea();L.push([a,b,r*1.7])}
  return L}
 const dr=draw;draw=function(t){
  dr(t);if(s.light){th.style.display=mv.style.display=no.style.display='none';return}
@@ -1722,7 +1741,7 @@ sharkDraw=function(a,b,ang,open,t,dead){
  S('#486474',()=>{x.moveTo(2,8);x.quadraticCurveTo(-2,24,-16,31+w*3);x.quadraticCurveTo(6,26,16,10)});
  for(let i=0;i<3;i++)seg('#1d323f',1,8+i*4,-7,6+i*4,5);x.restore()};
 const dr=draw;draw=function(t){dr(t);const b=$('shoot');b.dataset.n=s.ammo||0;
- c.style.transformOrigin=hx()*Z+'px '+hy()*Z+'px';c.style.transition='transform .8s';c.style.transform=guitar&&!paused?'scale(2.1)':'';
+ c.style.transformOrigin=hx()*Z+'px '+hy()*Z+'px';c.style.transition='transform .8s';c.style.transform=window.revZoom?'scale(2.4)':guitar&&!paused?'scale(2.1)':'';if(window.revZoom)c.style.transformOrigin=window.revZoom;
  if(paused)return;
  if(s.hp<=30){x.fillStyle=`rgba(220,0,0,${.14+Math.sin(t/180)*.08})`;x.fillRect(0,0,W,H)}
  const a=s.light?W/2+P.x:hx(),y=s.light?H*.56+P.y-6:hy();
@@ -2090,7 +2109,7 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  const n=night();let hot=false;if(s.fire){const[u,v]=fireAt();hot=s.heatT>0&&Math.hypot(hu-u,hv-v)<=heatR()}
  const land=document.body.classList.contains('ashore');s.warm=Math.max(0,Math.min(100,s.warm+dt*(hot?20:land?0:n>.5?-1:-.7)));
  if(s.warm<50&&!s.cold){s.cold=1;sfx('break');toast('❄️ Ты замерзаешь!\nПодойди к костру')}else if(s.warm>=50)s.cold=0;
- if(s.warm<=0){s.hp=Math.max(1,s.hp-dt*.4);if((tick-=dt)<0){tick=8;msg='🥶 Холодно! Подойди к костру'}}};
+ if(s.warm<=0){s.hp-=dt*.4;if((tick-=dt)<0){tick=8;msg='🥶 Холодно! Подойди к костру'}}};
 const dr=draw;draw=function(t){dr(t);if(s.light)return;
  if(s.fire&&s.heatT>0&&night()>.3){const[a,b]=stationPos(0),R=heatR()*T,q=x.createRadialGradient(a,b,0,a,b,R);q.addColorStop(0,'rgba(255,150,50,.28)');q.addColorStop(1,'rgba(255,120,40,.03)');x.fillStyle=q;x.beginPath();x.arc(a,b,R,0,7);x.fill();x.setLineDash([6,8]);x.strokeStyle='#ffb45a99';x.lineWidth=2;x.stroke();x.setLineDash([])}
  };(window.RAFT=window.RAFT||[]).push(t=>{for(const b of bars()){const[a,c_]=pos(b.t);x.save();x.translate(a+T/2,c_+T/2);x.scale(T/190,T/190);x.translate(-160,-175);barrel(x,b.w,false,t/1000);x.restore()}})})();
@@ -3099,7 +3118,7 @@ const sg=new THREE.PlaneGeometry(1.45,1.4,10,8),s0=sg.attributes.position.array.
 const pts=new Float32Array(600*6),rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(pts,3));const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xdcebf5,transparent:true,opacity:.55}));S.add(rain);rain.frustumCulled=false;
 const line=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff}));S.add(line);line.frustumCulled=false;
 /* стиль: авто по погоде, времени и сезону, или выбранный вручную */
-let pick=-1;const sb=document.createElement('button');sb.style.cssText='border:0;border-radius:12px;background:#0009;color:#fff;position:fixed;left:50%;transform:translateX(-50%);width:auto;padding:4px 12px;font-size:13px;display:none;z-index:3';document.body.appendChild(sb);
+let pick=-1;const sb=document.createElement('button');sb.style.cssText='border:0;border-radius:12px;background:#0009;color:#fff;position:fixed;right:8px;width:auto;padding:4px 10px;font-size:12px;display:none;z-index:3';document.body.appendChild(sb);
 sb.onclick=()=>{pick=pick<9?pick+1:-1};
 function auto(){const t=(s.clock||0)%1800,w=s.wx?s.wx.k:'clear',se=Math.floor(Math.floor((s.clock||0)/1800)/3)%4;
 if(window.stormPow>0)return 5;if(w=='rain')return 8;if(w=='fog')return 6;if(t>=1060&&t<1690)return 4;if(t>=1690||t<180)return 3;if(t>=730&&t<1060)return Math.floor((s.clock||0)/1800)%2?9:2;return se==1?1:se>1?7:0}
@@ -3108,7 +3127,7 @@ function light(dt){const i=pick<0?auto():pick,p=P[i],k=Math.min(1,dt*1.2),se=Mat
 ['zen','hor','deep','shal','sunC'].forEach((n,j)=>{tc.set(p[j+1]);if(se==3&&(n=='shal'||n=='deep'))tc.lerp(new THREE.Color('#8fb0c0'),.25);if(se==2&&n=='shal')tc.lerp(new THREE.Color('#6a6a40'),.3);U[n].value.lerp(tc,k)});
 for(const[n,v]of[['pw',p[7]],['amp',s.wx&&s.wx.k=='calm'?.05:p[9]],['cl',p[10]]])U[n].value+=(v-U[n].value)*k;
 U.sunD.value.set(-.5,p[6],-.75).normalize();sun.color.copy(U.sunC.value);sun.intensity=U.pw.value;sun.position.set(-6,3+p[6]*9,-3+p[6]*6);hemi.color.copy(U.hor.value);hemi.groundColor.copy(U.deep.value);hemi.intensity=p[8];S.fog.color.copy(U.hor.value);
-const name=(pick<0?'Авто: ':'')+p[0];if(sb.textContent!==name)sb.textContent=name}
+const name=(pick<0?'Авто: ':'')+p[0];if(sb.textContent!==name)sb.textContent=name;sb.style.bottom=($('bar').offsetHeight+34)+'px'}
 const ANG=.4;let on=false,last=0;
 const bob=(x,z,t)=>(Math.sin(x*.7+t*1.3)+.6*Math.sin(z*1.1+t*1.7)+.35*Math.sin((x+z)*1.9+t*2.4))*U.amp.value;
 function frame(){const now=performance.now();if(now-last<32)return;const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;
@@ -3261,7 +3280,7 @@ const menu=screen('linear-gradient(#2f6f94,#0f2a3f)',200),inv=screen('#2a1608ee'
 const title=t=>E('div','font:700 28px sans-serif;margin-bottom:10px',t),info=E('div','min-height:22px'),state=E('div','min-height:22px');
 const inp=E('input','font-size:26px;letter-spacing:6px;width:100%;max-width:300px;box-sizing:border-box;padding:10px;text-align:center;border:0;border-radius:10px');
 inp.inputMode='numeric';inp.maxLength=6;inp.placeholder='······';inp.setAttribute('aria-label','Код приглашения');
-function show(...n){menu.style.justifyContent='center';menu.replaceChildren(...n);menu.style.display='flex';paused=true}
+function show(...n){menu.replaceChildren(...n);menu.style.display='flex';paused=true}
 const hide=()=>{menu.style.display='none';paused=false};
 const main=()=>show(title('Плот и волны'),mk('Одиночная игра',solo),mk('Сетевая игра',net));
 /* до 5 сохранений с названиями */
@@ -3273,24 +3292,119 @@ const card=(q,...btns)=>{const d=E('div','width:100%;max-width:300px;background:
 /* повторное нажатие подтверждает */
 const sure=(t,f)=>{const b=mk(t,()=>{if(b.armed)return f();b.armed=1;b.textContent='Точно?'});return b};
 const solo=()=>{const n=slots().length;show(title('Одиночная игра'),mk('Продолжить плавание',hide),mk('Мои сохранения ('+n+')',list),mk('Назад',main))};
-function list(){const l=slots();show(title('Мои сохранения'),E('div','',l.length?'Загрузка заменит текущий прогресс':'Пока пусто. Сохранить можно в паузе'),...l.map((q,i)=>card(q,sure('Загрузить',()=>load(q)),sure('Удалить',()=>{l.splice(i,1);put_(l);list()}))),mk('Назад',solo));menu.style.justifyContent='safe center';menu.style.overflowY='auto'}
-function load(q){s=Object.assign(fresh(),q.s);hu=1;hv=1;anchor=false;hook=null;fishing=null;isle=null;items=[];save();hide()}
+function list(){const l=slots();show(title('Мои сохранения'),E('div','',l.length?'Загрузка заменит текущий прогресс':'Пока пусто. Сохранить можно в паузе'),...l.map((q,i)=>renameable(card(q,sure('Загрузить',()=>load(q)),sure('Удалить',()=>{l.splice(i,1);put_(l);list()})),l,i)),mk('Назад',solo));menu.style.justifyContent='safe center';menu.style.overflowY='auto'}
+/* переименование прямо в карточке */
+function renameable(d,l,i){const b=mk('Переименовать',()=>{const f=E('input','font-size:16px;width:100%;box-sizing:border-box;padding:6px;border:0;border-radius:8px');f.maxLength=30;f.value=l[i].name;f.setAttribute('aria-label','Новое название');d.firstChild.replaceWith(f);f.focus();
+ b.textContent='Готово';b.onclick=()=>{l[i].name=f.value.trim()||l[i].name;put_(l);list()}});b.style.marginTop='8px';d.append(b);return d}
+function load(q){s=Object.assign(fresh(),q.s);hu=1;hv=1;anchor=false;hook=null;fishing=null;isle=null;items=[];save();sv.style.display='none';$('shop').style.display='none';hide()}
 function saveWin(msg){const l=slots(),nm=E('input','font-size:18px;width:100%;max-width:300px;box-sizing:border-box;padding:10px;border:0;border-radius:10px;text-align:center');nm.maxLength=30;nm.placeholder='Название сохранения';nm.setAttribute('aria-label','Название сохранения');
  const write=i=>{const q={name:nm.value.trim()||(l[i]?l[i].name:'Сохранение '+(l.length+1)),at:Date.now(),s};l[i]=q;const ok=put_(l);save();saveWin(ok?'Сохранено: '+q.name:'Не удалось сохранить')};
- sv.replaceChildren(title('Сохранить игру'),E('div','',msg||''),nm,l.length<MAX?mk('Сохранить в новый слот',()=>write(l.length)):E('div','','Все 5 слотов заняты, перезапиши любой'),...l.map((q,i)=>card(q,sure('Перезаписать',()=>write(i)))),mk('Закрыть',()=>sv.style.display='none'));sv.style.display='flex'}
-const net=()=>{info.textContent='';show(title('Сетевая игра'),E('div','','Введи код приглашения от друга'),inp,mk('Подключиться',join),info,mk('Назад',()=>{reset();main()}))};
+ sv.replaceChildren(title('Сохранить игру'),E('div','',msg||''),nm,l.length<MAX?mk('Сохранить в новый слот',()=>write(l.length)):E('div','','Все 5 слотов заняты, перезапиши любой'),...l.map((q,i)=>card(q,sure('Загрузить',()=>load(q)),sure('Перезаписать',()=>write(i)))),mk('Закрыть',()=>sv.style.display='none'));sv.style.display='flex'}
+function net(){info.textContent='';show(title('Сетевая игра'),E('div','','Введи код друга'),inp,mk('Подключиться',join),info,mk('Назад',main))}
 function reset(){clearTimeout(wait);peer&&peer.destroy();peer=null}
-function lib(go,bad){if(window.Peer)return go();const q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';q.onload=go;q.onerror=()=>bad('Нет связи, попробуй ещё раз');document.head.appendChild(q)}
+/* связь через ретранслятор MQTT: работает в любых сетях, где открывается интернет */
+class Relay{
+ constructor(id){this.id=id||'g'+Math.random().toString(36).slice(2,10);this.h={};this.c={};
+  const m=this.m=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{reconnectPeriod:2000,connectTimeout:10000});let up=false;
+  m.on('connect',()=>m.subscribe('hookhoop/v1/'+this.id,()=>{if(!up){up=true;this.emit('open')}}));
+  m.on('message',(_,p)=>{let q;try{q=JSON.parse(p)}catch(e){return}let k=this.c[q.f];
+   if(q.t=='hi'){if(!k){k=this.link(q.f);this.emit('connection',k);k.ready()}this.send(q.f,{t:'ok'});return}
+   if(!k)return;k.seen=Date.now();if(q.t=='ok')k.ready();else if(q.t=='d')k.emit('data',q.d);else if(q.t=='bye')k.close(true)});
+  this.beat=setInterval(()=>{for(const k of Object.values(this.c))if(k.open&&Date.now()-k.seen>45000)k.close()},3000)}
+ on(e,f){this.h[e]=f}emit(e,v){this.h[e]&&this.h[e](v)}
+ send(to,o){this.m.publish('hookhoop/v1/'+to,JSON.stringify({...o,f:this.id}))}
+ link(to){const P=this,k=this.c[to]={h:{},open:false,seen:Date.now(),on(e,f){this.h[e]=f},emit(e,v){this.h[e]&&this.h[e](v)},
+  ready(){clearInterval(this.try);if(!this.open){this.open=true;setTimeout(()=>this.emit('open'))}},
+  send(d){P.send(to,{t:'d',d})},
+  close(far){if(!P.c[to])return;clearInterval(this.try);if(!far)P.send(to,{t:'bye'});this.open=false;delete P.c[to];this.emit('close')}};return k}
+ connect(to){const k=this.link(to);let n=0;const hi=()=>{if(n++>8){clearInterval(k.try);this.emit('error',{type:'peer-unavailable'})}else this.send(to,{t:'hi'})};k.try=setInterval(hi,1000);hi();return k}
+ reconnect(){}
+ destroy(){this.destroyed=true;Object.values(this.c).forEach(k=>k.close());clearInterval(this.beat);this.m.end()}
+}
+function lib(go,bad){if(window.mqtt){window.Peer=Relay;return go()}const q=document.createElement('script');q.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js';q.onload=()=>{window.Peer=Relay;go()};q.onerror=()=>bad('Нет связи, попробуй ещё раз');document.head.appendChild(q)}
 function join(){const code=inp.value.trim(),say=t=>info.textContent=t;if(!/^\d{6}$/.test(code))return say('Нужно 6 цифр');reset();say('Подключаюсь…');
  const bad=t=>{reset();say(t)};wait=setTimeout(()=>bad('Друг не отвечает. Пусть откроет игру и своё приглашение'),15000);
  lib(()=>{peer=new Peer();peer.on('error',e=>{if(!guest)bad(e.type=='peer-unavailable'?'Код не найден. Друг должен быть в игре':'Не получилось соединиться ('+e.type+')')});
   peer.on('open',()=>{const k=peer.connect('hookhoop-'+code,{reliable:true});
-   k.on('data',d=>{if(d.s){if(!guest)start(k);s=Object.assign(fresh(),d.s)}if(guest){anchor=d.anchor;pals={host:d.me}}});
+   k.on('data',d=>{if(d.rv)return revive();if(d.s){if(!guest)start(k);apply(d)}if(guest&&d.me){anchor=d.anchor;pals={host:d.me}}});
    k.on('close',()=>location.reload())})},bad)}
 function start(k){clearTimeout(wait);save();Storage.prototype.setItem=()=>{}; /* в гостях свой прогресс не трогаем */
  guest=true;host=k;cloudOk=false;const no=()=>{};
- update=no;smokeTick=no;haulTick=no;bossTick=no;netCatch=no;cookTick=no;tickSt=no;tapAt=no;openSlot=no;
- hu=1;hv=1;items=[];isle=null;hook=null;fishing=null;document.head.append(E('style','','#bar{display:none!important}'));hide()}
+   smokeTick=haulTick=bossTick=netCatch=cookTick=tickSt=()=>{};
+  update=guestUpdate;hu=1;hv=1;items=[];isle=null;hook=null;fishing=null;hide()}
+const OWN=['hp','food','water','warm','cold'],SKIP=[...OWN,'play','clock'];
+let mine={hp:100,food:100,water:100,warm:100,cold:0},snap=null,act=0,anc=false,down=false,scene=false;
+addEventListener('pointerdown',()=>act=Date.now(),true);
+/* что гость изменил в общих запасах: числа шлём разницей, остальное целиком */
+function flush(){if(!snap||!host.open)return;const num={},set={},world={};let n=0;
+ if(Date.now()-act<8000||fishing)for(const k in s){if(SKIP.includes(k))continue;const j=JSON.stringify(s[k]);if(j===snap[k]||j===undefined)continue;
+  if(typeof s[k]=='number'&&snap[k]!==undefined&&!isNaN(+snap[k]))num[k]=s[k]-snap[k];else set[k]=s[k];snap[k]=j;n++}
+ /* Состояние острова и торговца тоже синхронизируется: гость может собирать ресурсы и торговать. */
+ for(const k of ['trader','isle','ghost','bossShip']){
+  const value={trader,isle,ghost,bossShip}[k];const j=JSON.stringify(value);
+  if(j!==snap['@'+k]){world[k]=value;snap['@'+k]=j;n++}
+ }
+ const m={};if(anchor!==anc){m.anchor=anc=anchor;n++}
+ if(n)host.send({...m,num,set,world,W,H})}
+function apply(d){flush();if(snap)for(const k of OWN)mine[k]=s[k];s=Object.assign(fresh(),d.s);
+ snap={};for(const k in s)snap[k]=JSON.stringify(s[k]);
+ for(const k of ['trader','isle','ghost','bossShip'])snap['@'+k]=JSON.stringify(d[k]??null);
+ Object.assign(s,mine);anc=d.anchor;
+ const fit=o=>o&&{...o,x:o.x*W/d.W,y:o.y*H/d.H};
+ trader=fit(d.trader);isle=fit(d.isle);ghost=fit(d.ghost);bossShip=fit(d.bossShip);
+ for(const k of ['trader','isle','ghost','bossShip'])snap['@'+k]=JSON.stringify({trader,isle,ghost,bossShip}[k])}
+function guestUpdate(dt){
+ if(catchAnim&&(catchAnim.t+=dt*.8)>1.3)catchAnim=null;cool-=dt;shake-=dt;
+ parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=220*dt;return(q.life-=dt)>0});hook=null;
+ if(!down){s.food=Math.max(0,s.food-dt*.27);s.water=Math.max(0,s.water-dt/3);
+  if(!s.food||!s.water)s.hp-=dt*3;else if(s.hp>0&&s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
+  if(s.hp<=0)fall()}
+ if(fishing){if(fishing.wait>0){if((fishing.wait-=dt)<=0){fishing.bite=1.8;sfx('bite');msg='Клюёт! Жми «Подсечь»'}}else if((fishing.bite-=dt)<=0){fishing=null;msg='Рыба сорвалась'}}
+ moving=!!(jx||jy);if(moving&&(stepT-=dt)<0){stepT=.32;sfx('step')}
+ if(s.light){P.x+=jx*110*dt;P.y+=jy*110*dt;const e=Math.hypot(P.x/(W*.38),P.y/(H*.2));if(e>1){P.x/=e;P.y/=e}return}
+ if(!s.tiles.length)return;if(!onRaft(hu,hv)){hu=s.tiles[0][0]+.5;hv=s.tiles[0][1]+.5}
+ const u=hu+jx*dt*1.8,v=hv+jy*dt*1.8;if(onRaft(u,hv))hu=u;if(onRaft(hu,v))hv=v}
+const world=()=>({s,me:me(),anchor,trader,isle,ghost,bossShip,W,H});
+function hostGet(k,d){
+ if(d.rv)return revive();
+ if(d.me)pals[k.peer]=d.me;
+ if(d.num){for(const n in d.num)s[n]=(s[n]||0)+d.num[n];Object.assign(s,d.set)}
+ if(d.world){
+  const fit=o=>o&&{...o,x:o.x*W/(d.W||W),y:o.y*H/(d.H||H)};
+  if('trader'in d.world)trader=fit(d.world.trader);
+  if('isle'in d.world)isle=fit(d.world.isle);
+  if('ghost'in d.world)ghost=fit(d.world.ghost);
+  if('bossShip'in d.world)bossShip=fit(d.world.bossShip);
+ }
+ if(d.num||d.world||'anchor'in d){if('anchor'in d)anchor=d.anchor;save();k.send(world())}
+}
+
+/* нокаут и спасение */
+const dark=screen('#06121ecc',190);dark.append(title('😵 Ты без сознания'),E('div','','Жди, пока друг тебя поднимет'));
+const live=()=>guest?[pals.host]:conns.map(c=>pals[c.peer]);
+function fall(){if(down)return;down=true;s.hp=1;fishing=null;jx=jy=0;close();closeSt();paused=false;sfx('die');dark.style.display='flex'}
+const die=over;over=why=>{if(guest)return fall();if(conns.length&&live().some(p=>p&&!p.down))return fall();down=false;dark.style.display='none';die(why)};
+const solo_=update;update=function(dt){if(down){if(!conns.length){down=false;dark.style.display='none';return die('Ты не выжил')}s.hp=1;s.food=Math.max(1,s.food);s.water=Math.max(1,s.water)}solo_(dt)};
+function revive(){if(!down)return;down=false;dark.style.display='none';s.hp=s.food=s.water=s.warm=50;cutscene(true)}
+const near=p=>p&&p.down&&(s.light?Math.hypot(p.px-P.x,p.py-P.y)<60:Math.hypot(p.u-hu,p.v-hv)<1.3);
+const lift=mk('🫂 Поднять',()=>{if(guest)host.send({rv:1});else for(const c of conns)if(near(pals[c.peer])){c.send({rv:1});pals[c.peer].down=false}
+ if(guest&&pals.host)pals.host.down=false;cutscene(false)});
+lift.style.cssText+=';position:fixed;left:50%;transform:translateX(-50%);bottom:34%;width:200px;z-index:150;display:none';
+/* подъём друга: камера наезжает, по щекам бьют прямо на плоту, в стиле перекура */
+let rev=null;
+const zoom=(k,o)=>{window.revZoom=k>1.05?o:''};
+function cutscene(isMe){if(scene)return;scene=true;lift.style.display='none';rev={isMe,t0:performance.now(),hit:-1};
+ setTimeout(()=>{scene=false;rev=null;zoom(1)},4000)}
+function slaps(){const t=(performance.now()-rev.t0)/1000,a=hx(),b=hy();
+ zoom(t<3.6?2.4:1,a/W*100+'% '+b/H*100+'%');
+ x.save();x.textAlign='center';x.font='bold 9px sans-serif';x.fillStyle='#fff';
+ if(t>3.1)x.fillText(rev.isMe?'Ты очнулся!':'Друг очнулся!',a,b-36);
+ else if(t>.8){const w=Math.sin(t*9),n=Math.floor(t*9/Math.PI),u=a+18+w*9,v=b-5;
+  x.lineCap='round';x.strokeStyle='#f0b080';x.lineWidth=4;x.beginPath();x.moveTo(a+28,b-24);x.lineTo(u,v);x.stroke();circle(u,v,4,'#f0b080');
+  if(n!=rev.hit){rev.hit=n;sfx('pick');navigator.vibrate&&navigator.vibrate(30);burst(a+18,v,6,['#fff3a0','#ffb02e','#fff'],55)}
+  if(Math.abs(w)>.5)x.fillText('Шлёп!',a+18-w*14,b-18)}
+ x.restore()}
+const lying=me_=>rev&&rev.isMe==me_&&performance.now()-rev.t0<3100;
 /* приглашение: код у игрока постоянный, чтобы не менялся после сворачивания */
 let code='';try{code=localStorage.getItem('raftCode')||''}catch(e){}
 if(!code){code=String(100000+Math.random()*900000|0);try{localStorage.setItem('raftCode',code)}catch(e){}}
@@ -3300,26 +3414,80 @@ function open_(){if(peer)return;tell('Открываю плот для друг�
   peer.on('open',()=>tell(conns.length?'Друг на плоту!':'Жду друга. Код действует, пока игра открыта'));
   peer.on('error',e=>{if(e.type=='unavailable-id'){peer=null;tell('Код ещё занят, повторяю…');setTimeout(open_,4000)}else tell('Нет связи ('+e.type+')')});
   peer.on('disconnected',()=>setTimeout(()=>peer&&!peer.destroyed&&peer.reconnect(),1500));
-  peer.on('connection',k=>{k.on('open',()=>{conns.push(k);tell('Друг на плоту!')});k.on('data',d=>pals[k.peer]=d);
+  peer.on('connection',k=>{k.on('open',()=>{conns.push(k);tell('Друг на плоту!')});k.on('data',d=>hostGet(k,d));
    k.on('close',()=>{conns=conns.filter(q=>q!=k);delete pals[k.peer];tell('Друг вышел')})})},tell)}
 const copy=b=>{const old=()=>{const a=E('textarea','position:fixed;opacity:0');a.value=code;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();b.textContent=ok?'Скопировано':'Не вышло, перепиши код'};
  navigator.clipboard?navigator.clipboard.writeText(code).then(()=>b.textContent='Скопировано',old):old()};
 const cp=mk('Скопировать',()=>copy(cp));
 inv.append(title('Позвать на помощь'),E('div','','Твой код приглашения'),E('div','font:700 44px monospace;letter-spacing:6px;user-select:all;-webkit-user-select:all',code),cp,state,mk('Закрыть',()=>inv.style.display='none'));
 const invite=()=>{cp.textContent='Скопировать';inv.style.display='flex';open_()};
-const pz=$('pause').onclick;$('pause').onclick=function(e){pz.call(this,e);const go=$('go');if(!go)return;
- if(guest)return go.after(mkP('🚪 Покинуть плот друга',()=>location.reload()));
- go.after(mkP('💾 Сохранить игру',()=>saveWin()),mkP('🆘 Позвать на помощь',invite))};
+const pz=$('pause').onclick;
+$('pause').onclick=function(e){
+ pz.call(this,e);
+ const go=$('go');
+ if(!go)return;
+ const box=go.parentElement;
+ if(!box)return;
+ /* Pause actions are added to the same scrollable menu container.
+    The container is rebuilt by panel() each time, so buttons never duplicate. */
+ if(guest){
+  box.append(
+   mkP('🚪 Покинуть плот друга',()=>location.reload()),
+   mkP('🏠 Выйти в главное меню',()=>location.reload())
+  );
+ }else{
+  box.append(
+   mkP('💾 Сохранить игру',()=>saveWin()),
+   mkP('🆘 Позвать на помощь',invite),
+   mkP('🏠 Выйти в главное меню',toMain)
+  );
+ }
+ const panel=$('shop');
+ panel.style.display='block';
+ panel.style.position='fixed';
+ panel.style.left='50%';
+ panel.style.top='50%';
+ panel.style.transform='translate(-50%,-50%)';
+ panel.style.width='min(92vw, 380px)';
+ panel.style.maxHeight='min(85dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px))';
+ panel.style.overflowY='auto';
+ panel.style.overscrollBehavior='contain';
+ panel.style.webkitOverflowScrolling='touch';
+ panel.style.boxSizing='border-box';
+ panel.style.zIndex='100';
+ panel.querySelectorAll('button').forEach(b=>{
+  b.style.width='100%';
+  b.style.minHeight='48px';
+  b.style.margin='4px 0';
+  b.style.fontSize='clamp(14px, 3.8vw, 17px)';
+  b.style.touchAction='manipulation';
+ });
+};
+function toMain(){
+ down=false;
+ dark.style.display='none';
+ inv.style.display='none';
+ sv.style.display='none';
+ close();
+ reset();
+ conns.forEach(k=>{try{k.close()}catch(e){}});
+ conns=[];
+ pals={};
+ status=state.textContent='';
+ main();
+}
 function mkP(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
-const me=()=>({u:hu,v:hv,m:moving});
-setInterval(()=>{if(guest){cloudOk=false;host.open&&host.send(me())}else for(const k of conns)k.open&&k.send({me:me(),anchor})},80);
-setInterval(()=>{if(!guest)for(const k of conns)k.open&&k.send({s,me:me(),anchor})},1000);
+const me=()=>({u:hu,v:hv,m:moving,px:P.x,py:P.y,down,hp:Math.round(s.hp)});
+setInterval(()=>{if(guest){cloudOk=false;if(host.open){flush();host.send({me:me()})}}else for(const k of conns)k.open&&k.send({me:me(),anchor});
+ lift.style.display=!down&&!scene&&!paused&&live().some(near)?'block':'none'},80);
+setInterval(()=>{if(!guest)for(const k of conns)k.open&&k.send(world())},1000);
 const base=drawMan;
-drawMan=function(t){base(t);const keep=[hu,hv,moving,hook,fishing,catchAnim,shot];
- for(const p of Object.values(pals)){if(!p)continue;hu=p.u;hv=p.v;moving=p.m;hook=fishing=catchAnim=shot=null;
-  x.save();window.man0(t);x.restore();x.globalAlpha=1;x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText('Друг',hx(),hy()-34)}
+const body=(t,lie,draw)=>{x.save();if(lie){x.translate(hx(),hy());x.rotate(Math.PI/2);x.translate(-hx(),-hy())}draw(t);x.restore();x.globalAlpha=1};
+drawMan=function(t){body(t,down||lying(true),base);if(rev&&rev.isMe)slaps();const keep=[hu,hv,moving,hook,fishing,catchAnim,shot];
+ for(const p of Object.values(pals)){if(!p)continue;hu=s.light?p.px/T+1:p.u;hv=s.light?(H*.1+p.py)/T+1:p.v;moving=p.m&&!p.down;hook=fishing=catchAnim=shot=null;
+  body(t,p.down||lying(false),window.man0);if(rev&&!rev.isMe)slaps();x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText((p.down?'😵 Друг':'Друг ❤️'+p.hp),hx(),hy()-34)}
  [hu,hv,moving,hook,fishing,catchAnim,shot]=keep};
-document.body.append(menu,inv,sv);main();
+document.body.append(menu,inv,sv,dark,lift);main();
 })();
 </script>
 </body></html>
