@@ -247,7 +247,7 @@ function drawFishing(t){
 function update(dt){
  if(catchAnim&&(catchAnim.t+=dt*.8)>1.3)catchAnim=null;
  s.food=Math.max(0,s.food-dt*.27);s.water=Math.max(0,s.water-dt/3);cool-=dt;
- if(!s.food||!s.water)s.hp-=dt*3;else if(s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
+ if(!s.food||!s.water)s.hp-=dt*3;else if(s.hp>0&&s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
  if(s.hp<=0)return over('Ты не выжил');
  shake-=dt;
  parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=220*dt;q.r+=dt*6;return(q.life-=dt)>0});
@@ -1728,7 +1728,7 @@ sharkDraw=function(a,b,ang,open,t,dead){
  S('#486474',()=>{x.moveTo(2,8);x.quadraticCurveTo(-2,24,-16,31+w*3);x.quadraticCurveTo(6,26,16,10)});
  for(let i=0;i<3;i++)seg('#1d323f',1,8+i*4,-7,6+i*4,5);x.restore()};
 const dr=draw;draw=function(t){dr(t);const b=$('shoot');b.dataset.n=s.ammo||0;
- c.style.transformOrigin=hx()*Z+'px '+hy()*Z+'px';c.style.transition='transform .8s';c.style.transform=guitar&&!paused?'scale(2.1)':'';
+ c.style.transformOrigin=hx()*Z+'px '+hy()*Z+'px';c.style.transition='transform .8s';c.style.transform=window.revZoom?'scale(2.4)':guitar&&!paused?'scale(2.1)':'';if(window.revZoom)c.style.transformOrigin=window.revZoom;
  if(paused)return;
  if(s.hp<=30){x.fillStyle=`rgba(220,0,0,${.14+Math.sin(t/180)*.08})`;x.fillRect(0,0,W,H)}
  const a=s.light?W/2+P.x:hx(),y=s.light?H*.56+P.y-6:hy();
@@ -3316,7 +3316,7 @@ function guestUpdate(dt){
  if(catchAnim&&(catchAnim.t+=dt*.8)>1.3)catchAnim=null;cool-=dt;shake-=dt;
  parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=220*dt;return(q.life-=dt)>0});hook=null;
  if(!down){s.food=Math.max(0,s.food-dt*.27);s.water=Math.max(0,s.water-dt/3);
-  if(!s.food||!s.water)s.hp-=dt*3;else if(s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
+  if(!s.food||!s.water)s.hp-=dt*3;else if(s.hp>0&&s.food>50&&s.water>50)s.hp=Math.min(100,s.hp+dt);
   if(s.hp<=0)fall()}
  if(fishing){if(fishing.wait>0){if((fishing.wait-=dt)<=0){fishing.bite=1.8;sfx('bite');msg='Клюёт! Жми «Подсечь»'}}else if((fishing.bite-=dt)<=0){fishing=null;msg='Рыба сорвалась'}}
  moving=!!(jx||jy);if(moving&&(stepT-=dt)<0){stepT=.32;sfx('step')}
@@ -3340,28 +3340,21 @@ const near=p=>p&&p.down&&(s.light?Math.hypot(p.px-P.x,p.py-P.y)<60:Math.hypot(p.
 const lift=mk('🫂 Поднять',()=>{if(guest)host.send({rv:1});else for(const c of conns)if(near(pals[c.peer])){c.send({rv:1});pals[c.peer].down=false}
  if(guest&&pals.host)pals.host.down=false;cutscene(false)});
 lift.style.cssText+=';position:fixed;left:50%;transform:translateX(-50%);bottom:34%;width:200px;z-index:150;display:none';
-/* камера приближается, спасатель бьёт по щекам */
-function cutscene(isMe){if(scene)return;scene=true;lift.style.display='none';
- const cv=E('canvas','position:fixed;inset:0;width:100%;height:100%;z-index:195;touch-action:none'),g=cv.getContext('2d'),w=cv.width=innerWidth,h=cv.height=innerHeight,t0=performance.now();document.body.append(cv);let hit=-1;
- const O=(x,y,rx,ry,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
- const L=(c,n,...p)=>{g.strokeStyle=c;g.lineWidth=n;g.lineCap='round';g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
- (function f(now){const t=(now-t0)/1000;if(t>4){cv.remove();scene=false;return}
-  const z=Math.min(1,t/.8),k=(.4+.6*z*(2-z))*Math.min(w/360,1.4),up=t>3.1,sw=Math.sin(t*9),n=Math.floor((t*9+Math.PI/2)/Math.PI);
-  if(z==1&&!up&&n!=hit){hit=n;sfx('pick');navigator.vibrate&&navigator.vibrate(30)}
-  g.clearRect(0,0,w,h);g.globalAlpha=Math.min(1,t*2);g.fillStyle='#14344c';g.fillRect(0,0,w,h);
-  g.save();g.translate(w/2,h/2);g.scale(k,k);
-  for(let i=-4;i<5;i++){g.fillStyle=i%2?'#9a6534':'#a8703c';g.fillRect(-180,i*24+60,360,23)}
-  L('#2f5d8a',26,-10,60,110,80);L('#3b2a1a',20,110,80,160,70); /* тело */
-  const hx_=-55+(up?0:sw*4),hy_=up?0:40;L('#c0392b',44,up?-30:-25,up?20:55,40,70);
-  O(hx_,hy_,34,32,'#f1c39a');O(hx_,hy_-24,34,14,'#5a3415');
-  if(up){O(hx_-11,hy_-2,4,4,'#222');O(hx_+11,hy_-2,4,4,'#222');L('#7a2a1a',3,hx_-9,hy_+13,hx_,hy_+17,hx_+9,hy_+13)}
-  else{L('#222',3,hx_-16,hy_-2,hx_-6,hy_-2);L('#222',3,hx_+6,hy_-2,hx_+16,hy_-2);O(hx_,hy_+14,5,3,'#7a2a1a')}
-  if(!up){O(hx_-20,hy_+9,8,6,'#e8776688');O(hx_+20,hy_+9,8,6,'#e8776688')}
-  O(30,-55,30,30,'#e8b48a');O(30,-77,32,13,'#1d1d1d');O(20,-57,4,4,'#222');L('#1f7a5a',46,40,-20,70,40); /* спасатель */
-  const ax=up?30:hx_+sw*52,ay=up?40:hy_+4;L('#1f7a5a',15,38,-22,(38+ax)/2+10,ay-34);L('#e8b48a',11,(38+ax)/2+10,ay-34,ax,ay);O(ax,ay,13,15,'#e8b48a');
-  g.fillStyle='#ffe9a8';g.textAlign='center';g.font='bold 28px sans-serif';
-  if(up)g.fillText(isMe?'Ты очнулся!':'Друг очнулся!',0,-120);else if(z==1&&Math.abs(sw)>.6)g.fillText('Шлёп!',hx_+(sw>0?55:-55),hy_-50);
-  g.restore();requestAnimationFrame(f)})(t0)}
+/* подъём друга: камера наезжает, по щекам бьют прямо на плоту, в стиле перекура */
+let rev=null;
+const zoom=(k,o)=>{window.revZoom=k>1.05?o:''};
+function cutscene(isMe){if(scene)return;scene=true;lift.style.display='none';rev={isMe,t0:performance.now(),hit:-1};
+ setTimeout(()=>{scene=false;rev=null;zoom(1)},4000)}
+function slaps(){const t=(performance.now()-rev.t0)/1000,a=hx(),b=hy();
+ zoom(t<3.6?2.4:1,a/W*100+'% '+b/H*100+'%');
+ x.save();x.textAlign='center';x.font='bold 9px sans-serif';x.fillStyle='#fff';
+ if(t>3.1)x.fillText(rev.isMe?'Ты очнулся!':'Друг очнулся!',a,b-36);
+ else if(t>.8){const w=Math.sin(t*9),n=Math.floor(t*9/Math.PI),u=a+18+w*9,v=b-5;
+  x.lineCap='round';x.strokeStyle='#f0b080';x.lineWidth=4;x.beginPath();x.moveTo(a+28,b-24);x.lineTo(u,v);x.stroke();circle(u,v,4,'#f0b080');
+  if(n!=rev.hit){rev.hit=n;sfx('pick');navigator.vibrate&&navigator.vibrate(30);burst(a+18,v,6,['#fff3a0','#ffb02e','#fff'],55)}
+  if(Math.abs(w)>.5)x.fillText('Шлёп!',a+18-w*14,b-18)}
+ x.restore()}
+const lying=me_=>rev&&rev.isMe==me_&&performance.now()-rev.t0<3100;
 /* приглашение: код у игрока постоянный, чтобы не менялся после сворачивания */
 let code='';try{code=localStorage.getItem('raftCode')||''}catch(e){}
 if(!code){code=String(100000+Math.random()*900000|0);try{localStorage.setItem('raftCode',code)}catch(e){}}
@@ -3390,9 +3383,9 @@ setInterval(()=>{if(guest){cloudOk=false;if(host.open){flush();host.send({me:me(
 setInterval(()=>{if(!guest)for(const k of conns)k.open&&k.send(world())},1000);
 const base=drawMan;
 const body=(t,lie,draw)=>{x.save();if(lie){x.translate(hx(),hy());x.rotate(Math.PI/2);x.translate(-hx(),-hy())}draw(t);x.restore();x.globalAlpha=1};
-drawMan=function(t){body(t,down,base);const keep=[hu,hv,moving,hook,fishing,catchAnim,shot];
+drawMan=function(t){body(t,down||lying(true),base);if(rev&&rev.isMe)slaps();const keep=[hu,hv,moving,hook,fishing,catchAnim,shot];
  for(const p of Object.values(pals)){if(!p)continue;hu=s.light?p.px/T+1:p.u;hv=s.light?(H*.1+p.py)/T+1:p.v;moving=p.m&&!p.down;hook=fishing=catchAnim=shot=null;
-  body(t,p.down,window.man0);x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText((p.down?'😵 Друг':'Друг ❤️'+p.hp),hx(),hy()-34)}
+  body(t,p.down||lying(false),window.man0);if(rev&&!rev.isMe)slaps();x.fillStyle='#fff';x.font='bold 12px sans-serif';x.textAlign='center';x.fillText((p.down?'😵 Друг':'Друг ❤️'+p.hp),hx(),hy()-34)}
  [hu,hv,moving,hook,fishing,catchAnim,shot]=keep};
 document.body.append(menu,inv,sv,dark,lift);main();
 })();
