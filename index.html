@@ -44,6 +44,19 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #6b3c16}
 h2,h3{margin:6px 0;color:var(--wood)}
 #toast{display:none;position:fixed;left:10%;right:10%;top:36%;z-index:3;padding:14px;border-radius:16px;background:var(--panel);border:4px solid var(--wood);font-size:18px;font-weight:700;text-align:center;white-space:pre-line;pointer-events:auto;cursor:pointer}
 #pipe::before{content:"💨 "}
+
+/* Мобильное меню паузы: доступ ко всем пунктам на коротких экранах */
+#shop{
+ box-sizing:border-box;
+ max-height:min(85dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px));
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+}
+#shop button{min-height:44px;touch-action:manipulation}
+@supports not (height:100dvh){
+ #shop{max-height:85vh}
+}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap"><style>
 #bar #fish::before,#fish::before{content:"";display:block;width:34px;height:34px;margin:0 auto 2px;background:url(data:image/png;base64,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) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0008)}
 #bar #anchor::before,#anchor::before{content:"";display:block;width:34px;height:34px;margin:0 auto 2px;background:url(data:image/png;base64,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) center/contain no-repeat;filter:drop-shadow(0 2px 2px #0008)}
@@ -211,10 +224,10 @@ function openShop(){
  $('go').onclick=()=>{close();if(!anchor){isle=null;next=Math.max(60,110-s.sail*3)}};
 }
 function over(why){sfx('die');closeSt();paused=true;dead=true;const score=s.score,best=s.best,next_=JSON.stringify(Object.assign(fresh(),{best}));
- /* смерть: стираем слоты, вместо автосохранения пишем новую игру (остаётся только рекорд) */
- try{['raftSaves','raftSave'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('raft1',next_)}catch(e){}
+ /* Смерть сбрасывает только текущую сессию; ручные слоты сохранений остаются нетронутыми. */
+ try{localStorage.setItem('raft1',next_)}catch(e){}
  const k=cloud();if(k){cloudOk=true;k.setItem('raft1',next_)}
- const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${score}. Рекорд: ${best}</p><p>Все сохранения удалены.</p><div><button id="re">Начать заново</button></div>`;
+ const el=$('shop');el.style.display='block';el.innerHTML=`<h2>${why}</h2><p>Счёт: ${score}. Рекорд: ${best}</p><p>Текущий заплыв завершён. Ручные сохранения сохранены.</p><div><button id="re">Начать заново</button></div>`;
  /* перезагрузка: новая игра создаётся так же, как при обычном запуске */
  $('re').onclick=()=>location.reload()}
 function circle(a,b,r,col){x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,7);x.fill()}
@@ -3304,14 +3317,23 @@ const OWN=['hp','food','water','warm','cold'],SKIP=[...OWN,'play','clock'];
 let mine={hp:100,food:100,water:100,warm:100,cold:0},snap=null,act=0,anc=false,down=false,scene=false;
 addEventListener('pointerdown',()=>act=Date.now(),true);
 /* что гость изменил в общих запасах: числа шлём разницей, остальное целиком */
-function flush(){if(!snap||!host.open)return;const num={},set={};let n=0;
+function flush(){if(!snap||!host.open)return;const num={},set={},world={};let n=0;
  if(Date.now()-act<8000||fishing)for(const k in s){if(SKIP.includes(k))continue;const j=JSON.stringify(s[k]);if(j===snap[k]||j===undefined)continue;
   if(typeof s[k]=='number'&&snap[k]!==undefined&&!isNaN(+snap[k]))num[k]=s[k]-snap[k];else set[k]=s[k];snap[k]=j;n++}
- const m={};if(anchor!==anc){m.anchor=anc=anchor;n++}if(n)host.send({...m,num,set})}
+ /* Состояние острова и торговца тоже синхронизируется: гость может собирать ресурсы и торговать. */
+ for(const k of ['trader','isle','ghost','bossShip']){
+  const value={trader,isle,ghost,bossShip}[k];const j=JSON.stringify(value);
+  if(j!==snap['@'+k]){world[k]=value;snap['@'+k]=j;n++}
+ }
+ const m={};if(anchor!==anc){m.anchor=anc=anchor;n++}
+ if(n)host.send({...m,num,set,world,W,H})}
 function apply(d){flush();if(snap)for(const k of OWN)mine[k]=s[k];s=Object.assign(fresh(),d.s);
- snap={};for(const k in s)snap[k]=JSON.stringify(s[k]);Object.assign(s,mine);anc=d.anchor;
+ snap={};for(const k in s)snap[k]=JSON.stringify(s[k]);
+ for(const k of ['trader','isle','ghost','bossShip'])snap['@'+k]=JSON.stringify(d[k]??null);
+ Object.assign(s,mine);anc=d.anchor;
  const fit=o=>o&&{...o,x:o.x*W/d.W,y:o.y*H/d.H};
- trader=fit(d.trader);isle=fit(d.isle);ghost=fit(d.ghost);bossShip=fit(d.bossShip)}
+ trader=fit(d.trader);isle=fit(d.isle);ghost=fit(d.ghost);bossShip=fit(d.bossShip);
+ for(const k of ['trader','isle','ghost','bossShip'])snap['@'+k]=JSON.stringify({trader,isle,ghost,bossShip}[k])}
 function guestUpdate(dt){
  if(catchAnim&&(catchAnim.t+=dt*.8)>1.3)catchAnim=null;cool-=dt;shake-=dt;
  parts=parts.filter(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=220*dt;return(q.life-=dt)>0});hook=null;
@@ -3327,7 +3349,16 @@ const world=()=>({s,me:me(),anchor,trader,isle,ghost,bossShip,W,H});
 function hostGet(k,d){
  if(d.rv)return revive();
  if(d.me)pals[k.peer]=d.me;
- if(d.num){for(const n in d.num)s[n]=(s[n]||0)+d.num[n];Object.assign(s,d.set);if('anchor'in d)anchor=d.anchor;save();k.send(world())}}
+ if(d.num){for(const n in d.num)s[n]=(s[n]||0)+d.num[n];Object.assign(s,d.set)}
+ if(d.world){
+  const fit=o=>o&&{...o,x:o.x*W/(d.W||W),y:o.y*H/(d.H||H)};
+  if('trader'in d.world)trader=fit(d.world.trader);
+  if('isle'in d.world)isle=fit(d.world.isle);
+  if('ghost'in d.world)ghost=fit(d.world.ghost);
+  if('bossShip'in d.world)bossShip=fit(d.world.bossShip);
+ }
+ if(d.num||d.world||'anchor'in d){if('anchor'in d)anchor=d.anchor;save();k.send(world())}
+}
 
 /* нокаут и спасение */
 const dark=screen('#06121ecc',190);dark.append(title('😵 Ты без сознания'),E('div','','Жди, пока друг тебя поднимет'));
@@ -3371,11 +3402,61 @@ const copy=b=>{const old=()=>{const a=E('textarea','position:fixed;opacity:0');a
 const cp=mk('Скопировать',()=>copy(cp));
 inv.append(title('Позвать на помощь'),E('div','','Твой код приглашения'),E('div','font:700 44px monospace;letter-spacing:6px;user-select:all;-webkit-user-select:all',code),cp,state,mk('Закрыть',()=>inv.style.display='none'));
 const invite=()=>{cp.textContent='Скопировать';inv.style.display='flex';open_()};
-const pz=$('pause').onclick;$('pause').onclick=function(e){pz.call(this,e);const go=$('go');if(!go)return;
- if(guest)return go.after(mkP('🚪 Покинуть плот друга',()=>location.reload()));
- go.after(mkP('💾 Сохранить игру',()=>saveWin()),mkP('🆘 Позвать на помощь',invite));
- go.parentNode.append(mkP('🏠 Выйти в главное меню',toMain))};
-function toMain(){down=false;dark.style.display='none';close();reset();conns=[];pals={};status=state.textContent='';main()}
+const pz=$('pause').onclick;
+$('pause').onclick=function(e){
+ pz.call(this,e);
+ const go=$('go');
+ if(!go)return;
+ const box=go.parentElement;
+ if(!box)return;
+ /* Pause actions are added to the same scrollable menu container.
+    The container is rebuilt by panel() each time, so buttons never duplicate. */
+ if(guest){
+  box.append(
+   mkP('🚪 Покинуть плот друга',()=>location.reload()),
+   mkP('🏠 Выйти в главное меню',()=>location.reload())
+  );
+ }else{
+  box.append(
+   mkP('💾 Сохранить игру',()=>saveWin()),
+   mkP('🆘 Позвать на помощь',invite),
+   mkP('🏠 Выйти в главное меню',toMain)
+  );
+ }
+ const panel=$('shop');
+ panel.style.display='block';
+ panel.style.position='fixed';
+ panel.style.left='50%';
+ panel.style.top='50%';
+ panel.style.transform='translate(-50%,-50%)';
+ panel.style.width='min(92vw, 380px)';
+ panel.style.maxHeight='min(85dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px))';
+ panel.style.overflowY='auto';
+ panel.style.overscrollBehavior='contain';
+ panel.style.webkitOverflowScrolling='touch';
+ panel.style.boxSizing='border-box';
+ panel.style.zIndex='100';
+ panel.querySelectorAll('button').forEach(b=>{
+  b.style.width='100%';
+  b.style.minHeight='48px';
+  b.style.margin='4px 0';
+  b.style.fontSize='clamp(14px, 3.8vw, 17px)';
+  b.style.touchAction='manipulation';
+ });
+};
+function toMain(){
+ down=false;
+ dark.style.display='none';
+ inv.style.display='none';
+ sv.style.display='none';
+ close();
+ reset();
+ conns.forEach(k=>{try{k.close()}catch(e){}});
+ conns=[];
+ pals={};
+ status=state.textContent='';
+ main();
+}
 function mkP(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;return b}
 const me=()=>({u:hu,v:hv,m:moving,px:P.x,py:P.y,down,hp:Math.round(s.hp)});
 setInterval(()=>{if(guest){cloudOk=false;if(host.open){flush();host.send({me:me()})}}else for(const k of conns)k.open&&k.send({me:me(),anchor});
