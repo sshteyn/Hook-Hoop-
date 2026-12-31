@@ -1723,7 +1723,8 @@ for(const id of['shoot','lshot']){const b=$(id),o=b&&b.onclick;if(o)b.onclick=()
 const tap=tapAt;tapAt=function(e){
  if(big_&&!paused&&!s.light){const r=c.getBoundingClientRect(),a=(e.clientX-r.left)/Z,b=(e.clientY-r.top)/Z;if(Math.hypot(a-W*.72,(b-Math.max(200,H*.3))*1.5)<75){isleWin();return}}tap(e)};
 function isleWin(){const B=big_,btn=(k,t)=>`<button data-k="${k}" ${B[k]?'':'disabled'}>${t}: ${B[k]}</button>`;
- const el=panel('<h2>Большой остров</h2><div>'+btn('wood','🪓 Дрова')+btn('leaf','🪓 Листья')+btn('stone','⛏️ Камень')+btn('plastic','🕸️ Пластик')+'<button id="bgo">↩️ На плот</button></div>');
+ const el=panel('<h2>Большой остров</h2><div>'+btn('wood','🪓 Дрова')+btn('leaf','🪓 Листья')+btn('stone','⛏️ Камень')+btn('plastic','🕸️ Пластик')+'<button id="bdive">🤿 Нырнуть под воду</button><button id="bgo">↩️ На плот</button></div>');
+ $('bdive').onclick=()=>{close();Dive.open()};
  el.querySelectorAll('[data-k]').forEach(q=>q.onclick=()=>{const k=q.dataset.k,n=Math.min(B[k],Math.ceil(({wood:12,leaf:10,stone:4,plastic:6})[k]));B[k]-=n;s[k]=(s[k]||0)+n;sfx(k=='plastic'?'catch':'stone');vib(40);gain(2,5);save();isleWin()});
  $('bgo').onclick=()=>{close();if(!B.wood&&!B.leaf&&!B.stone&&!B.plastic){big_=null;ev().isle=jit(420)}}}
 sharkDraw=function(a,b,ang,open,t,dead){
@@ -2549,7 +2550,7 @@ function drawWinch(t){const[p,q]=WN(),[a,b]=pos([Math.min(p[0],q[0]),Math.min(p[
 window.winchHit=p=>!!s.wn&&WN().some(q=>{const[a,b]=pos(q);return p[0]>=a&&p[0]<a+T&&p[1]>=b&&p[1]<b+T});
 const dredge=w=>{if(!w.dg){const T0=300*[1,.75,.5][s.dredgeLv||0];w.dg={t:T0,all:T0};sfx('cast');save();return}
  if(w.dg.t>0)return;const I_=(a,b)=>a+Math.random()*(b-a+1)|0,pl=I_(15,60),ch=Math.random()<.2?I_(1,2):0,dt_=Math.random()<.3?I_(1,2):0;
- s.plastic+=pl;s.chip=(s.chip||0)+ch;s.dirt=(s.dirt||0)+dt_;w.dg=null;w.dcd=300*[1,.75,.5][s.dredgeLv||0];sfx('done');toast(`🪣 Со дна: пластик +${pl}${ch?`, кусочки железа +${ch}`:''}${dt_?`, земля +${dt_}`:''}`);save()};
+ const sd=I_(2,5);s.sand=(s.sand||0)+sd;s.plastic+=pl;s.chip=(s.chip||0)+ch;s.dirt=(s.dirt||0)+dt_;w.dg=null;w.dcd=300*[1,.75,.5][s.dredgeLv||0];sfx('done');toast(`🪣 Со дна: песок +${sd}, пластик +${pl}${ch?`, кусочки железа +${ch}`:''}${dt_?`, земля +${dt_}`:''}`);save()};
 function cast(){const w=s.wn;if(w.run||w.cd>0||w.dur<=0)return;w.run=.01;sfx('cast');snd_(180,90,1.2,.08,'square')}
 /* кот на плоту */
 const C={x:0,y:0,tx:0,ty:0,st:'sit',t:3,dir:1};
@@ -2931,7 +2932,7 @@ function open_(){const f=s.fb,el=panel(`<h2>🌷 Двухъярусная гря
 const up=update;update=function(dt){up(dt);if(!paused&&!s.light&&s.fb)for(const f of s.fb.p)if(f)f.t+=dt};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&s.fb){const p=PT(e),[a,b]=stationPos(45);if(Math.hypot(p[0]-a,p[1]-b)<T*.55)return open_()}tap(e)};
 let show=true;const oc=openCraft;openCraft=function(){oc();const go=$('go');if(!go)return;const L=[...go.parentNode.querySelectorAll('button')].filter(b=>/рядк/i.test(b.textContent));
- if(!s.fb){const b=document.createElement('button');b.textContent='🌷 2-ярусная грядка: 30 дерева, 5 верёвок, 10 земли';b.disabled=!(s.wood>=30&&s.rope>=5&&s.dirt>=10);b.onclick=()=>{const busy=things().map(stationPos),q=s.tiles.find(q=>!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5));if(!q)return toast('Сначала расширь плот');s.wood-=30;s.rope-=5;s.dirt-=10;(s.mv||(s.mv={}))[45]=[...q];s.fb={p:[],lv:0};sfx('done');save();openCraft()};go.before(b);L.push(b)}
+ if(!s.fb){const b=document.createElement('button');b.textContent='🌷 2-ярусная грядка (цветы): 30 дерева, 5 верёвок, 10 земли';b.disabled=!(s.wood>=30&&s.rope>=5&&s.dirt>=10);b.onclick=()=>{const busy=things().map(stationPos),q=s.tiles.find(q=>!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5));if(!q)return toast('Сначала расширь плот');s.wood-=30;s.rope-=5;s.dirt-=10;(s.mv||(s.mv={}))[45]=[...q];s.fb={p:[],lv:0};sfx('done');save();openCraft()};go.before(b);L.push(b)}
  const h=document.createElement('button');h.textContent='🪴 Грядки '+(show?'▲':'▼');h.onclick=()=>{show=!show;openCraft()};go.before(h);for(const b of L){b.style.display=show?'':'none';go.before(b)}};
 const nt=netTap;netTap=function(px,py){const cnt=()=>(s.nb||[]).reduce((a,n)=>a+(n&&n.got.barrel||0),0),was=cnt(),r=nt(px,py),n=was-cnt();if(n>0){const got={seeds:0,potato:0,dirt:0};for(let i=0;i<n;i++)for(const[k,p]of[['seeds',.3],['potato',.1],['dirt',.3]])if(Math.random()<p)got[k]++;for(const k in got)s[k]=(s[k]||0)+got[k];save()}return r};
 window.FBED=open_;
@@ -3647,7 +3648,8 @@ const top=70;x.textAlign='center';x.fillStyle='#0008';x.fillRect(W/2-102,top,204
 function strike(){const g=G(),o=ores.find(o=>o.hp>0&&Math.hypot(o.x-me.x,o.y-me.y)<55);if(!o){msg='Подплыви ближе';return}hitT=performance.now()/1000;
 if(o.sand){o.hp=0;s.sand=(s.sand||0)+1;msg='+1 песок';sfx('pick');save();return}
 if(!s.pick){msg='Кирка сломана. Вернись на плот';return}if((s.seaGot||0)>=30){msg='Здесь руды больше нет';return}s.pick--;air-=g.mask?1.5:3;sfx('stone');o.hp--;s.chip=(s.chip||0)+1;s.seaGot=(s.seaGot||0)+1;msg='+1 кусочек руды';save()}
-function close(why){cancelAnimationFrame(raf);wrap.style.display='none';joy=st=null;paused=was;if(why){msg=why;window.toast&&toast(why)}save()}
+function close(why){cancelAnimationFrame(raf);const g=G(),br=[];for(const[k,n]of[['mask','маска'],['flippers','ласты']])if(g[k]){g[k]=g[k+'Own']=false;br.push(n)}
+if(br.length){why=(why?why+' ':'')+'Сломались: '+br.join(' и ')+'. Сделай новые в мастерской → Экипировка';sfx('break')}wrap.style.display='none';joy=st=null;paused=was;if(why){msg=why;window.toast&&toast(why)}save()}
 function open(){was=paused;paused=true;me={x:0,y:140};air=100;dir=-1.57;bubbles=[];msg='Тяни по экрану, чтобы плыть';last=0;
 const left=30-(s.seaGot||0);ores=[...Array(14)].map((_,i)=>({...spot(i,Math.random()*99|0),hp:i<10?Math.max(0,Math.min(3,left-i*3)):1,sand:i>=10}));fish=[...Array(9)].map((_,i)=>({...spot(i,21),d:i%2?1:-1,v:18+i*5}));wrap.style.display='block';raf=requestAnimationFrame(frame)}
 c.onpointerdown=e=>{st=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!st)return;const a=e.clientX-st[0],b=e.clientY-st[1],d=Math.hypot(a,b);joy=d>8?{x:a/d,y:b/d}:null};c.onpointerup=c.onpointercancel=()=>{st=joy=null};
@@ -3668,8 +3670,6 @@ document.body.append(wrap,gw);return{open,gear}})();
 /* связь с игрой: кнопки, грабли, печь, мастерская */
 (()=>{
 const mk=(t,css,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText=css;b.onclick=f;document.body.append(b);return b};
-const dv=mk('🤿 Нырнуть под воду','display:none;position:fixed;left:50%;transform:translateX(-50%);top:30%;z-index:20',()=>Dive.open());
-setInterval(()=>{dv.style.display=!paused&&(document.body.classList.contains('ashore'))?'block':'none'},250);
 const oc=openCraft;openCraft=function(){oc.apply(this,arguments);const box=$('shop').querySelector('div'),b=document.createElement('button');b.textContent='🎒 Экипировка';b.onclick=()=>Dive.gear();box.insertBefore(b,$('go'))};
 /* грабли: только на правом борту, сзади по течению */
 const rk=()=>s.rake||(s.rake={row:0,down:false});
