@@ -3350,7 +3350,7 @@ up:P('M16 3l12 13h-6v13H10V16H4z','#69d66f'),nail:P('M3 10l7-7 3 3-7 7zM13 16l3-
 const svg=k=>{const u=window.ICON3D&&ICON3D(k);return u?`<img class="wi" src="${u}" alt="">`:`<svg class="wi" viewBox="0 0 32 32">${I[k]||I.box}</svg>`};
 const CATS={tool:['Инструменты','axe'],mech:['Механизмы','fire'],up:['Улучшения','up'],build:['Стройка','wall'],res:['Ресурсы','box']};
 /* порядок строк = порядок кнопок */
-const R=[[/^Грабли/,'net','tool'],[/^Лестница/,'up','build'],[/^Гвозди/,'nail','res'],[/свеч/i,'candle','res'],[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','build'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
+const R=[[/^Расширить 2/,'floor','build'],[/^(Поднять на 2|Переставить механизм)/,'up','mech'],[/^Крепкий гвоздь/,'nail','up'],[/^Грабли/,'net','tool'],[/^Лестница/,'up','build'],[/^Гвозди/,'nail','res'],[/свеч/i,'candle','res'],[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','build'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
 [/Расширить|Достроить/,'plus','build'],[/Стена/,'wall','build'],[/Пол:/,'floor','build'],[/Крыша/,'roof','build'],[/Укрепить/,'stone','build'],[/Сетка-ловушка/,'net','build'],[/Снять сеть/,'cut','build'],
 [/Костёр/,'fire','mech'],[/Опреснитель|Морской насос/,'drop','mech'],[/енератор|Запитка/,'bolt','mech'],[/Печь/,'furn','mech'],[/Станци|Переработк/,'gear','mech'],[/[Бб]очк/,'barrel','mech'],[/Гирлянд/,'gar','mech'],[/Дробилка/,'gear','mech'],[/Ветряк/,'wind','mech'],[/Крабов/,'crab','mech'],[/лебёдк|Крюк|Ковш/,'anchor','mech'],[/рядк/,'bed','mech'],[/Улей/,'hive','mech'],[/Курят/,'hen','mech'],[/Колокол|колокол/,'bell','mech'],[/Громоотвод/,'rod','mech'],[/Гамак/,'hammock','build'],
 [/Верёвка/,'rope','res'],[/Просеять/,'box','res'],[/руду/,'stone','res'],[/приманка/,'fish','res'],[/рыб/,'fish','res']];
@@ -3365,7 +3365,8 @@ const prev=openCraft;openCraft=function(){
  mk(s.seine?'Закинуть сеть: уже в воде':s.seines?`Закинуть сеть: выбрать место (${s.seines})`:'Закинуть сеть: сначала сделай сеть',!!s.seine||!s.seines,()=>{close();CAST()});
  const lv=(o,t,k='lv')=>{if(!o)return;const c=[2500,5000][o[k]||0];mk(c?`${t}: ${c} опыта`:`${t}: всё улучшено`,!c||s.xp<c,()=>{s.xp-=c;o[k]=(o[k]||0)+1;sfx('done');save();openCraft()})};
  (s.hv||[]).forEach((q,i)=>lv(q,`Улей ${i+1} ⭐`));lv(s.hen,'Курятник ⭐');lv(s.fb,'2-ярусная грядка ⭐');lv(s.bell,'Колокол ⭐');
- mk(s.up&&s.up.st?'🪜 Лестница: переставить':'🪜 Лестница: 40 дерева, 12 гвоздей',!(s.up&&s.up.st)&&!(s.wood>=40&&s.nails>=12),()=>window.placeStairs());
+ if(s.fl==1){for(const b of [...el.querySelectorAll('button')])if(/Расширить|Достроить|Стена|Пол:|Крыша|Укрепить|Снять сеть|Лестница/.test(b.textContent))b.remove();window.UPMENU&&UPMENU(mk)}
+ if(s.fl!=1)mk(s.up&&s.up.st?'🪜 Лестница: переставить':'🪜 Лестница: 40 дерева, 12 гвоздей',!(s.up&&s.up.st)&&!(s.wood>=40&&s.nails>=12),()=>window.placeStairs());
  mk(s.rakeOwn?'Грабли: куплены':'Грабли: 8000 опыта',!!s.rakeOwn||!(s.xp>=8000),()=>{s.xp-=8000;s.rakeOwn=1;sfx('done');toast('Грабли на правом борту, нажми на них');save();openCraft()});
  mk('🔩 Гвозди ×3: 1 железо',!(s.iron>=1),()=>{s.iron--;s.nails=(s.nails||0)+3;sfx('build');save();openCraft()});
  const items=[];
@@ -3779,12 +3780,18 @@ window.freeCell=()=>{const st=U().st,used=things().map(id=>K(cellAt(...stationPo
 setInterval(()=>{if(paused||up())return;const st=U().st,used=new Set(st?[K(st),K([st[0],st[1]+1])]:[]),list=things().filter(id=>U().mv[id]==null),fixed=i=>i>=5&&i<=30&&i!=20;
 for(const id of list.filter(fixed))used.add(K(cellAt(...stationPos(id))));
 for(const id of list.filter(i=>!fixed(i))){let k=K(cellAt(...stationPos(id)));if(used.has(k)){const q=freeCell();if(q){(s.mv||(s.mv={}))[id]=[...q];k=K(q);save()}}used.add(k)}},1500);
-function draw2(){const bar=document.getElementById('fbar');bar.innerHTML='';const b=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{f();draw2()};bar.appendChild(e)};
-
-if(up()){b((mode=='add'?'✅ ':'')+'Строить пол: 10 дерева, '+need()+' гвоздей',()=>mode=mode=='add'?null:'add');b((mode=='move'?'✅ ':'')+'Механизмы',()=>{mode=mode=='move'?null:'move';pick=null});if(mode=='move')for(const i of things())if(names[i]&&!U().mv[i])b('⬆️ '+names[i],()=>{pick=i;toast('Нажми клетку 2 этажа')});
-if(U().lv<2)b('⭐ Крепкий гвоздь: '+[500,1000][U().lv]+' XP',()=>{const p=[500,1000][U().lv];if((s.xp||0)<p)return toast('Мало XP');s.xp-=p;U().lv++;save()})}}
+const hist=[];
+function draw2(){const bar=document.getElementById('fbar');bar.innerHTML='';if(!up()){mode=null;return}if(!mode)return;
+const b=(id,t,f)=>{const e=document.createElement('button');e.id=id;e.textContent=t;e.onclick=()=>{f();draw2()};bar.appendChild(e)};
+if(mode=='add')b('fundo','↩️ Отменить',()=>{const k=hist.pop();if(!k)return toast('Отменять нечего');delete U().t[k];for(const i in U().mv)if(K(U().mv[i])==k)delete U().mv[i];s.wood+=10;s.nails+=need();save()});
+b('fstop','✅ Закончить',()=>{mode=null;pick=null;hist.length=0})}
+const go_=m=>{mode=m;pick=null;hist.length=0;closeSt();$('shop').style.display='none';paused=false;draw2()};
+window.UPMENU=mk=>{mk('Расширить 2 этаж: 10 дерева, '+need()+' гвоздей',false,()=>go_('add'));
+mk('Переставить механизм на 2 этаже',!Object.keys(U().mv).length,()=>{go_('move');toast('Нажми на механизм, потом на клетку')});
+for(const i of things())if(names[i]&&!U().mv[i])mk('Поднять на 2 этаж: '+names[i],false,()=>{go_('move');pick=String(i);toast('Нажми клетку 2 этажа')});
+if(U().lv<2){const p=[500,1000][U().lv];mk('Крепкий гвоздь: '+p+' опыта',!(s.xp>=p),()=>{s.xp-=p;U().lv++;save();openCraft()})}};
 const tp=tapAt;tapAt=function(e){if(paused||!up())return tp(e);const r=c.getBoundingClientRect(),q=cellE(e);if(!q)return;const k=K(q),on=U().t[k],id=Object.keys(U().mv).find(i=>K(U().mv[i])==k);
-if(mode=='add'){if(on||!s.tiles.some(t=>K(t)==k))return toast('Только над плотом, на свободное место');if(!tiles2().some(t=>Math.abs(t[0]-q[0])+Math.abs(t[1]-q[1])==1))return toast('Пристраивай к готовой доске');if(s.wood<10||(s.nails||0)<need())return toast('Не хватает дерева или гвоздей');s.wood-=10;s.nails-=need();U().t[k]=1;save();draw2();return}
+if(mode=='add'){if(on||!s.tiles.some(t=>K(t)==k))return toast('Только над плотом, на свободное место');if(!tiles2().some(t=>Math.abs(t[0]-q[0])+Math.abs(t[1]-q[1])==1))return toast('Пристраивай к готовой доске');if(s.wood<10||(s.nails||0)<need())return toast('Не хватает дерева или гвоздей');s.wood-=10;s.nails-=need();U().t[k]=1;hist.push(k);save();draw2();return}
 if(mode=='move'){if(!on)return;if(pick!=null){pick=String(pick);if(id==null)U().mv[pick]=q;else if(id==pick)delete U().mv[pick];pick=null;save();draw2();return}if(id!=null){pick=id;return toast('Куда переставить? Тот же тайл: спустить вниз')}
 return}
 if(id!=null){const[a,b]=stationPos(+id);return tp({clientX:r.left+a*Z,clientY:r.top+b*Z})}if(!s.tiles.some(t=>K(t)==k))return tp(e)};
@@ -3798,6 +3805,13 @@ const A=[['🎵 Насвистывает',[880,1175,988,1319],(k)=>[0,0,Math.sin
 let idle=0,act=null;
 setInterval(()=>{if(paused||document.hidden){return}if(moving||fishing||hook){idle=0;act=null;return}if((idle+=1)<14)return;idle=0;const a=A[Math.random()*A.length|0];act={a,t:performance.now()};a[1].forEach((f,i)=>snd(f,f*.96,.22,.07,'sine',i*.24))},1000);
 window.heroAct=(f,t)=>{const k=act?(performance.now()-act.t)/2200:1;if(k>=1||moving){act=null;return f(t)}const[dx,dy,r,sy=1]=act.a[2](k),a=hx(),b=hy()+14;x.save();x.translate(a+dx,b+dy);x.rotate(r);x.scale(1,sy);x.translate(-a,-b);f(t);x.restore();x.font='700 11px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000a';x.lineWidth=3;x.strokeText(act.a[0],a,b-62);x.fillText(act.a[0],a,b-62)};
+})();
+</script>
+<style>#fbar{position:static!important}#fbar button{position:fixed;z-index:9;padding:12px 18px!important;font-size:15px!important}#fundo{left:8px;bottom:27%}#fstop{left:50%;transform:translateX(-50%);bottom:21%}</style>
+<script>
+(()=>{ /* опыт не может уходить в минус */
+const fix=()=>{if(s.xp<0){s.xp=0;save()}};fix();setInterval(fix,1000);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const m=b.textContent.match(/(\d+)\s*(опыта|XP)/);if(m&&(s.xp||0)<+m[1]){e.stopImmediatePropagation();e.preventDefault();toast('Не хватает опыта: нужно '+m[1])}},true);
 })();
 </script>
 </body></html>
