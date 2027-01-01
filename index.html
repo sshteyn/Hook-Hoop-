@@ -3339,11 +3339,11 @@ stone:P('M3 26l5-13l10-7l10 10l1 10z','#9ea4a8'),
 cut:P('M10 20L26 5M22 20L6 5','',3)+C(8,24,4,'#ef5b45')+C(24,24,4,'#ef5b45'),
 rope:C(16,16,12,'#d9b06a')+C(16,16,6,'#8d5a2b'),
 fish:P('M4 16q9-13 20 0q-11 13-20 0zM22 16l8-8v16z','#5bc0de')+C(10,14,1.5,'#fff'),
-up:P('M16 3l12 13h-6v13H10V16H4z','#69d66f'),box:P('M4 11l12-7l12 7v13l-12 6l-12-6zM4 11l12 7l12-7M16 18v12','#c98a47')};
+up:P('M16 3l12 13h-6v13H10V16H4z','#69d66f'),nail:P('M3 10l7-7 3 3-7 7zM13 16l3-3 11 11 1 4-4-1z','#b9c4cc'),box:P('M4 11l12-7l12 7v13l-12 6l-12-6zM4 11l12 7l12-7M16 18v12','#c98a47')};
 const svg=k=>{const u=window.ICON3D&&ICON3D(k);return u?`<img class="wi" src="${u}" alt="">`:`<svg class="wi" viewBox="0 0 32 32">${I[k]||I.box}</svg>`};
 const CATS={tool:['Инструменты','axe'],mech:['Механизмы','fire'],up:['Улучшения','up'],build:['Стройка','wall'],res:['Ресурсы','box']};
 /* порядок строк = порядок кнопок */
-const R=[[/свеч/i,'candle','res'],[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','build'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
+const R=[[/^Гвозди/,'nail','res'],[/свеч/i,'candle','res'],[/Топор/,'axe','tool'],[/Кирка/,'pick','tool'],[/Лопата/,'shovel','tool'],[/Сачок/,'bnet','tool'],[/^Сетка:/,'net','build'],[/Рыболовная/,'net','tool'],[/Закинуть/,'cast','tool'],
 [/Расширить|Достроить/,'plus','build'],[/Стена/,'wall','build'],[/Пол:/,'floor','build'],[/Крыша/,'roof','build'],[/Укрепить/,'stone','build'],[/Сетка-ловушка/,'net','build'],[/Снять сеть/,'cut','build'],
 [/Костёр/,'fire','mech'],[/Опреснитель|Морской насос/,'drop','mech'],[/енератор|Запитка/,'bolt','mech'],[/Печь/,'furn','mech'],[/Станци|Переработк/,'gear','mech'],[/[Бб]очк/,'barrel','mech'],[/Гирлянд/,'gar','mech'],[/Дробилка/,'gear','mech'],[/Ветряк/,'wind','mech'],[/Крабов/,'crab','mech'],[/лебёдк|Крюк|Ковш/,'anchor','mech'],[/рядк/,'bed','mech'],[/Улей/,'hive','mech'],[/Курят/,'hen','mech'],[/Колокол|колокол/,'bell','mech'],[/Громоотвод/,'rod','mech'],[/Гамак/,'hammock','build'],
 [/Верёвка/,'rope','res'],[/Просеять/,'box','res'],[/руду/,'stone','res'],[/приманка/,'fish','res'],[/рыб/,'fish','res']];
@@ -3358,6 +3358,7 @@ const prev=openCraft;openCraft=function(){
  mk(s.seine?'Закинуть сеть: уже в воде':s.seines?`Закинуть сеть: выбрать место (${s.seines})`:'Закинуть сеть: сначала сделай сеть',!!s.seine||!s.seines,()=>{close();CAST()});
  const lv=(o,t,k='lv')=>{if(!o)return;const c=[2500,5000][o[k]||0];mk(c?`${t}: ${c} опыта`:`${t}: всё улучшено`,!c||s.xp<c,()=>{s.xp-=c;o[k]=(o[k]||0)+1;sfx('done');save();openCraft()})};
  (s.hv||[]).forEach((q,i)=>lv(q,`Улей ${i+1} ⭐`));lv(s.hen,'Курятник ⭐');lv(s.fb,'2-ярусная грядка ⭐');lv(s.bell,'Колокол ⭐');
+ mk('🔩 Гвозди ×3: 1 железо',!(s.iron>=1),()=>{s.iron--;s.nails=(s.nails||0)+3;sfx('build');save();openCraft()});
  const items=[];
  for(const b of [...el.querySelectorAll('button')]){if(b===go||b.id=='bld')continue;const t=b.textContent.replace(/^[^А-Яа-яЁё0-9]+/,'').trim();
   if(/^(Грядки|Лебёдка) [▲▼]/.test(t)){b.remove();continue}
@@ -3732,4 +3733,39 @@ document.head.insertAdjacentHTML('beforeend','<style>#shop,#shop *{touch-action:
 const pz=$('pause').onclick;$('pause').onclick=function(e){pz.call(this,e);const go=$('go');if(!go)return;const b=document.createElement('button');b.textContent='🏆 Достижения';b.onclick=achWin;b.style.cssText='width:100%;min-height:48px;margin:4px 0';go.after(b)};
 })();
 </script>
+<style>#flr{position:fixed;left:8px;top:46%;z-index:6;padding:4px 10px;border-radius:12px;background:#0009;color:#ffe9b8;font:600 12px sans-serif;pointer-events:none}
+#cine{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 52%,#02101c99),linear-gradient(115deg,#0000 35%,#ffd48a22 50%,#0000 65%);background-size:100% 100%,300% 100%;animation:ray 14s ease-in-out infinite alternate}
+@keyframes ray{to{background-position:0 0,100% 0}}
+#fbar{position:fixed;left:8px;right:56px;top:calc(46% + 28px);z-index:6;display:flex;flex-wrap:wrap;gap:6px}#fbar button{padding:6px 9px;border-radius:10px;border:1px solid #f3c677;background:#7a4a24;color:#fff3d6;font:600 12px sans-serif}</style>
+<div id="cine"></div><div id="flr"></div><div id="fbar"></div>
+<script>
+(()=>{
+const U=()=>s.up||(s.up={t:{},st:null,mv:{},lv:0}),K=q=>q[0]+','+q[1],need=()=>6-U().lv;
+const tiles2=()=>Object.keys(U().t).map(k=>k.split(',').map(Number)),cellAt=(px,py)=>[Math.floor((px-W/2)/T+1),Math.floor((py-H/2)/T+1)];
+const names={0:'Костёр',1:'Опреснитель',2:'Нефтестанция',3:'Генератор',4:'Лампа',20:'Печь',40:'Объект 40',41:'Ветряк',42:'Крабовая ловушка',43:'Лебёдка',44:'Курятник',45:'Грядка'};
+let mode=null,pick=null,prev='';
+const up=()=>s.fl==1;
+function plank(a,b,lift){x.fillStyle='#0005';if(lift)x.fillRect(a+6,b+10,T,T);for(let i=0;i<4;i++){x.fillStyle=['#c08a4f','#aa733d','#c99358','#b37b42'][i];x.fillRect(a+i*T/4,b,T/4-1,T)}x.fillStyle='#3a2210';for(let i=0;i<4;i++){x.fillRect(a+i*T/4+T/8-1,b+4,2,2);x.fillRect(a+i*T/4+T/8-1,b+T-6,2,2)}}
+function stairs(){const st=U().st;if(!st)return;const[a,b]=pos(st);x.fillStyle='#0004';x.fillRect(a+T*.22,b+8,T*.7,T*2-6);x.fillStyle='#5a3414';x.fillRect(a+T*.14,b,T*.1,T*2);x.fillRect(a+T*.76,b,T*.1,T*2);for(let i=0;i<8;i++){const y=b+i*T/4+3;x.fillStyle=`rgb(${205-i*11},${145-i*9},${80-i*5})`;x.fillRect(a+T*.18,y,T*.64,T/6)}}
+function layer(){if(!up()){stairs();for(const id in U().mv){const[a,b]=stationPos(+id);plank(a-T/2,b-T/2)}return}
+const m=x.getTransform(),shots=[];for(const id in U().mv){const[a,b]=stationPos(+id),d=document.createElement('canvas');d.width=d.height=Math.ceil(T*m.a);d.getContext('2d').drawImage(c,a*m.a+m.e-d.width/2,b*m.d+m.f-d.height/2,d.width,d.height,0,0,d.width,d.height);shots.push([id,d])}
+x.fillStyle='rgba(5,20,35,.5)';x.fillRect(0,0,W,H);for(const q of tiles2()){const[a,b]=pos(q);plank(a,b,1)}stairs();for(const[id,d]of shots){const[a,b]=pos(U().mv[id]);x.drawImage(d,a,b,T,T)}}
+const dm=drawMan;drawMan=function(t){layer();dm(t)};
+const wk=walk;walk=function(dt){const st=U().st;if(up()){const low=s.tiles;s.tiles=tiles2().concat(st?[[st[0],st[1]+1]]:[]);try{wk(dt)}finally{s.tiles=low}}else wk(dt);
+const now=K([Math.floor(hu),Math.floor(hv)]);if(st&&s.view&&now!=prev){const A=K([st[0],st[1]+1]),B=K(st);if(!up()&&prev==A&&now==B){s.fl=1;toast('Ты на 2 этаже');save()}else if(up()&&now==A){s.fl=0;toast('Ты на 1 этаже');save()}}prev=now};
+const ud=update;update=function(dt){if(up()&&!s.boss){shark.at=null;shark.t=Math.max(shark.t,8)}ud(dt)};
+function stairsBuy(){if(s.wood<40||(s.nails||0)<12)return toast('Нужно 40 дерева и 12 гвоздей');const has=new Set(s.tiles.map(K)),q=s.tiles.find(q=>has.has(K([q[0],q[1]+1])));if(!q)return toast('Нужны две клетки плота друг за другом');s.wood-=40;s.nails-=12;U().st=[...q];U().t[K(q)]=1;save();draw2();toast('Лестница стоит. Включи 🐤 и поднимись')}
+function draw2(){const bar=document.getElementById('fbar');bar.innerHTML='';const b=(t,f)=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{f();draw2()};bar.appendChild(e)};
+if(!U().st)b('🪜 Лестница: 40 дерева, 12 гвоздей',stairsBuy);
+if(up()){b((mode=='add'?'✅ ':'')+'Доска: 10 дерева, '+need()+' гвоздей',()=>mode=mode=='add'?null:'add');b((mode=='move'?'✅ ':'')+'Механизмы',()=>{mode=mode=='move'?null:'move';pick=null});if(mode=='move')for(const[o,i]of things())if(o&&names[i]&&!U().mv[i])b('⬆️ '+names[i],()=>{pick=i;toast('Нажми клетку 2 этажа')});
+if(U().lv<2)b('⭐ Крепкий гвоздь: '+[500,1000][U().lv]+' XP',()=>{const p=[500,1000][U().lv];if((s.xp||0)<p)return toast('Мало XP');s.xp-=p;U().lv++;save()})}}
+const tp=tapAt;tapAt=function(e){if(paused||!up())return tp(e);const r=c.getBoundingClientRect(),q=cellAt((e.clientX-r.left)/Z,(e.clientY-r.top)/Z),k=K(q),on=U().t[k],id=Object.keys(U().mv).find(i=>K(U().mv[i])==k);
+if(mode=='add'){if(on||!s.tiles.some(t=>K(t)==k))return toast('Только над плотом, на свободное место');if(!tiles2().some(t=>Math.abs(t[0]-q[0])+Math.abs(t[1]-q[1])==1))return toast('Пристраивай к готовой доске');if(s.wood<10||(s.nails||0)<need())return toast('Не хватает дерева или гвоздей');s.wood-=10;s.nails-=need();U().t[k]=1;save();draw2();return}
+if(mode=='move'){if(!on)return;if(pick!=null){pick=String(pick);if(id==null)U().mv[pick]=q;else if(id==pick)delete U().mv[pick];pick=null;save();draw2();return}if(id!=null){pick=id;return toast('Куда переставить? Тот же тайл: спустить вниз')}
+return}
+if(id!=null){const[a,b]=stationPos(+id);return tp({clientX:r.left+a*Z,clientY:r.top+b*Z})}};
+setInterval(()=>{const f=document.getElementById("flr");f.textContent=up()?"⬆️ 2 этаж":"1 этаж";f.style.display=document.getElementById("fbar").style.display=paused?"none":""},300);let last='';setInterval(()=>{const h=[s.fl,s.nails,!!U().st,U().lv].join();if(h!=last){last=h;draw2()}},500);
+})();
+</script>
+<script>RES.push(['nails','Гвозди','<g stroke="#2b1c10" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6.5 9.5l3-3L16 13l-3 3z" fill="#dfe7ec"/><path d="M13 16l3-3 11 11 1 4-4-1z" fill="#9eabb3"/><path d="M3 10l7-7 3 3-7 7z" fill="#c3ced5"/></g>']);</script>
 </body></html>
