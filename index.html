@@ -1706,7 +1706,7 @@ const up=update;update=function(dt){
  if(owl)e.owl=null;else if(e.owl==null)e.owl=jit(1200);
  if(!sub&&(e.sub-=dt)<0){sub={t:0,d:Math.random()<.5?1:-1,v:R(.35,1.3)};e.sub=jit(600);if(AC)hiss(180,.9,3);snd(900,880,1,.3);msg='Под боком подводная лодка!'}
  if(!big_){if(!s.isl2){s.isl2=1;e.isle=20}if((e.isle-=dt)<0&&!anchor){big_={t:0,wood:I(40,60),plastic:I(20,25),leaf:I(36,50),stone:I(10,20)};sfx('horn');msg='Большой остров! Нажми на него'}}
- else{next=Math.max(next,20);if((big_.t+=dt)>180){big_=null;e.isle=jit(420)}}
+ else{next=Math.max(next,20);if((big_.t+=dt)>180){big_=null;e.isle=jit(200)}}
  if(s.hp<=30&&s.hp>0&&(hb-=dt)<0){hb=1.1;shake=.35;vib(200);snd(70,45,.18,.5);snd(70,45,.18,.4,'sine',.22);msg='⚠️ Мало здоровья: '+Math.ceil(s.hp)}
  if(gun){gun.t+=dt;if(!gun.fired&&gun.t>=.5){gun.fired=1;gun.go()}
   if(!gun.p&&gun.t>1){gun.p=1;snd(220,120,.08,.3,'square');snd(300,500,.08,.3,'square',.22)}if(gun.t>1.6)gun=null}
@@ -2644,7 +2644,7 @@ const up=update;update=function(dt){up(dt);if(paused||s.light)return;
  if(fishing&&!fishing.wx){fishing.wx=1;fishing.wait*={rain:.7,fog:1.15,calm:1.5,snow:1.3,clear:1}[s.wx.k]}
  if(s.wn&&s.wn.dg&&s.wn.dg.t>0&&(s.wn.dg.t-=dt)<=0){s.wn.dg.t=0;sfx('horn');toast('🪣 Ковш прочесал дно — подними его!');save()}
  if(s.wn&&s.wn.dcd>0)s.wn.dcd=Math.max(0,s.wn.dcd-dt);
- const w=s.wn;if(w){if(w.cd>0)w.cd=Math.max(0,w.cd-dt);if(w.run){w.run+=dt;if(Math.random()<dt*7)snd_(900,700,.03,.07,'square');if(w.run>=5){w.run=0;w.cd=600*[1,.75,.5][s.winchLv||0];w.dur=Math.max(0,w.dur-(5+(Math.random()*21|0)));const coins=10+(R()*41|0),pl=5+(R()*16|0);s.coins+=coins;s.plastic+=pl;sfx('coin');toast(`🏴‍☠️ Клад! 🪙 +${coins}  🧴 +${pl}`);save()}}}
+ const w=s.wn;if(w){if(w.cd>0)w.cd=Math.max(0,w.cd-dt);if(w.run){w.run+=dt;if(Math.random()<dt*7)snd_(900,700,.03,.07,'square');if(w.run>=5){w.run=0;w.cd=600*[1,.75,.5][s.winchLv||0];w.dur=Math.max(0,w.dur-(5+(Math.random()*21|0)));const coins=10+(R()*41|0),pl=5+(R()*16|0);const sd=2+(R()*4|0);s.sand=(s.sand||0)+sd;s.coins+=coins;s.plastic+=pl;sfx('coin');toast(`🏴‍☠️ Клад! 🪙 +${coins}  🧴 +${pl}  ⏳ песок +${sd}`);save()}}}
  if(!s.cat&&!s.cp&&day()>7){if(!s.catAt)s.catAt=s.clock+R()*600;if(s.clock>=s.catAt){s.cp=1;meowT=0;camera()}}
  if(s.cp&&!s.cat){if((meowT-=dt)<=0){meowT=4;meow()}if(cam>0)cam-=dt}
  if(s.cat){s.cat.fed=Math.max(0,s.cat.fed-dt*.05);if(actT>0&&(actT-=dt)<=0)act=null;
@@ -2932,7 +2932,7 @@ function open_(){const f=s.fb,el=panel(`<h2>🌷 Двухъярусная гря
 const up=update;update=function(dt){up(dt);if(!paused&&!s.light&&s.fb)for(const f of s.fb.p)if(f)f.t+=dt};
 const tap=tapAt;tapAt=function(e){if(!paused&&!s.light&&s.fb){const p=PT(e),[a,b]=stationPos(45);if(Math.hypot(p[0]-a,p[1]-b)<T*.55)return open_()}tap(e)};
 let show=true;const oc=openCraft;openCraft=function(){oc();const go=$('go');if(!go)return;const L=[...go.parentNode.querySelectorAll('button')].filter(b=>/рядк/i.test(b.textContent));
- if(!s.fb){const b=document.createElement('button');b.textContent='🌷 2-ярусная грядка (цветы): 30 дерева, 5 верёвок, 10 земли';b.disabled=!(s.wood>=30&&s.rope>=5&&s.dirt>=10);b.onclick=()=>{const busy=things().map(stationPos),q=s.tiles.find(q=>!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5));if(!q)return toast('Сначала расширь плот');s.wood-=30;s.rope-=5;s.dirt-=10;(s.mv||(s.mv={}))[45]=[...q];s.fb={p:[],lv:0};sfx('done');save();openCraft()};go.before(b);L.push(b)}
+ if(!s.fb){const b=document.createElement('button');b.textContent='🌷 2-ярусная грядка (цветы): 30 дерева, 5 верёвок, 10 земли';b.disabled=!(s.wood>=30&&s.rope>=5&&s.dirt>=10);b.onclick=()=>{const busy=things().map(stationPos),q=s.tiles.find(q=>!busy.some(p=>Math.hypot(p[0]-pos(q)[0]-T/2,p[1]-pos(q)[1]-T/2)<5));if(!q)return toast('Сначала расширь плот');s.wood-=30;s.rope-=5;s.dirt-=10;(s.mv||(s.mv={}))[45]=[...q];s.fb={p:[],lv:0};sfx('done');save();openCraft()};go.before(b)}else{const b=document.createElement('button');b.textContent='🌷 2-ярусная грядка уже на плоту';b.disabled=true;go.before(b)}
  const h=document.createElement('button');h.textContent='🪴 Грядки '+(show?'▲':'▼');h.onclick=()=>{show=!show;openCraft()};go.before(h);for(const b of L){b.style.display=show?'':'none';go.before(b)}};
 const nt=netTap;netTap=function(px,py){const cnt=()=>(s.nb||[]).reduce((a,n)=>a+(n&&n.got.barrel||0),0),was=cnt(),r=nt(px,py),n=was-cnt();if(n>0){const got={seeds:0,potato:0,dirt:0};for(let i=0;i<n;i++)for(const[k,p]of[['seeds',.3],['potato',.1],['dirt',.3]])if(Math.random()<p)got[k]++;for(const k in got)s[k]=(s[k]||0)+got[k];save()}return r};
 window.FBED=open_;
