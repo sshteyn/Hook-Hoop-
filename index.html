@@ -3918,6 +3918,8 @@ const pair=()=>{for(const a of B())for(const b of B())if(a.h==b.h&&((a.u==b.u&&b
 function free(h){const t=deck(h),used=new Set([...t,...B().filter(q=>q.h==h).map(q=>[q.u,q.v]),...(s.nb||[]).map(n=>[n.u,n.v])].map(String)),o=new Map();
  const add=(u,v)=>{if(!used.has(u+','+v))o.set(u+','+v,[u,v])};for(const[u,v]of t)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])add(u+i,v+j);
  if(t.length)for(const q of B())if(q.h==h)for(const[i,j]of[[5,0],[-5,0],[0,5],[0,-5]])add(q.u+i,q.v+j);return[...o.values()]}
+const targets=a=>{const used=new Set([...deck(a.h),...(s.nb||[]).map(n=>[n.u,n.v])].map(String));return[[0,5],[0,-5],[5,0],[-5,0]].map(([i,j])=>[a.u+i,a.v+j]).filter(q=>!used.has(q+''))};
+const allowed=()=>{const o=lay.move?B().find(q=>q!==lay.move):B()[0];return o?targets(o):free(lay.h)};
 const center=p=>{const[a,b]=pos([(p.a.u+p.b.u)/2,(p.a.v+p.b.v)/2]);return[a+T/2,b+T/2-(p.h?T*.5:0)]};
 function ship(g,cx,cy,k,a){const t=performance.now()/1000;g.save();g.translate(cx+Math.sin(t*1.1)*1.5,cy+Math.sin(t*1.9)*2.5);g.rotate(a+Math.sin(t*1.4)*.05);g.scale(k*(1+Math.sin(t*1.9)*.015),k);
  const P=(c,p,dx=0)=>{g.fillStyle=c;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x+dx,y+(dx?dx:0)):g.moveTo(x+dx,y+dx));g.fill()},R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},O=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
@@ -3938,8 +3940,8 @@ const dn=drawNets;drawNets=function(){dn();const p=pair(),d=D();
  if(!d.built){x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText(`🪵${d.w}/200 ⚙${d.i||0}/50 🪢${d.r||0}/20`,cx,cy)}};
 let lay=null;const cellAt=p=>[Math.floor((p[0]-W/2)/T+1),Math.floor((p[1]-H/2)/T+1)];
 window.boatBtn=(el,go)=>{if(B().length>=2)return;const b=document.createElement('button');b.textContent=`Балка: 20 дерева (${B().length}/2)`;b.disabled=s.wood<20;
- b.onclick=()=>{close();const up=Object.keys((s.up&&s.up.t)||{}).length;const go_=h=>{win.style.display='none';paused=false;lay={h};msg='Нажми на зелёную клетку для балки. Вторая: через 4 клетки по прямой'};up?menu('Где поставить балку?',[['1 этаж',()=>go_(0)],['2 этаж',()=>go_(1)],['Отмена',hide]]):go_(0)};go.before(b)};
-const dn2=drawNets;drawNets=function(){dn2();if(lay)for(const q of free(lay.h)){const[a,b]=pos(q);x.fillStyle='#4f85';x.fillRect(a+2,b+2-(lay.h?T*.5:0),T-4,T-4)}};
+ b.onclick=()=>{close();const up=Object.keys((s.up&&s.up.t)||{}).length;const go_=h=>{win.style.display='none';paused=false;lay={h};msg=B().length?'Поставь вторую балку на зелёную клетку':'Нажми на зелёную клетку для первой балки'};B().length?go_(B()[0].h):up?menu('Где поставить балку?',[['1 этаж',()=>go_(0)],['2 этаж',()=>go_(1)],['Отмена',hide]]):go_(0)};go.before(b)};
+const dn2=drawNets;drawNets=function(){dn2();const one=B()[0];if(!lay&&(!one||pair()))return;const h=lay?lay.h:one.h;for(const q of lay?allowed():targets(one)){const[a,b]=pos(q),y=b-(h?T*.5:0),k=.55+.3*Math.sin(performance.now()/250);x.fillStyle=`rgba(70,255,120,${k*.6})`;x.fillRect(a+2,y+2,T-4,T-4);x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(a+3,y+3,T-6,T-6);x.fillStyle='#fff';x.font='bold 10px sans-serif';x.textAlign='center';x.fillText('балка',a+T/2,y+T/2+4)}};
 /* окна */
 const el=(t,css,p)=>{const e=document.createElement(t);e.style.cssText=css;p.appendChild(e);return e};
 const win=el('div','position:fixed;inset:auto 10px 10px;background:#0f2530f2;border:2px solid #c9a46a;border-radius:14px;padding:10px;z-index:10001;display:none;color:#fff;text-align:center;max-height:70vh;overflow:auto',document.body);
@@ -3951,11 +3953,11 @@ function dock(){const d=D(),p=pair(),up=(n,k)=>[`${n} ${d[k]}/4: ${d[k]<4?XP[d[k
  const put=(key,res,max)=>{const n=Math.max(0,Math.min(s[res]||0,max-(d[key]||0)));s[res]-=n;d[key]=(d[key]||0)+n};d.i=d.i||0;d.r=d.r||0;if(!d.built&&d.w>200){s.wood+=d.w-200;d.w=200}
  menu(!p?'Нужны две балки через 4 клетки':d.built?`Кораблик · топливо ${Math.ceil(d.fuel/60)} мин`:`Дерево ${d.w}/200 · железо ${d.i}/50 · верёвки ${d.r}/20`,[
  d.built?['⛵ Сесть в кораблик',board,!p]:['Вложить всё, что есть',()=>{put('w','wood',200);put('i','iron',50);put('r','rope',20);d.built=d.w>=200&&d.i>=50&&d.r>=20?1:0;S(300,600,.2,.1,'square');save();dock()},!p],
- [`🛢 Залить баночку нефти (${s.oil||0})`,()=>{s.oil--;d.fuel+=600;save();dock()},!d.built||!s.oil],up('Скорость','spd'),up('Экономия топлива','tank'),['Закрыть',hide]])}
+ [`🛢 Залить баночку нефти (${s.oil||0})`,()=>{s.oil--;d.fuel+=600;save();dock()},!d.built||!s.oil],up('Скорость','spd'),up('Экономия топлива','tank'),...(B().length==2?[['↔ Переставить вторую балку',()=>{win.style.display='none';paused=false;lay={h:B()[0].h,move:B()[1]};B()[1].h=B()[0].h;msg='Нажми на зелёную клетку'}]]:[]),['Закрыть',hide]])}
 let dr=null;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/Z,(e.clientY-r.top)/Z]};
 const hitBeam=p=>B().find(q=>{const[u,v]=cellAt([p[0],p[1]+(q.h?T*.5:0)]);return u==q.u&&v==q.v});
 addEventListener('pointerdown',e=>{if(e.target!==c||paused)return;const p=at(e);
- if(lay){e.stopImmediatePropagation();const k=cellAt([p[0],p[1]+(lay.h?T*.5:0)]);if(s.wood>=20&&free(lay.h).some(q=>q+''==k+'')){s.wood-=20;B().push({u:k[0],v:k[1],h:lay.h});D();S(300,200,.15,.2,'square');msg='Балка поставлена'}else msg='Установка отменена';lay=null;save();return}
+ if(lay){e.stopImmediatePropagation();const k=cellAt([p[0],p[1]+(lay.h?T*.5:0)]);if((lay.move||s.wood>=20)&&allowed().some(q=>q+''==k+'')){if(lay.move){lay.move.u=k[0];lay.move.v=k[1]}else{s.wood-=20;B().push({u:k[0],v:k[1],h:lay.h})}D();S(300,200,.15,.2,'square');msg=pair()?'Балки стоят правильно, кораблик между ними':'Теперь поставь вторую балку: зелёные клетки показывают куда'}else msg='Отменено: нужна зелёная клетка';lay=null;save();return}
  let q=hitBeam(p);const pr=pair();if(!q&&pr){const[cx,cy]=center(pr);if(Math.hypot(p[0]-cx,p[1]-cy)<T*1.3){e.stopImmediatePropagation();dr={boat:1,m:0};return}}
  if(q){e.stopImmediatePropagation();dr={q,u:q.u,v:q.v,m:0}}},true);
 addEventListener('pointermove',e=>{if(!dr||dr.boat)return;const p=at(e),k=cellAt([p[0],p[1]+(dr.q.h?T*.5:0)]);if(k[0]==dr.q.u&&k[1]==dr.q.v)return;if(free(dr.q.h).some(f=>f+''==k+'')){dr.q.u=k[0];dr.q.v=k[1];dr.m=1}},true);
